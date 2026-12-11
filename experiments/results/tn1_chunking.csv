@@ -1,0 +1,5 @@
+﻿cau_hinh,recall@1,recall@5,recall@600token,mrr@10
+co_dinh,0.6,0.825,0.8,0.701
+de_quy,0.5,0.75,0.725,0.61
+cau_truc,0.6,0.7,0.8,0.66
+cau_truc_gop,0.625,0.75,0.75,0.687

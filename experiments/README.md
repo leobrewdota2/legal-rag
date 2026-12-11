@@ -1,0 +1,54 @@
+# Kết quả thí nghiệm
+
+## TN1: cách cắt đoạn (11/12/2026)
+
+40 câu hỏi dev (bản nháp, chưa duyệt), embedding `vietnamese-bi-encoder`, văn bản còn hiệu lực ngày 11/12/2026.
+
+| Cách cắt | Số đoạn | Token/đoạn | Recall@5 | Recall trong 600 token | MRR@10 |
+|---|---|---|---|---|---|
+| Cố định | 485 | 133 | 82,5% | 80% | 0,701 |
+| Đệ quy | 503 | 112 | 75% | 72,5% | 0,610 |
+| Theo cấu trúc luật | 942 | 76 | 70% | 80% | 0,660 |
+| Theo cấu trúc, gộp khoản ngắn | 573 | 112 | 75% | 75% | 0,687 |
+
+- Mọi khoảng tin cậy 95% của chênh lệch đều chứa 0: với 40 câu, **chưa kết luận được cách nào tốt hơn**.
+- Recall@5 bất lợi cho cách cắt theo cấu trúc vì đoạn ngắn hơn; với cùng 600 token thì ngang cắt cố định.
+- Cách "gộp khoản ngắn" được thêm sau khi xem kết quả đầu, nên chỉ mang tính thăm dò.
+- Chưa cách nào đạt mục tiêu Recall@5 ≥ 85%.
+
+## TN2: embedding và tìm kiếm kết hợp (bản sơ bộ)
+
+Cùng 40 câu dev. "Kết hợp" là gộp thứ hạng BM25 và bi-encoder bằng RRF (k = 60, không chỉnh theo bộ dev).
+
+| Cách cắt | Cách tìm | Recall@5 | Recall trong 600 token | MRR@10 |
+|---|---|---|---|---|
+| Theo cấu trúc luật | BM25 | 87,5% | 92,5% | 0,749 |
+| Theo cấu trúc luật | bi-encoder | 70% | 80% | 0,660 |
+| **Theo cấu trúc luật** | **Kết hợp** | **95%** | **97,5%** | 0,746 |
+| Cố định | BM25 | 77,5% | 75% | 0,632 |
+| Cố định | bi-encoder | 82,5% | 80% | 0,701 |
+| Cố định | Kết hợp | 90% | 82,5% | 0,757 |
+
+- Với cách cắt theo cấu trúc, kết hợp hơn bi-encoder 25 điểm % Recall@5 (khoảng tin cậy 95%: +10 đến +40).
+- Điểm BM25 có thể cao hơn thực tế: người soạn câu hỏi đã đọc văn bản luật, nên dễ dùng trùng từ. Cần câu hỏi do người chưa đọc luật đặt.
+- PhoBERT **chưa chạy**: `vinai/phobert-base` và bản v2 yêu cầu đăng nhập Hugging Face và chấp nhận điều khoản.
+- Cấu hình tạm chọn: cắt theo cấu trúc + BM25 + bi-encoder.
+
+## Hỏi đáp đầu cuối với Qwen3.5-2B (12/12/2026)
+
+40 câu có căn cứ và 15 câu không có căn cứ, đều là bản nháp chưa duyệt. Chạy bằng `qa_dev.py`.
+
+| | v1: chỉ kiểm tra số nguồn | v2: bắt buộc trích nguyên văn | Bản hiện tại (*) | Mục tiêu |
+|---|---|---|---|---|
+| Từ chối đúng | 12/15 | 14/15 | 14–15/15 | ≥ 95% |
+| Từ chối nhầm | 1/40 | 8/40 | 6/40 (15%) | ≤ 10% |
+| Dẫn đúng điều khoản | 34/40 | 28/40 | 30/40 | |
+| Nội dung đúng | chưa chấm cùng cách | 23/40 | 25/40 (62,5%) | ≥ 85% |
+| 95% câu trả lời trong | 20,4 s | 17,2 s | chưa đo | ≤ 30 s |
+
+(*) Bộ đọc mẫu đã sửa, chấm lại trên câu trả lời Qwen đã sinh ở v2; chưa gọi lại model. Câu "cấp độ 6" bị chặn ở lượt đầu, nhưng ở một lần chạy thật lượt viết lại đã lọt qua, nên ghi 14–15.
+
+- "Nội dung đúng" chấm bằng biểu thức chính quy, chỉ là ước lượng.
+- Tìm kiếm không phải điểm nghẽn: 39/40 câu có đúng điều khoản trong 5 nguồn. Lỗi chủ yếu do model 2B chọn sai nguồn hoặc suy luận ngược (ví dụ "8 tháng không thuộc trong vòng 12 tháng").
+- Đã thử cho model trích nhiều dòng (v3) nhưng bỏ: 26/40 dẫn đúng, một câu tràn giới hạn token.
+- Lời nhắc và chốt kiểm tra được chỉnh khi nhìn bộ dev, nên điểm trên bộ test có thể thấp hơn.

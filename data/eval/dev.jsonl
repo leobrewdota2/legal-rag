@@ -1,0 +1,40 @@
+{"q": "Chủ quản hệ thống thông tin là ai?", "gold": ["luat-116-2025/d2/k8"], "dung": "thẩm quyền quản lý trực tiếp|cơ quan ngang bộ"}
+{"q": "Thế nào thì được coi là tấn công mạng?", "gold": ["luat-116-2025/d2/k13"], "dung": "chiếm đoạt thông tin"}
+{"q": "Công ty muốn bán phần mềm, dịch vụ bảo mật thì có phải xin giấy phép không?", "gold": ["luat-116-2025/d29/k1"], "dung": "giấy phép"}
+{"q": "Con nhỏ chơi game, dùng mạng xã hội thì đăng ký tài khoản bằng thông tin của ai?", "gold": ["luat-116-2025/d16/k2"], "dung": "cha, mẹ|cha mẹ"}
+{"q": "Hệ thống thông tin được chia thành mấy cấp độ?", "gold": ["luat-116-2025/d8/k1"], "dung": "\\b5\\b|năm cấp"}
+{"q": "Công việc bảo vệ an ninh mạng cho một hệ thống thông tin gồm những gì?", "gold": ["luat-116-2025/d10/k1"], "dung": "rủi ro"}
+{"q": "Những nội dung nào bị cấm đăng lên mạng?", "gold": ["luat-116-2025/d7/k1", "luat-116-2025/d13/k1"], "dung": "chống nhà nước"}
+{"q": "Luật An ninh mạng năm 2018 còn hiệu lực không?", "gold": ["luat-116-2025/d44/k2"], "dung": "hết hiệu lực|không còn hiệu lực"}
+{"q": "Nhà cung cấp dịch vụ email phải làm gì để chặn mã độc?", "gold": ["luat-116-2025/d17/k3"], "dung": "lọc phần mềm độc hại"}
+{"q": "UBND tỉnh có trách nhiệm tuyên truyền kiến thức an ninh mạng không?", "gold": ["luat-116-2025/d35/k3"], "dung": "^có\\b|có trách nhiệm"}
+{"q": "Phát hiện dấu hiệu khủng bố mạng thì phải báo cho ai?", "gold": ["luat-116-2025/d19/k3"], "dung": "lực lượng"}
+{"q": "Hệ thống thỏa tiêu chí của nhiều cấp độ khác nhau thì xếp cấp nào?", "gold": ["nd-331-2026/d8/k2"], "dung": "cao nhất"}
+{"q": "Sau khi xảy ra sự cố an ninh mạng, phải báo cáo nguyên nhân và cách khắc phục trong bao nhiêu giờ?", "gold": ["nd-331-2026/d31/k2/d"], "dung": "72"}
+{"q": "Ai phê duyệt hồ sơ đề xuất cấp độ 3?", "gold": ["nd-331-2026/d18/k2"], "dung": "chủ quản hệ thống thông tin[^.]{0,20}phê duyệt|phê duyệt[^.]*(bởi|là|do) chủ quản", "sai": "đơn vị chuyên trách[^.]*phê duyệt"}
+{"q": "Hệ thống cấp độ 4 hoặc 5 do cơ quan nào thẩm định?", "gold": ["nd-331-2026/d18/k3"], "dung": "bộ công an"}
+{"q": "Hồ sơ xin xác định cấp độ cần những giấy tờ gì?", "gold": ["nd-331-2026/d21"], "dung": "thuyết minh"}
+{"q": "Khi thẩm định hồ sơ cấp độ, người ta xem xét những nội dung nào?", "gold": ["nd-331-2026/d23/k1"], "dung": "phù hợp"}
+{"q": "Ngân sách có hạn thì ưu tiên bảo vệ hệ thống cấp cao hay cấp thấp trước?", "gold": ["nd-331-2026/d6/k3"], "dung": "cấp (độ )?cao"}
+{"q": "Quy chế bảo đảm an ninh mạng phải được ban hành trước hay sau khi duyệt cấp độ?", "gold": ["nd-331-2026/d30/k7"], "dung": "trước"}
+{"q": "Đánh giá rủi ro an ninh mạng tối thiểu phải có những yếu tố gì?", "gold": ["nd-331-2026/d10/k3"], "dung": "tài sản"}
+{"q": "Hạn gửi báo cáo an ninh mạng hằng năm cho Bộ Công an là ngày nào?", "gold": ["nd-331-2026/d35/k4"], "dung": "25 tháng 12|25/12"}
+{"q": "Hệ thống nội bộ có lưu thông tin cá nhân người dùng nhưng không có bí mật nhà nước thì thuộc cấp độ mấy theo Nghị định 331?", "gold": ["nd-331-2026/d12/k1"], "dung": "cấp độ \\**2"}
+{"q": "Hệ thống ngân hàng phục vụ khách 24/7 không được dừng đột ngột thì là cấp độ mấy?", "gold": ["tt-09-2020/d5/k4"], "dung": "cấp độ \\**3"}
+{"q": "Mật khẩu người dùng trong ngân hàng phải dài ít nhất bao nhiêu ký tự theo Thông tư 09?", "gold": ["tt-09-2020/d28/k2"], "dung": "sáu|\\b0?6\\b"}
+{"q": "Thanh lý ổ cứng có dữ liệu mật thì phải xử lý thế nào?", "gold": ["tt-09-2020/d9/k5"], "dung": "tiêu hủy"}
+{"q": "Bao lâu phải rà soát danh sách tài sản công nghệ thông tin một lần?", "gold": ["tt-09-2020/d7/k2"], "dung": "hàng năm|hằng năm|mỗi năm|một năm"}
+{"q": "Nhân viên của đối tác thuê ngoài vi phạm an toàn thông tin thì ngân hàng phải làm gì?", "gold": ["tt-09-2020/d36/k6"], "dung": "phối hợp với bên thứ ba|thông báo"}
+{"q": "Mạng lưới ứng cứu sự cố của ngành ngân hàng gồm những ai?", "gold": ["tt-09-2020/d48/k1"], "dung": "ban điều hành"}
+{"q": "Mật khẩu lưu trong hệ thống từ cấp độ 2 có phải mã hóa không?", "gold": ["tt-09-2020/d38/k5"], "dung": "(?<!không bắt buộc )phải (được )?mã hóa", "sai": "không bắt buộc|không phải"}
+{"q": "Quy trình vận hành hệ thống cấp độ 3 phải được rà soát bao lâu một lần?", "gold": ["tt-09-2020/d20/k1"], "dung": "một năm|mỗi năm|hàng năm|hằng năm|01 năm|1 năm"}
+{"q": "Gửi thông tin bí mật ra ngoài có bắt buộc mã hóa không?", "gold": ["tt-09-2020/d24/k3"], "dung": "phải (được )?mã hóa"}
+{"q": "Mã OTP qua tin nhắn SMS có hiệu lực tối đa bao lâu?", "gold": ["tt-50-2024/d11/k3/a"], "dung": "0?5 phút", "sai": "không bị giới hạn"}
+{"q": "Ngân hàng phải đánh giá an toàn các phiên bản app Mobile Banking bao lâu một lần?", "gold": ["tt-50-2024/d8/k1a"], "dung": "0?3 tháng"}
+{"q": "App ngân hàng phải làm gì khi điện thoại đã bị root hoặc jailbreak?", "gold": ["tt-50-2024/d8/k4"], "dung": "thoát|dừng"}
+{"q": "Lỗ hổng nghiêm trọng trên máy chủ kết nối Internet phải vá trong mấy ngày?", "gold": ["tt-50-2024/d14/k6"], "dung": "0?1 ngày"}
+{"q": "Lộ dữ liệu khách hàng thì ngân hàng phải thông báo cho ai?", "gold": ["tt-50-2024/d19/k5"], "dung": "ngân hàng nhà nước", "sai": "thông tin và truyền thông"}
+{"q": "Diễn tập phương án bảo đảm hoạt động liên tục cho Online Banking bao lâu một lần?", "gold": ["tt-50-2024/d16/k3"], "dung": "0?1 năm|một năm"}
+{"q": "Chuyển khoản cá nhân trên 10 triệu đồng cho người khác thì được xếp vào loại giao dịch nào?", "gold": ["tt-50-2024/pl01"], "dung": "loại \\**C", "sai": "loại \\**(a|b|d|e|f|g)\\b"}
+{"q": "Giao dịch loại D của khách hàng cá nhân phải xác nhận bằng cách nào?", "gold": ["tt-50-2024/pl02"], "dung": "sinh trắc", "sai": "loại a, b"}
+{"q": "Doanh nghiệp mới thành lập 8 tháng thì có phải là khách hàng tổ chức mới không?", "gold": ["tt-50-2024/d2/k11"], "dung": "(^|\\W)(có|là khách hàng tổ chức mới|được xem là|thuộc)", "sai": "^không"}

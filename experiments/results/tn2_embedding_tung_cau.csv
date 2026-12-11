@@ -1,0 +1,41 @@
+﻿cau_hoi,dap_an,cau_truc/bm25,cau_truc/bi-encoder,cau_truc/bm25+bi-encoder,co_dinh/bm25,co_dinh/bi-encoder,co_dinh/bm25+bi-encoder
+Chủ quản hệ thống thông tin là ai?,luat-116-2025/d2/k8,8,1,4,7,1,2
+Thế nào thì được coi là tấn công mạng?,luat-116-2025/d2/k13,10,1,4,7,1,2
+"Công ty muốn bán phần mềm, dịch vụ bảo mật thì có phải xin giấy phép không?",luat-116-2025/d29/k1,1,1,1,2,1,1
+"Con nhỏ chơi game, dùng mạng xã hội thì đăng ký tài khoản bằng thông tin của ai?",luat-116-2025/d16/k2,2,1,1,1,1,1
+Hệ thống thông tin được chia thành mấy cấp độ?,luat-116-2025/d8/k1,,3,,,2,10
+Công việc bảo vệ an ninh mạng cho một hệ thống thông tin gồm những gì?,luat-116-2025/d10/k1,2,1,1,10,2,3
+Những nội dung nào bị cấm đăng lên mạng?,luat-116-2025/d7/k1 luat-116-2025/d13/k1,1,1,1,,3,5
+Luật An ninh mạng năm 2018 còn hiệu lực không?,luat-116-2025/d44/k2,1,2,2,1,1,1
+Nhà cung cấp dịch vụ email phải làm gì để chặn mã độc?,luat-116-2025/d17/k3,2,2,1,1,1,1
+UBND tỉnh có trách nhiệm tuyên truyền kiến thức an ninh mạng không?,luat-116-2025/d35/k3,1,1,1,1,1,1
+Phát hiện dấu hiệu khủng bố mạng thì phải báo cho ai?,luat-116-2025/d19/k3,1,1,1,1,1,1
+Hệ thống thỏa tiêu chí của nhiều cấp độ khác nhau thì xếp cấp nào?,nd-331-2026/d8/k2,1,1,1,1,8,2
+"Sau khi xảy ra sự cố an ninh mạng, phải báo cáo nguyên nhân và cách khắc phục trong bao nhiêu giờ?",nd-331-2026/d31/k2/d,1,1,1,1,1,1
+Ai phê duyệt hồ sơ đề xuất cấp độ 3?,nd-331-2026/d18/k2,2,7,2,3,1,1
+Hệ thống cấp độ 4 hoặc 5 do cơ quan nào thẩm định?,nd-331-2026/d18/k3,1,7,1,2,5,1
+Hồ sơ xin xác định cấp độ cần những giấy tờ gì?,nd-331-2026/d21,6,,6,9,10,7
+"Khi thẩm định hồ sơ cấp độ, người ta xem xét những nội dung nào?",nd-331-2026/d23/k1,1,1,1,2,1,1
+Ngân sách có hạn thì ưu tiên bảo vệ hệ thống cấp cao hay cấp thấp trước?,nd-331-2026/d6/k3,2,,5,3,1,1
+Quy chế bảo đảm an ninh mạng phải được ban hành trước hay sau khi duyệt cấp độ?,nd-331-2026/d30/k7,1,1,1,1,1,1
+Đánh giá rủi ro an ninh mạng tối thiểu phải có những yếu tố gì?,nd-331-2026/d10/k3,1,1,1,2,1,1
+Hạn gửi báo cáo an ninh mạng hằng năm cho Bộ Công an là ngày nào?,nd-331-2026/d35/k4,1,1,1,1,1,1
+Hệ thống nội bộ có lưu thông tin cá nhân người dùng nhưng không có bí mật nhà nước thì thuộc cấp độ mấy theo Nghị định 331?,nd-331-2026/d12/k1,1,7,1,2,,5
+Hệ thống ngân hàng phục vụ khách 24/7 không được dừng đột ngột thì là cấp độ mấy?,tt-09-2020/d5/k4,4,,4,3,1,1
+Mật khẩu người dùng trong ngân hàng phải dài ít nhất bao nhiêu ký tự theo Thông tư 09?,tt-09-2020/d28/k2,2,6,2,8,,7
+Thanh lý ổ cứng có dữ liệu mật thì phải xử lý thế nào?,tt-09-2020/d9/k5,1,5,1,1,2,1
+Bao lâu phải rà soát danh sách tài sản công nghệ thông tin một lần?,tt-09-2020/d7/k2,1,7,1,1,2,1
+Nhân viên của đối tác thuê ngoài vi phạm an toàn thông tin thì ngân hàng phải làm gì?,tt-09-2020/d36/k6,,1,4,,4,7
+Mạng lưới ứng cứu sự cố của ngành ngân hàng gồm những ai?,tt-09-2020/d48/k1,1,1,1,1,1,1
+Mật khẩu lưu trong hệ thống từ cấp độ 2 có phải mã hóa không?,tt-09-2020/d38/k5,1,,5,1,10,3
+Quy trình vận hành hệ thống cấp độ 3 phải được rà soát bao lâu một lần?,tt-09-2020/d20/k1,1,,5,3,,5
+Gửi thông tin bí mật ra ngoài có bắt buộc mã hóa không?,tt-09-2020/d24/k3,3,1,1,7,9,2
+Mã OTP qua tin nhắn SMS có hiệu lực tối đa bao lâu?,tt-50-2024/d11/k3/a,2,7,3,1,3,1
+Ngân hàng phải đánh giá an toàn các phiên bản app Mobile Banking bao lâu một lần?,tt-50-2024/d8/k1a,1,1,1,1,1,1
+App ngân hàng phải làm gì khi điện thoại đã bị root hoặc jailbreak?,tt-50-2024/d8/k4,2,1,1,2,1,1
+Lỗ hổng nghiêm trọng trên máy chủ kết nối Internet phải vá trong mấy ngày?,tt-50-2024/d14/k6,1,1,1,1,1,1
+Lộ dữ liệu khách hàng thì ngân hàng phải thông báo cho ai?,tt-50-2024/d19/k5,1,1,1,1,1,1
+Diễn tập phương án bảo đảm hoạt động liên tục cho Online Banking bao lâu một lần?,tt-50-2024/d16/k3,1,,4,1,2,1
+Chuyển khoản cá nhân trên 10 triệu đồng cho người khác thì được xếp vào loại giao dịch nào?,tt-50-2024/pl01,1,1,1,1,1,1
+Giao dịch loại D của khách hàng cá nhân phải xác nhận bằng cách nào?,tt-50-2024/pl02,1,1,1,1,1,1
+Doanh nghiệp mới thành lập 8 tháng thì có phải là khách hàng tổ chức mới không?,tt-50-2024/d2/k11,1,1,1,5,1,2
