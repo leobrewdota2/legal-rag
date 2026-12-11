@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#fff;width:960px;font:19px "Segoe UI";color:#1b2430}text{fill:#1b2430}.m{fill:#5a6472}</style>
+<svg id=s width=960 height=380></svg><script>
+const d=[['1–25',106],['26–50',245],['51–100',216],['101–150',66],['151–200',44],['201–300',54],['trên 300',34]];
+let h='<line x1=20 x2=940 y1=310 y2=310 stroke="#b8c0cc"/>',w=920/7;
+d.forEach(([a,n],i)=>{const H=n*1.05,x=20+i*w+w/2,y=310-H;h+=`<path d="M${x-36} 310V${y+4}q0 -4 4 -4h64q4 0 4 4V310z" fill="#193db0"/><text x=${x} y=${y-9} text-anchor=middle font-weight=600>${n}</text><text x=${x} y=338 text-anchor=middle>${a}</text>`});
+h+='<text class=m x=480 y=370 text-anchor=middle>Số từ của mỗi khoản, điều hoặc phụ lục</text>';document.getElementById('s').innerHTML=h</script>

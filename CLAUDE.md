@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-PTIT course project: a Vietnamese legal QA assistant (GraphRAG) for cybersecurity law in banking. Scope, experiments and acceptance targets are in `LegalRAG_Requirement.md`. The `Project_*` files are the lecturer's templates used by `tools/build.ps1`; do not edit them.
+PTIT course project: a Vietnamese legal QA assistant (GraphRAG) for cybersecurity law in banking. Scope, experiments and acceptance targets are in `LegalRAG_Requirement.md`. The `Project_*` files are the lecturer's templates; do not edit them. See Office files below.
 
-Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`), experiments TN1 to TN3 (`experiments/`, results in `experiments/README.md`). Planned and not yet present: NeMo Guardrails, MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
+Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`), experiments TN1 to TN3 (`experiments/`, results in `experiments/README.md`). Planned and not yet present: comparing two versions of a law, summaries, case analysis, TN4, the 100-question test set, NeMo Guardrails, MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
 
 ## Working rules
 
@@ -23,6 +23,8 @@ Windows, PowerShell 5.1. Use Python 3.12 through `.venv`; plain `py` is 3.15 on 
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 .venv\Scripts\python.exe -m pip install -r tools\requirements.txt -e ".[dev]"
+$env:HF_HOME = "$PWD\models"   # then download the embedding model once
+.venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download('bkai-foundation-models/vietnamese-bi-encoder')"
 
 # Rebuild data/processed/ from the law files
 .venv\Scripts\python.exe -m legalrag.ingest
@@ -48,27 +50,44 @@ py -3.12 -m venv .venv
 .venv\Scripts\python.exe experiments\tn2_embedding.py
 .venv\Scripts\python.exe experiments\tn3_retrieval.py
 
-# Rebuild the Word/Excel plan drafts into tools\build (needs Word and Excel)
-powershell -ExecutionPolicy Bypass -File .\tools\build.ps1
+# Score question answering end to end (about 10 minutes, needs LM Studio; overwrites experiments\results\qa_dev.csv)
+.venv\Scripts\python.exe experiments\qa_dev.py
 ```
-
-`build.ps1 -Publish` overwrites the two `LegalRAG_*` Office files, including manual edits. Check with the user first.
 
 No linter is configured.
 
 ## Local LLM
 
-LM Studio serves `qwen3.5-2b` (`unsloth/Qwen3.5-2B-GGUF`, Q4_K_M) at `http://localhost:1234/v1`. All settings live in `config/llm.json`; read them from there rather than hardcoding. If nothing answers on port 1234, run `& "$env:USERPROFILE\.lmstudio\bin\lms.exe" server start --port 1234` (`lms ps` shows whether the model is loaded).
+LM Studio serves `qwen3.5-2b` (`unsloth/Qwen3.5-2B-GGUF`, Q4_K_M) at `http://localhost:1234/v1`. All settings live in `config/llm.json`; read them from there rather than hardcoding. If nothing answers on port 1234, run `& "$env:USERPROFILE\.lmstudio\bin\lms.exe" server start --port 1234` (`lms ps` shows whether the model is loaded; if not, `lms load qwen3.5-2b --context-length 3072`).
 
 - The team keeps Qwen3.5-2B because of hardware limits (decided 12/12/2026). Improve retrieval, prompting and checks in code instead of proposing a larger model.
 - Send `"reasoning_effort": "none"` (in `extra_body`) with every request. Otherwise the model spends the whole token budget on reasoning and returns an empty answer.
-- `context_length` in the file only records a setting made in LM Studio; changing it has no effect. `qa.py` sizes its prompt for a 4096-token context.
+- `context_length` in the file only records a setting made in LM Studio; changing it has no effect. The model is actually loaded with 3072 tokens, so everything sent to it must fit: `qa.Index.search()` enforces `MAX_CONTEXT_WORDS`.
 - The model finds the right facts but gets citations wrong (e.g. "khoản 11, mục d" for khoản 11). Build citations in code from node IDs with `versions.citation()`, never from model output.
 - The machine has 8 GB RAM and a GTX 1050 3 GB, and often runs out of memory. Check free commit memory before loading the LLM or the embedding model, and ask the user to close apps rather than closing them yourself. Embedding load failure shows as OS error 1455.
 
+## Office files
+
+The four `LegalRAG_*` Office files are generated from scripts, and rerunning overwrites whatever the team typed into them. Write to `tools/build` first and ask the user before replacing the copies in the root.
+
+| File | Script |
+|---|---|
+| `LegalRAG_Action Plan.docx`, `LegalRAG_Work Breakdown Structure.xlsx` | `tools/plan.py`, `tools/wbs.py` |
+| `LegalRAG_Final Report.docx` (built on the lecturer's template) | `tools/report.py` |
+| `LegalRAG_Huong dan bao ve.docx` (the team's defense guide) | `tools/guide.py` |
+
+```powershell
+# Plan drafts into tools\build (needs Word and Excel); -Publish overwrites the two files in the root
+powershell -ExecutionPolicy Bypass -File .\tools\build.ps1
+.venv\Scripts\python.exe tools\report.py "Project_Final Report.docx" tools\build\report.docx
+.venv\Scripts\python.exe tools\guide.py tools\build\guide.docx
+```
+
+After a change, export to PDF and look at the pages. Numbers in the report and guide are typed by hand: update them when `experiments/README.md` changes. When scope changes, keep the plan scripts and `LegalRAG_Requirement.md` in step.
+
 ## Ingestion architecture
 
-`data/raw/*.docx` + `config/documents.json` → `parser.py` (tree) → `versions.py` (dates, amendments) → `__main__.py` (`data/processed/<doc>.json`, `can_duyet.md`). Everything in `data/processed/` is generated.
+`data/raw/*.docx` + `config/documents.json` → `parser.py` (tree) → `versions.py` (dates, amendments) → `__main__.py` (`data/processed/<doc>.json`, `can_duyet.md`). Everything in `data/processed/` is generated. Nothing reads it back: search, web and tests all call `ingest.__main__.load()`, which parses the `.docx` files again at startup, so restart the web server after changing data, config or code.
 
 **Tree.** Nodes are Chương > Mục > Điều > Khoản > Điểm > Tiết, plus Phụ lục > Mẫu, held as a flat list in document order (parents before children). Every line of the source file belongs to exactly one node or to `Parsed.skipped` (header, signature); a test enforces this, so parser changes must not drop text. A numbered line only opens a new khoản/điểm/tiết if it continues its siblings' sequence; otherwise it is kept as text and a warning is logged.
 
@@ -90,7 +109,7 @@ Current choice: `cau_truc` chunks ranked by BM25 and the bi-encoder fused with `
 
 Compare strategies on `recall@600token` as well as `recall@5`: chunk lengths differ, so equal chunk counts are not equal context.
 
-`embed.py` loads `bkai-foundation-models/vietnamese-bi-encoder` offline from `models/` (git-ignored; download once with `huggingface_hub.snapshot_download` and `HF_HOME` set to that folder). Text must go through `segment()`. It needs about 1 GB of free memory. `encode_cached()` stores one vector per passage, by content hash, in `models/cache`.
+`embed.py` loads `bkai-foundation-models/vietnamese-bi-encoder` offline from `models/` (git-ignored; see Set up). Text must go through `segment()`. It needs about 1 GB of free memory. `encode_cached()` stores one vector per passage, by content hash, in `models/cache`.
 
 `graph.py` reads cross-references ("khoản 2 Điều 5 Nghị định này") out of the law text with regexes and links khoản to khoản, in memory, for one date. TN3 uses `build()`; the web page uses `cited()` to list the provisions a source refers to. Nothing from the graph is sent to the model. Amending articles (Luật 116 Điều 43) are skipped because their numbers refer to other laws.
 
@@ -102,11 +121,9 @@ Compare strategies on `recall@600token` as well as `recall@5`: chunk lengths dif
 
 Keep that check in code: it is what the 100% citation target rests on. It proves the citation is real, not that the answer follows from it; the 2B model still misreads correct sources. Do not ask the model for several quotes: that was tried and made it worse.
 
-Score changes with `experiments/qa_dev.py` (about 10 minutes, needs LM Studio; overwrites `experiments/results/qa_dev.csv`), and read the answers, since its content grading is only a regex.
+Score changes with `experiments/qa_dev.py` and read the answers, since its content grading is only a regex. Prompt and checks were tuned on these questions, so the scores are optimistic. Record results in `experiments/README.md`.
 
 The law text is shown first and the model's answer below it, labelled as an AI summary. `passages()` picks the lines to show; a shown line always comes with its parent lines (`_excerpt`), because "(ii) tối đa 02 phút" without its "d) Thẻ ma trận OTP" misleads the reader. Model quotes only locate lines and are never displayed.
-
-Everything sent to the model must fit LM Studio's 3072-token context: `search()` enforces `MAX_CONTEXT_WORDS`.
 
 `ask()` takes the chat function as an argument, so tests run without LM Studio.
 
@@ -114,7 +131,7 @@ Everything sent to the model must fit LM Studio's 3072-token context: `search()`
 
 `web.py` is a FastAPI app plus one static page without a build step (`static/index.html`); React was dropped because the machine has no Node and little RAM. It listens on 127.0.0.1 only and stores no questions. The page must insert text with `textContent`, never `innerHTML`, and load nothing from the Internet.
 
-`Library` shares one index between dates with no change of law in between. `create_app(lib, chat)` takes the chat function, so tests run without LM Studio.
+`Library` shares one index between dates with no change of law in between. The first question for an older period embeds that period's passages and can take minutes. `create_app(lib, chat)` takes the chat function, so tests run without LM Studio.
 
 ## Open legal questions
 
