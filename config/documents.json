@@ -1,0 +1,56 @@
+{
+  "luat-116-2025": {
+    "file": "data/raw/luat-116-2025-QH15.docx",
+    "number": "116/2025/QH15", "name": "Luật An ninh mạng 2025", "articles": 45,
+    "valid_from": "2026-07-01", "valid_to": null
+  },
+  "luat-24-2018": {
+    "file": "data/interim/luat-24-2018-QH14.docx",
+    "number": "24/2018/QH14", "name": "Luật An ninh mạng 2018", "articles": 43,
+    "valid_from": "2019-01-01", "valid_to": "2026-07-01",
+    "valid_to_source": "Điều 44 khoản 2 Luật 116/2025/QH15"
+  },
+  "nd-331-2026": {
+    "file": "data/raw/nd-331-2026-ND-CP.docx",
+    "number": "331/2026/NĐ-CP", "name": "Nghị định 331/2026/NĐ-CP", "articles": 40,
+    "valid_from": "2026-08-19", "valid_to": null,
+    "appendix_is_form": true
+  },
+  "tt-09-2020": {
+    "file": "data/raw/tt-09-2020-TT-NHNN.docx",
+    "number": "09/2020/TT-NHNN", "name": "Thông tư 09/2020/TT-NHNN", "articles": 57,
+    "valid_from": "2021-01-01", "valid_to": null,
+    "appendix_is_form": true,
+    "overrides": {
+      "d20/k4/b": {"valid_from": "2022-01-01", "note": "Điều khoản thi hành Thông tư 09/2020: có hiệu lực từ 01/01/2022"},
+      "d25": {"valid_to": "2025-01-01", "note": "Bị bãi bỏ bởi Điều 22 khoản 6 Thông tư 50/2024/TT-NHNN"}
+    }
+  },
+  "tt-50-2024": {
+    "file": "data/raw/tt-50-2024-TT-NHNN.docx",
+    "number": "50/2024/TT-NHNN", "name": "Thông tư 50/2024/TT-NHNN", "articles": 24,
+    "valid_from": "2025-01-01", "valid_to": null,
+    "overrides": {
+      "d4/k1/b": {"valid_from": "2025-07-01"},
+      "d7/k9/d": {"valid_from": "2025-07-01"},
+      "d8/k3": {"valid_from": "2025-07-01"},
+      "d8/k4": {"valid_from": "2025-07-01"},
+      "d10/k1/b": {"valid_from": "2026-01-01"},
+      "d11/k5/c": {"valid_from": "2026-07-01"},
+      "d11/k7/c": {"valid_from": "2026-07-01"},
+      "d20/k1/b/iv": {"valid_from": "2026-07-01"}
+    }
+  },
+  "tt-77-2025": {
+    "file": "data/raw/tt-77-2025-TT-NHNN.docx",
+    "number": "77/2025/TT-NHNN", "name": "Thông tư 77/2025/TT-NHNN", "articles": 12,
+    "valid_from": "2026-03-01", "valid_to": null,
+    "ocr": true,
+    "amends": "tt-50-2024",
+    "overrides": {
+      "d3": {"valid_from": "2026-07-01", "note": "Áp dụng từ 01/10/2026 với đơn vị chỉ cung cấp dịch vụ thanh toán trực tuyến cho khách hàng tổ chức (Điều 12 khoản 3 Thông tư 77/2025)"},
+      "d10": {"valid_from": "2026-07-01", "note": "Áp dụng từ 01/10/2026 với đơn vị chỉ cung cấp dịch vụ thanh toán trực tuyến cho khách hàng tổ chức (Điều 12 khoản 3 Thông tư 77/2025)"}
+    },
+    "replaces_appendices": {"article": "d10", "ids": ["pl01", "pl02", "pl04"]}
+  }
+}
