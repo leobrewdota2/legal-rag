@@ -72,3 +72,16 @@ def test_chung_kho_khi_luat_khong_doi(lib):
 def test_trang_chu(lib):
     r = client(lib, "").get("/")
     assert r.status_code == 200 and "innerHTML" not in r.text and "https://" not in r.text
+
+
+def test_quy_dinh_duoc_dan_chieu(lib):
+    from legalrag.retrieval.graph import cited
+    ids = lambda node, date="2026-12-12": [n.id for _, n in cited(lib.cfg, lib.docs, node, date)]
+    assert ids("luat-116-2025/d14/k4") == ["luat-116-2025/d13/k1", "luat-116-2025/d13/k2", "luat-116-2025/d13/k3"]
+    assert "tt-50-2024/d10/k2@2026-03-01" in ids("tt-50-2024/d23/k1")        # đúng phiên bản tại ngày hỏi
+    assert "tt-50-2024/d10/k2" in ids("tt-50-2024/d23/k1", "2026-02-28")
+    c = client(lib, "")
+    d = c.get("/api/article", params={"node": "luat-116-2025/d13/k1", "date": "2026-12-12", "exact": True}).json()
+    assert d["citation"].startswith("Khoản 1 Điều 13") and d["lines"][0].startswith("1. ")
+    d = client(lib, qa.REFUSAL).post("/api/ask", json={"question": "gỡ bỏ thông tin khi có yêu cầu của lực lượng chuyên trách"}).json()
+    assert any(s["cites"] for s in d["related"])

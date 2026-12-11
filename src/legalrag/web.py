@@ -18,6 +18,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import llm, qa
 from .ingest import versions
 from .ingest.__main__ import load
+from .retrieval import graph
 
 STATIC = Path(__file__).parent / "static"
 MAX_INDEXES = 3      # máy ít RAM
@@ -62,8 +63,10 @@ def _today() -> str:
     return datetime.date.today().isoformat()
 
 
-def _source(s: qa.Source) -> dict:
-    return {"node": s.node, "citation": s.citation, "note": s.note,
+def _source(s: qa.Source, lib: Library, date: str) -> dict:
+    cites = [{"node": n.id, "citation": versions.citation(lib.docs[doc].nodes, n, lib.cfg[doc]["name"])}
+             for doc, n in graph.cited(lib.cfg, lib.docs, s.node, date)]
+    return {"node": s.node, "citation": s.citation, "note": s.note, "cites": cites,
             "lines": [{"text": l, "hot": hot} for l, hot in qa.passages(s)]}
 
 
@@ -112,18 +115,18 @@ def create_app(library=None, chat=None) -> FastAPI:
         except llm.LLMError as e:
             raise HTTPException(503, str(e)) from e
         return {"question": question, "date": day, "refused": a.refused, "summary": "" if a.refused else a.text,
-                "reason": "" if a.reason == qa.NO_BASIS else a.reason, "sources": [_source(s) for s in a.sources],
-                "related": [_source(s) for s in a.retrieved[:qa.RELATED]] if a.refused else [],
+                "reason": "" if a.reason == qa.NO_BASIS else a.reason, "sources": [_source(s, lib, day) for s in a.sources],
+                "related": [_source(s, lib, day) for s in a.retrieved[:qa.RELATED]] if a.refused else [],
                 "refusal": qa.REFUSAL, "disclaimer": qa.DISCLAIMER}
 
     @app.get("/api/article")
-    def article(node: str, date: datetime.date | None = None):
-        """Toàn văn điều hoặc phụ lục chứa một khoản, tại một ngày."""
+    def article(node: str, date: datetime.date | None = None, exact: bool = False):
+        """Toàn văn điều hoặc phụ lục chứa một khoản, tại một ngày; exact: chỉ đúng điều khoản đó."""
         day = date.isoformat() if date else _today()
         doc = lib.docs.get(node.split("/")[0])
         by_id = {n.id: n for n in doc.nodes} if doc else {}
         n = by_id.get(node)
-        while n and n.type not in ("dieu", "phu_luc") and n.parent in by_id:
+        while n and not exact and n.type not in ("dieu", "phu_luc") and n.parent in by_id:
             n = by_id[n.parent]
         if not n or not versions.in_force(n, day):
             raise HTTPException(404, "Không có điều khoản này tại ngày đã chọn.")

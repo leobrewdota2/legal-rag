@@ -44,6 +44,7 @@ td { white-space: pre-line; border: 1px solid var(--vien); padding: 5px 8px; ver
 .luoc { color: var(--mo); }
 .ai { background: var(--ai); border-radius: 8px; padding: 12px 16px; margin-top: 18px; }
 .ai p { margin: 2px 0 0; }
+.dan-chieu { margin-top: 8px; }
 details { margin: 10px 0; } summary { cursor: pointer; }
 .loi { color: var(--loi); }
 footer { color: var(--mo); font-size: .875rem; padding: 8px 0 36px; }
@@ -95,19 +96,23 @@ function luat(lines) {
   return box;
 }
 
+async function moLuat(node, ngay, chiKhoan = false) {
+  try {
+    const a = await goi(`/api/article?node=${encodeURIComponent(node)}&date=${ngay}${chiKhoan ? '&exact=true' : ''}`);
+    $('hop-ten').textContent = a.citation;
+    $('hop-luat').replaceChildren(luat(a.lines.map(text => ({text, hot: false}))));
+  } catch (e) { $('hop-ten').textContent = 'Không mở được'; $('hop-luat').textContent = e.message; }
+  $('hop').showModal(); $('hop').scrollTop = 0;
+}
+
 function nguon(s, ngay) {
   const xem = el('button', {type: 'button', className: 'nhe', textContent: s.node.includes('/pl') ? 'Xem cả phụ lục' : 'Xem cả điều'});
-  xem.onclick = async () => {
-    try {
-      const a = await goi(`/api/article?node=${encodeURIComponent(s.node)}&date=${ngay}`);
-      $('hop-ten').textContent = a.citation;
-      $('hop-luat').replaceChildren(luat(a.lines.map(text => ({text, hot: false}))));
-    } catch (e) { $('hop-ten').textContent = 'Không mở được'; $('hop-luat').textContent = e.message; }
-    $('hop').showModal(); $('hop').scrollTop = 0;
-  };
+  xem.onclick = () => moLuat(s.node, ngay);
   const out = el('section', {className: 'nguon'}, el('h3', {textContent: s.citation}), luat(s.lines));
   if (s.note) out.append(el('p', {className: 'phu', textContent: 'Lưu ý: ' + s.note}));
   out.append(xem);
+  if (s.cites.length) out.append(el('details', {open: s.cites.length <= 3}, el('summary', {textContent: `Quy định được dẫn chiếu (${s.cites.length})`}),
+    el('div', {className: 'vi-du dan-chieu'}, ...s.cites.map(c => el('button', {type: 'button', textContent: c.citation, onclick: () => moLuat(c.node, ngay, true)})))));
   return out;
 }
 

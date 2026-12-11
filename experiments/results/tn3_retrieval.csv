@@ -1,0 +1,59 @@
+﻿bo,cau_hoi,dap_an,rag@600,rag@1800,graph_ke@600,graph_ke@1800,graph_lan@600,graph_lan@1800,cha@600,cha@1800
+mot_buoc,Chủ quản hệ thống thông tin là ai?,luat-116-2025/d2/k8,1,1,1,1,1,1,0,0
+mot_buoc,Thế nào thì được coi là tấn công mạng?,luat-116-2025/d2/k13,1,1,1,1,0,1,0,0
+mot_buoc,"Công ty muốn bán phần mềm, dịch vụ bảo mật thì có phải xin giấy phép không?",luat-116-2025/d29/k1,1,1,1,1,1,1,1,1
+mot_buoc,"Con nhỏ chơi game, dùng mạng xã hội thì đăng ký tài khoản bằng thông tin của ai?",luat-116-2025/d16/k2,1,1,1,1,1,1,1,1
+mot_buoc,Hệ thống thông tin được chia thành mấy cấp độ?,luat-116-2025/d8/k1,0,1,0,1,1,1,0,0
+mot_buoc,Công việc bảo vệ an ninh mạng cho một hệ thống thông tin gồm những gì?,luat-116-2025/d10/k1,1,1,1,1,0,1,1,1
+mot_buoc,Những nội dung nào bị cấm đăng lên mạng?,luat-116-2025/d7/k1 luat-116-2025/d13/k1,1,1,1,1,1,1,1,1
+mot_buoc,Luật An ninh mạng năm 2018 còn hiệu lực không?,luat-116-2025/d44/k2,1,1,1,1,1,1,1,1
+mot_buoc,Nhà cung cấp dịch vụ email phải làm gì để chặn mã độc?,luat-116-2025/d17/k3,1,1,1,1,1,1,1,1
+mot_buoc,UBND tỉnh có trách nhiệm tuyên truyền kiến thức an ninh mạng không?,luat-116-2025/d35/k3,1,1,1,1,1,1,1,1
+mot_buoc,Phát hiện dấu hiệu khủng bố mạng thì phải báo cho ai?,luat-116-2025/d19/k3,1,1,1,1,1,1,1,1
+mot_buoc,Hệ thống thỏa tiêu chí của nhiều cấp độ khác nhau thì xếp cấp nào?,nd-331-2026/d8/k2,1,1,1,1,1,1,1,1
+mot_buoc,"Sau khi xảy ra sự cố an ninh mạng, phải báo cáo nguyên nhân và cách khắc phục trong bao nhiêu giờ?",nd-331-2026/d31/k2/d,1,1,1,1,0,1,1,1
+mot_buoc,Ai phê duyệt hồ sơ đề xuất cấp độ 3?,nd-331-2026/d18/k2,1,1,1,1,0,1,1,1
+mot_buoc,Hệ thống cấp độ 4 hoặc 5 do cơ quan nào thẩm định?,nd-331-2026/d18/k3,1,1,1,1,0,1,1,1
+mot_buoc,Hồ sơ xin xác định cấp độ cần những giấy tờ gì?,nd-331-2026/d21,1,1,1,1,0,1,0,1
+mot_buoc,"Khi thẩm định hồ sơ cấp độ, người ta xem xét những nội dung nào?",nd-331-2026/d23/k1,1,1,1,1,0,1,1,1
+mot_buoc,Ngân sách có hạn thì ưu tiên bảo vệ hệ thống cấp cao hay cấp thấp trước?,nd-331-2026/d6/k3,1,1,0,1,1,1,1,1
+mot_buoc,Quy chế bảo đảm an ninh mạng phải được ban hành trước hay sau khi duyệt cấp độ?,nd-331-2026/d30/k7,1,1,1,1,0,1,1,1
+mot_buoc,Đánh giá rủi ro an ninh mạng tối thiểu phải có những yếu tố gì?,nd-331-2026/d10/k3,1,1,1,1,1,1,1,1
+mot_buoc,Hạn gửi báo cáo an ninh mạng hằng năm cho Bộ Công an là ngày nào?,nd-331-2026/d35/k4,1,1,1,1,1,1,1,1
+mot_buoc,Hệ thống nội bộ có lưu thông tin cá nhân người dùng nhưng không có bí mật nhà nước thì thuộc cấp độ mấy theo Nghị định 331?,nd-331-2026/d12/k1,1,1,1,1,1,1,1,1
+mot_buoc,Hệ thống ngân hàng phục vụ khách 24/7 không được dừng đột ngột thì là cấp độ mấy?,tt-09-2020/d5/k4,1,1,1,1,0,1,1,1
+mot_buoc,Mật khẩu người dùng trong ngân hàng phải dài ít nhất bao nhiêu ký tự theo Thông tư 09?,tt-09-2020/d28/k2,1,1,1,1,1,1,0,0
+mot_buoc,Thanh lý ổ cứng có dữ liệu mật thì phải xử lý thế nào?,tt-09-2020/d9/k5,1,1,1,1,0,1,1,1
+mot_buoc,Bao lâu phải rà soát danh sách tài sản công nghệ thông tin một lần?,tt-09-2020/d7/k2,1,1,1,1,1,1,1,1
+mot_buoc,Nhân viên của đối tác thuê ngoài vi phạm an toàn thông tin thì ngân hàng phải làm gì?,tt-09-2020/d36/k6,1,1,1,1,0,1,0,0
+mot_buoc,Mạng lưới ứng cứu sự cố của ngành ngân hàng gồm những ai?,tt-09-2020/d48/k1,1,1,1,1,1,1,1,1
+mot_buoc,Mật khẩu lưu trong hệ thống từ cấp độ 2 có phải mã hóa không?,tt-09-2020/d38/k5,1,1,1,1,1,1,0,1
+mot_buoc,Quy trình vận hành hệ thống cấp độ 3 phải được rà soát bao lâu một lần?,tt-09-2020/d20/k1,1,1,0,1,1,1,0,1
+mot_buoc,Gửi thông tin bí mật ra ngoài có bắt buộc mã hóa không?,tt-09-2020/d24/k3,1,1,1,1,1,1,1,1
+mot_buoc,Mã OTP qua tin nhắn SMS có hiệu lực tối đa bao lâu?,tt-50-2024/d11/k3/a,1,1,0,1,0,0,1,1
+mot_buoc,Ngân hàng phải đánh giá an toàn các phiên bản app Mobile Banking bao lâu một lần?,tt-50-2024/d8/k1a,1,1,1,1,0,1,1,1
+mot_buoc,App ngân hàng phải làm gì khi điện thoại đã bị root hoặc jailbreak?,tt-50-2024/d8/k4,1,1,1,1,0,1,1,1
+mot_buoc,Lỗ hổng nghiêm trọng trên máy chủ kết nối Internet phải vá trong mấy ngày?,tt-50-2024/d14/k6,1,1,1,1,0,1,1,1
+mot_buoc,Lộ dữ liệu khách hàng thì ngân hàng phải thông báo cho ai?,tt-50-2024/d19/k5,1,1,1,1,1,1,1,1
+mot_buoc,Diễn tập phương án bảo đảm hoạt động liên tục cho Online Banking bao lâu một lần?,tt-50-2024/d16/k3,1,1,1,1,1,1,0,1
+mot_buoc,Chuyển khoản cá nhân trên 10 triệu đồng cho người khác thì được xếp vào loại giao dịch nào?,tt-50-2024/pl01,1,1,1,1,0,1,1,1
+mot_buoc,Giao dịch loại D của khách hàng cá nhân phải xác nhận bằng cách nào?,tt-50-2024/pl02,1,1,1,1,1,1,1,1
+mot_buoc,Doanh nghiệp mới thành lập 8 tháng thì có phải là khách hàng tổ chức mới không?,tt-50-2024/d2/k11,1,1,1,1,1,1,1,1
+hai_buoc,Doanh nghiệp mạng xã hội phải ngăn chặn những loại thông tin chống phá nào trên hệ thống của mình?,luat-116-2025/d14/k1 luat-116-2025/d13/k1,0,1,0,1,0,1,0,0
+hai_buoc,"Người đăng tin bịa đặt, vu khống trên mạng bị lực lượng chuyên trách yêu cầu thì có phải gỡ không?",luat-116-2025/d14/k4 luat-116-2025/d13/k3,0,1,1,1,0,1,0,0
+hai_buoc,"Chủ quản hệ thống quan trọng về an ninh quốc gia phải thực hiện những nhiệm vụ, biện pháp gì?",luat-116-2025/d11/k1 luat-116-2025/d10/k5,0,1,1,1,0,1,0,0
+hai_buoc,"Hệ thống bình thường bị kiểm tra an ninh mạng khi có khủng bố mạng không, và thế nào là khủng bố mạng?",luat-116-2025/d12/k1 luat-116-2025/d2/k14,0,1,1,1,0,1,0,0
+hai_buoc,"Những lực lượng nào phải có kiến thức, kỹ năng chuyên sâu về an ninh mạng?",luat-116-2025/d34/k1 luat-116-2025/d30/k1,1,1,1,1,0,1,0,1
+hai_buoc,Đơn vị trực thuộc được chủ quản ủy quyền thì phải làm thay những trách nhiệm gì?,nd-331-2026/d4/k3 nd-331-2026/d31/k2,1,1,1,1,0,1,0,1
+hai_buoc,"Trung tâm dữ liệu của ngân hàng có phải tuân thủ yêu cầu chung về phòng chống cháy nổ, ngập lụt không?",tt-09-2020/d18 tt-09-2020/d17/k2,1,1,1,1,0,1,0,1
+hai_buoc,Dùng dịch vụ đám mây thì hạ tầng của nhà cung cấp phải đạt tiêu chí gì?,tt-09-2020/d33/k2 tt-09-2020/d34/k2,1,1,1,1,0,1,1,1
+hai_buoc,"Khi đổi nhà cung cấp dịch vụ công nghệ, ngân hàng phải ghi chép và thử nghiệm thay đổi thế nào?",tt-09-2020/d36/k4 tt-09-2020/d41/k1,1,1,1,1,0,1,0,1
+hai_buoc,Bao lâu phải dò quét lỗ hổng hệ thống thông tin của ngân hàng một lần?,tt-09-2020/d43/k3 tt-09-2020/d42/k3,0,1,1,1,0,1,0,0
+hai_buoc,Thuê ngoài toàn bộ việc quản trị hệ thống cấp độ 3 thì phải đánh giá rủi ro và báo cáo cho ai?,tt-09-2020/d54/k2 tt-09-2020/d33/k3,1,1,1,1,0,1,0,1
+hai_buoc,"Nhân viên công nghệ thông tin bị kỷ luật trong trường hợp nào thì phải báo cáo Ngân hàng Nhà nước, gửi trong bao lâu?",tt-09-2020/d54/k3 tt-09-2020/d16/k6,1,1,1,1,1,1,1,1
+hai_buoc,Cổng thanh toán điện tử được miễn yêu cầu nào về lưu thông tin thiết bị của khách?,tt-50-2024/d3/k7 tt-50-2024/d7/k7,0,0,0,0,0,0,0,0
+hai_buoc,"App ngân hàng chỉ được nhớ mật khẩu khi dùng hình thức xác nhận nào, hình thức đó là gì?",tt-50-2024/d8/k5 tt-50-2024/d11/k6,0,0,0,0,0,0,0,0
+hai_buoc,Khách đăng nhập app ngân hàng trên điện thoại mới thì kiểm tra khuôn mặt theo yêu cầu nào?,tt-50-2024/d8/k6 tt-50-2024/d11/k5,1,1,1,1,0,0,0,0
+hai_buoc,Đánh giá app Mobile Banking thấy lỗ hổng thì phải vá trong thời hạn bao lâu?,tt-50-2024/d8/k1a tt-50-2024/d14/k6,1,1,1,1,1,1,0,1
+hai_buoc,Quy định app phải dừng khi điện thoại bị root áp dụng từ ngày nào?,tt-50-2024/d22/k2 tt-50-2024/d8/k4,0,0,1,1,0,0,0,0
+hai_buoc,"Mật khẩu đặt trước khi Thông tư 50 có hiệu lực còn dùng được không, đổi mới thì phải đặt thế nào?",tt-50-2024/d23/k2 tt-50-2024/d11/k1,0,0,1,1,0,0,0,0

@@ -1,0 +1,18 @@
+{"q": "Doanh nghiệp mạng xã hội phải ngăn chặn những loại thông tin chống phá nào trên hệ thống của mình?", "gold": ["luat-116-2025/d14/k1", "luat-116-2025/d13/k1"]}
+{"q": "Người đăng tin bịa đặt, vu khống trên mạng bị lực lượng chuyên trách yêu cầu thì có phải gỡ không?", "gold": ["luat-116-2025/d14/k4", "luat-116-2025/d13/k3"]}
+{"q": "Chủ quản hệ thống quan trọng về an ninh quốc gia phải thực hiện những nhiệm vụ, biện pháp gì?", "gold": ["luat-116-2025/d11/k1", "luat-116-2025/d10/k5"]}
+{"q": "Hệ thống bình thường bị kiểm tra an ninh mạng khi có khủng bố mạng không, và thế nào là khủng bố mạng?", "gold": ["luat-116-2025/d12/k1", "luat-116-2025/d2/k14"]}
+{"q": "Những lực lượng nào phải có kiến thức, kỹ năng chuyên sâu về an ninh mạng?", "gold": ["luat-116-2025/d34/k1", "luat-116-2025/d30/k1"]}
+{"q": "Đơn vị trực thuộc được chủ quản ủy quyền thì phải làm thay những trách nhiệm gì?", "gold": ["nd-331-2026/d4/k3", "nd-331-2026/d31/k2"]}
+{"q": "Trung tâm dữ liệu của ngân hàng có phải tuân thủ yêu cầu chung về phòng chống cháy nổ, ngập lụt không?", "gold": ["tt-09-2020/d18", "tt-09-2020/d17/k2"]}
+{"q": "Dùng dịch vụ đám mây thì hạ tầng của nhà cung cấp phải đạt tiêu chí gì?", "gold": ["tt-09-2020/d33/k2", "tt-09-2020/d34/k2"]}
+{"q": "Khi đổi nhà cung cấp dịch vụ công nghệ, ngân hàng phải ghi chép và thử nghiệm thay đổi thế nào?", "gold": ["tt-09-2020/d36/k4", "tt-09-2020/d41/k1"]}
+{"q": "Bao lâu phải dò quét lỗ hổng hệ thống thông tin của ngân hàng một lần?", "gold": ["tt-09-2020/d43/k3", "tt-09-2020/d42/k3"]}
+{"q": "Thuê ngoài toàn bộ việc quản trị hệ thống cấp độ 3 thì phải đánh giá rủi ro và báo cáo cho ai?", "gold": ["tt-09-2020/d54/k2", "tt-09-2020/d33/k3"]}
+{"q": "Nhân viên công nghệ thông tin bị kỷ luật trong trường hợp nào thì phải báo cáo Ngân hàng Nhà nước, gửi trong bao lâu?", "gold": ["tt-09-2020/d54/k3", "tt-09-2020/d16/k6"]}
+{"q": "Cổng thanh toán điện tử được miễn yêu cầu nào về lưu thông tin thiết bị của khách?", "gold": ["tt-50-2024/d3/k7", "tt-50-2024/d7/k7"]}
+{"q": "App ngân hàng chỉ được nhớ mật khẩu khi dùng hình thức xác nhận nào, hình thức đó là gì?", "gold": ["tt-50-2024/d8/k5", "tt-50-2024/d11/k6"]}
+{"q": "Khách đăng nhập app ngân hàng trên điện thoại mới thì kiểm tra khuôn mặt theo yêu cầu nào?", "gold": ["tt-50-2024/d8/k6", "tt-50-2024/d11/k5"]}
+{"q": "Đánh giá app Mobile Banking thấy lỗ hổng thì phải vá trong thời hạn bao lâu?", "gold": ["tt-50-2024/d8/k1a", "tt-50-2024/d14/k6"]}
+{"q": "Quy định app phải dừng khi điện thoại bị root áp dụng từ ngày nào?", "gold": ["tt-50-2024/d22/k2", "tt-50-2024/d8/k4"]}
+{"q": "Mật khẩu đặt trước khi Thông tư 50 có hiệu lực còn dùng được không, đổi mới thì phải đặt thế nào?", "gold": ["tt-50-2024/d23/k2", "tt-50-2024/d11/k1"]}

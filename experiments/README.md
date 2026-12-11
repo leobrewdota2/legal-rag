@@ -34,6 +34,24 @@ Cùng 40 câu dev. "Kết hợp" là gộp thứ hạng BM25 và bi-encoder bằ
 - PhoBERT **chưa chạy**: `vinai/phobert-base` và bản v2 yêu cầu đăng nhập Hugging Face và chấp nhận điều khoản.
 - Cấu hình tạm chọn: cắt theo cấu trúc + BM25 + bi-encoder.
 
+## TN3: cách truy hồi (12/12/2026)
+
+Số câu tìm đủ điều khoản đáp án trong phần nguồn vừa ngân sách token. Đồ thị có 765 nút (khoản, điều, phụ lục) và 420 cạnh dẫn chiếu, đọc từ câu chữ của luật bằng biểu thức chính quy.
+
+| Cách truy hồi | 40 câu một bước, 600 token | 1800 token | 18 câu hai bước, 600 token | 1800 token |
+|---|---|---|---|---|
+| RAG thường (BM25 + bi-encoder) | **39** | **40** | 9 | 14 |
+| Parent-Document (lấy cả điều) | 31 | 35 | 2 | 8 |
+| **GraphRAG, thêm khoản có dẫn chiếu** | 36 | **40** | **15** | **16** |
+| GraphRAG, lan truyền trên đồ thị | 24 | 39 | 2 | 13 |
+
+- Với câu hai bước, GraphRAG thêm khoản dẫn chiếu hơn RAG thường 33 điểm % ở 600 token (khoảng tin cậy 95%: +11 đến +56). Ở 1800 token là 11 điểm (0 đến +28), chưa chắc chắn.
+- Với câu một bước, GraphRAG không hơn: 600 token kém 7,5 điểm (−17,5 đến 0), 1800 token bằng nhau.
+- Parent-Document kém RAG thường trong mọi trường hợp vì cả điều quá dài so với ngân sách.
+- **Thiên lệch:** bộ hai bước được soạn từ chính các cạnh dẫn chiếu (18/18 cặp có cạnh trực tiếp), nên có lợi cho GraphRAG. Chưa biết người dùng thật hỏi loại câu này nhiều hay ít.
+- Chỉ chạy một lần với tham số chốt trước. Đây là điểm truy hồi, chưa đo câu trả lời của Qwen.
+- Đồ thị nằm trong bộ nhớ Python, không dùng Neo4j: kho nhỏ, máy ít RAM và không có Docker. Không có cạnh nào nối hai văn bản khác nhau.
+
 ## Hỏi đáp đầu cuối với Qwen3.5-2B (12/12/2026)
 
 40 câu có căn cứ và 15 câu không có căn cứ, đều là bản nháp chưa duyệt. Chạy bằng `qa_dev.py`.

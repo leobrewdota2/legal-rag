@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PTIT course project: a Vietnamese legal QA assistant (GraphRAG) for cybersecurity law in banking. Scope, experiments and acceptance targets are in `LegalRAG_Requirement.md`. The `Project_*` files are the lecturer's templates used by `tools/build.ps1`; do not edit them.
 
-Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`), experiments TN1 and TN2 (`experiments/`, results in `experiments/README.md`). Planned and not yet present: Neo4j retrieval, NeMo Guardrails, MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
+Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`), experiments TN1 to TN3 (`experiments/`, results in `experiments/README.md`). Planned and not yet present: NeMo Guardrails, MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
 
 ## Working rules
 
@@ -46,6 +46,7 @@ py -3.12 -m venv .venv
 # Retrieval experiments (embeddings are cached in models/cache; first run takes about 8 minutes)
 .venv\Scripts\python.exe experiments\tn1_chunking.py
 .venv\Scripts\python.exe experiments\tn2_embedding.py
+.venv\Scripts\python.exe experiments\tn3_retrieval.py
 
 # Rebuild the Word/Excel plan drafts into tools\build (needs Word and Excel)
 powershell -ExecutionPolicy Bypass -File .\tools\build.ps1
@@ -91,7 +92,9 @@ Compare strategies on `recall@600token` as well as `recall@5`: chunk lengths dif
 
 `embed.py` loads `bkai-foundation-models/vietnamese-bi-encoder` offline from `models/` (git-ignored; download once with `huggingface_hub.snapshot_download` and `HF_HOME` set to that folder). Text must go through `segment()`. It needs about 1 GB of free memory. `encode_cached()` stores one vector per passage, by content hash, in `models/cache`.
 
-`data/eval/dev.jsonl` is a 40-question draft written by Claude and not yet reviewed by the team. Use it only for development; the 100-question test set must be separate.
+`graph.py` reads cross-references ("khoản 2 Điều 5 Nghị định này") out of the law text with regexes and links khoản to khoản, in memory, for one date. TN3 uses `build()`; the web page uses `cited()` to list the provisions a source refers to. Nothing from the graph is sent to the model. Amending articles (Luật 116 Điều 43) are skipped because their numbers refer to other laws.
+
+`data/eval/dev_hai_buoc.jsonl` (18 questions needing two provisions each; both gold IDs required) was written from the graph's own edges, so it favours GraphRAG. `data/eval/dev.jsonl` is a 40-question draft written by Claude and not yet reviewed by the team. Use it only for development; the 100-question test set must be separate.
 
 ## Question answering
 
