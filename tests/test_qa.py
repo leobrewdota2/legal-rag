@@ -67,6 +67,7 @@ def test_hoi_dap_tra_nguyen_van_va_ten_dieu_khoan(index):
     assert not a.refused and len(a.retrieved) == qa.TOP_K
     assert any("nd-331-2026/d31" in s.node for s in a.retrieved)
     assert a.sources[0].citation in qa.format_answer(a) and a.sources[0].text.split("\n")[0] in qa.format_answer(a)
+    assert "trong thời hạn 72 giờ" in qa.format_answer(a).split("TÓM TẮT")[0]
     assert "[1] " in seen["user"]
 
 
@@ -84,4 +85,43 @@ def test_nguon_deu_con_hieu_luc_va_vua_context(index):
         for s in src:
             doc = s.node.split("/")[0]
             assert in_force(next(n for n in index.docs[doc].nodes if n.id == s.node), index.date)
-        assert sum(len(s.context.split()) for s in src) < 1900
+        assert sum(len(s.context.split()) for s in src) <= qa.MAX_CONTEXT_WORDS
+
+
+def test_hien_thi_luat_truoc_tom_tat_sau():
+    src = Source("a", "Khoản 1 Điều 5 Luật A", "1. Mở đầu.\na) Hạn báo cáo là 72 giờ kể từ khi xảy ra.\nb) Việc khác.", "Hạn báo cáo là 72 giờ kể từ khi xảy ra.")
+    text, used, _ = parse(mau(1, "Hạn báo cáo là 72 giờ", "72 giờ."), [src])
+    out = qa.format_answer(qa.Answer("?", "2026-12-12", text, False, used, [src]))
+    assert "  > a) Hạn báo cáo là 72 giờ kể từ khi xảy ra." in out and "    b) Việc khác." in out
+    assert out.index("a) Hạn báo cáo") < out.index("TÓM TẮT")
+
+
+def test_khoan_dai_chi_hien_dong_can_cu():
+    text = "\n".join(["đầu " * 150, "dòng căn cứ nằm ở đây", "cuối " * 150])
+    s = Source("a", "X", text, text, quotes=("căn cứ nằm ở đây",))
+    assert qa.passages(s) == [("[...]", False), ("dòng căn cứ nằm ở đây", True), ("[...]", False)]
+
+
+def test_tu_choi_van_goi_y_quy_dinh():
+    out = qa.format_answer(qa.Answer("?", "2026-12-12", qa.REFUSAL, True, [], SRC, qa.NO_BASIS))
+    assert out.startswith(qa.REFUSAL) and "chưa chắc" in out and "Khoản 1 Điều 5 Luật A" in out
+    assert "QUY ĐỊNH (" not in out
+
+
+def test_dong_luat_luon_kem_dong_cha(index):
+    """'(ii) OTP có hiệu lực tối đa 02 phút' phải đi cùng 'd) Thẻ ma trận OTP', nếu không sẽ bị hiểu là của SMS OTP."""
+    from dataclasses import replace
+    node = "tt-50-2024/d11/k3"
+    part = [c for c in index.chunks if c.node.startswith(node) and "02 phút" in c.text][:1]
+    s = index._source(part)
+    assert s.node.startswith(node) and "Thẻ ma trận OTP là" in s.context
+    shown = qa.passages(replace(s, quotes=("OTP có hiệu lực tối đa 02 phút",)))
+    i = next(i for i, (l, hot) in enumerate(shown) if hot)
+    assert "02 phút" in shown[i][0] and any("Thẻ ma trận OTP là" in l and not hot for l, hot in shown[:i])
+
+
+def test_dong_kem_dong_cha_khop_nguyen_van(index):
+    for c in index.chunks:
+        s = index._source([c])
+        assert "\n".join(l for l, _ in s.lines) == s.text == qa.versions.render(index.docs[c.doc].nodes, c.node, index.date)
+        assert len(s.context.split("\n")) > 1

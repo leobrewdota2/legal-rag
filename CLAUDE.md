@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PTIT course project: a Vietnamese legal QA assistant (GraphRAG) for cybersecurity law in banking. Scope, experiments and acceptance targets are in `LegalRAG_Requirement.md`. The `Project_*` files are the lecturer's templates used by `tools/build.ps1`; do not edit them.
 
-Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), experiments TN1 and TN2 (`experiments/`, results in `experiments/README.md`). Planned and not yet present: Neo4j retrieval, NeMo Guardrails, FastAPI + React, MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
+Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`), experiments TN1 and TN2 (`experiments/`, results in `experiments/README.md`). Planned and not yet present: Neo4j retrieval, NeMo Guardrails, MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
 
 ## Working rules
 
@@ -33,6 +33,9 @@ py -3.12 -m venv .venv
 
 # Ask a question (needs LM Studio; --date picks the law in force that day, --no-embedding saves memory)
 .venv\Scripts\python.exe -m legalrag.ask "câu hỏi" --date 2026-12-11
+
+# Web page at http://127.0.0.1:8000 (needs LM Studio; same --no-embedding option)
+.venv\Scripts\python.exe -m legalrag.web
 
 # Inspect a new law .docx before adding it
 .venv\Scripts\python.exe tools\check_raw.py data\raw\<file>.docx
@@ -86,7 +89,7 @@ Current choice: `cau_truc` chunks ranked by BM25 and the bi-encoder fused with `
 
 Compare strategies on `recall@600token` as well as `recall@5`: chunk lengths differ, so equal chunk counts are not equal context.
 
-`embed.py` loads `bkai-foundation-models/vietnamese-bi-encoder` offline from `models/` (git-ignored; download once with `huggingface_hub.snapshot_download` and `HF_HOME` set to that folder). Text must go through `segment()`. It needs about 1 GB of free memory. `encode_cached()` stores vectors by content hash in `models/cache`.
+`embed.py` loads `bkai-foundation-models/vietnamese-bi-encoder` offline from `models/` (git-ignored; download once with `huggingface_hub.snapshot_download` and `HF_HOME` set to that folder). Text must go through `segment()`. It needs about 1 GB of free memory. `encode_cached()` stores one vector per passage, by content hash, in `models/cache`.
 
 `data/eval/dev.jsonl` is a 40-question draft written by Claude and not yet reviewed by the team. Use it only for development; the 100-question test set must be separate.
 
@@ -98,7 +101,17 @@ Keep that check in code: it is what the 100% citation target rests on. It proves
 
 Score changes with `experiments/qa_dev.py` (about 10 minutes, needs LM Studio; overwrites `experiments/results/qa_dev.csv`), and read the answers, since its content grading is only a regex.
 
+The law text is shown first and the model's answer below it, labelled as an AI summary. `passages()` picks the lines to show; a shown line always comes with its parent lines (`_excerpt`), because "(ii) tối đa 02 phút" without its "d) Thẻ ma trận OTP" misleads the reader. Model quotes only locate lines and are never displayed.
+
+Everything sent to the model must fit LM Studio's 3072-token context: `search()` enforces `MAX_CONTEXT_WORDS`.
+
 `ask()` takes the chat function as an argument, so tests run without LM Studio.
+
+## Web
+
+`web.py` is a FastAPI app plus one static page without a build step (`static/index.html`); React was dropped because the machine has no Node and little RAM. It listens on 127.0.0.1 only and stores no questions. The page must insert text with `textContent`, never `innerHTML`, and load nothing from the Internet.
+
+`Library` shares one index between dates with no change of law in between. `create_app(lib, chat)` takes the chat function, so tests run without LM Studio.
 
 ## Open legal questions
 

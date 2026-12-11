@@ -36,7 +36,7 @@ Văn bản được tách theo Chương, Điều, Khoản, Điểm, Phụ lục 
 - **GraphRAG:** Neo4j lưu đồ thị tri thức và chỉ mục vector.
 - **Guardrails:** NeMo Guardrails lọc đầu vào; từ chối khi thiếu căn cứ; dùng mã lệnh kiểm chứng từng trích dẫn.
 - **LLMOps:** MLflow, Docker, GitHub Actions; kiểm thử hồi quy prompt trên máy nhóm có LM Studio.
-- **Giao diện:** Web Portal dùng React và FastAPI.
+- **Giao diện:** Web Portal dùng FastAPI và trang HTML thuần (không dùng React vì máy hạn chế).
 
 ## 5. Tiêu chí nghiệm thu
 

@@ -4,7 +4,7 @@ Model phải chép nguyên văn câu làm căn cứ; code kiểm tra câu đó c
 """
 import difflib
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from . import llm
 from .ingest import versions
@@ -13,6 +13,9 @@ from .retrieval import chunking, embed
 from .retrieval.bm25 import BM25, rank, rrf
 
 TOP_K = 5
+MAX_PASSAGES = 2               # số đoạn tối đa lấy từ một khoản/phụ lục dài
+MAX_CONTEXT_WORDS = 1400       # tổng các nguồn; context của LM Studio là 3072 token, chừa 600 cho câu trả lời
+RELATED = 3                    # số điều khoản gợi ý khi từ chối
 MAX_WORDS_PER_SOURCE = 200     # khoản dài hơn thì chỉ đưa đoạn tìm được: model nhỏ dễ lạc trong văn bản dài
 MIN_QUOTE_MATCH = 0.9          # tỉ lệ từ của câu trích phải khớp liền mạch với nguồn
 NO_BASIS = "model không tìm thấy căn cứ"
@@ -34,6 +37,8 @@ class Source:
     text: str            # nguyên văn đầy đủ của khoản tại ngày được hỏi
     context: str = ""    # phần đưa cho model
     note: str = ""
+    lines: tuple = ()    # từng dòng của text: (dòng, vị trí các dòng thuộc nút cha)
+    quotes: tuple = ()   # câu model đã trích, chỉ dùng để định vị dòng luật; không hiển thị
 
 
 @dataclass
@@ -64,24 +69,66 @@ class Index:
         order = rank(self.bm25.scores(question))
         if self.vectors is not None:
             order = rrf([order, rank(self.vectors @ embed.encode([question])[0])])
-        out, seen = [], set()
+        picked = {}                              # khoản -> các đoạn của nó, theo thứ hạng
         for j in order:
             c = self.chunks[j]
-            if c.node not in seen:
-                seen.add(c.node)
-                out.append(self._source(c))
-                if len(out) == k:
-                    break
+            if c.node in picked:
+                if len(picked[c.node]) < MAX_PASSAGES:
+                    picked[c.node].append(j)
+            elif len(picked) < k:
+                picked[c.node] = [j]
+            elif all(len(v) >= MAX_PASSAGES for v in picked.values()):
+                break
+        # đoạn cùng một khoản đưa cho model theo đúng thứ tự trong văn bản
+        out = [self._source([self.chunks[j] for j in sorted(v)]) for v in picked.values()]
+        if sum(len(s.context.split()) for s in out) > MAX_CONTEXT_WORDS:
+            out = [self._source([self.chunks[v[0]]]) for v in picked.values()]
+        while len(out) > 1 and sum(len(s.context.split()) for s in out) > MAX_CONTEXT_WORDS:
+            out.pop()
         return out
 
-    def _source(self, chunk) -> Source:
+    def _source(self, parts) -> Source:
+        """parts: các đoạn tìm được của cùng một khoản/phụ lục."""
+        chunk = parts[0]
         nodes = self.docs[chunk.doc].nodes
         node = next(n for n in nodes if n.id == chunk.node)
-        text = versions.render(nodes, node.id, self.date)
+        tree = [n for n in versions.subtree(nodes, node.id) if versions.in_force(n, self.date)]
+        lines, own, up = [], {}, {}
+        for n in tree:
+            up[n.id] = up.get(n.parent, ()) + own.get(n.parent, ())
+            own[n.id] = tuple(range(len(lines), len(lines) + len(n.lines)))
+            lines += [(l, up[n.id]) for l in n.lines]
+        text = "\n".join(l for l, _ in lines)
         cite = versions.citation(nodes, node, self.cfg[chunk.doc]["name"])
         head = chunk.text.split("\n", 1)[0]
-        short = len(text.split()) <= MAX_WORDS_PER_SOURCE
-        return Source(node.id, cite, text, f"{head}\n{text}" if short else chunk.text, node.note)
+        if len(text.split()) <= MAX_WORDS_PER_SOURCE:
+            body = text
+        else:
+            # Chỉ đưa đoạn tìm được, kèm dòng cha: thiếu dòng "d) Thẻ ma trận OTP" thì "(ii) tối đa 02 phút" bị hiểu sai
+            hit, cut = set(), {}
+            for c in parts:
+                found = [x for x in c.text.split("\n")[1:] if x.strip()]
+                for n in tree:
+                    for i in own[n.id] if chunking.base_id(n.id) in c.chars else ():
+                        if lines[i][0] in found:
+                            hit.add(i)
+                        else:                # dòng quá dài đã bị cắt: chỉ đưa phần tìm được
+                            piece = [x for x in found if len(x) > 20 and x in lines[i][0]]
+                            if piece:
+                                cut.setdefault(i, []).extend(piece)
+            short = [(l if i in hit or i not in cut else " [...] ".join(cut[i]), up) for i, (l, up) in enumerate(lines)]
+            hit |= set(cut)
+            body = "\n".join(l for l, _ in _excerpt(short, hit)) if hit else "\n".join(c.text.split("\n", 1)[-1] for c in parts)
+        return Source(node.id, cite, text, f"{head}\n{body}", node.note, tuple(lines))
+
+
+def _excerpt(lines, hot) -> list[tuple[str, bool]]:
+    """Các dòng trong hot cùng dòng cha của chúng: [(dòng, có trong hot)]; "[...]" là chỗ lược."""
+    out, last = [], -1
+    for i in sorted(set(hot) | {u for h in hot for u in lines[h][1]}):
+        out += [("[...]", False)] * (i > last + 1) + [(lines[i][0], i in hot)]
+        last = i
+    return out + [("[...]", False)] * (last < len(lines) - 1)
 
 
 def _words(s: str) -> list[str]:
@@ -110,15 +157,15 @@ def parse(reply: str, sources: list[Source], question: str = ""):
     # Đủ hai phần, và mọi TRÍCH đều đọc được: câu trích hỏng không được lặng lẽ bỏ qua
     if len(parts) != 2 or not parts[1].strip() or not quotes or len(quotes) != len(re.findall("TRÍCH", parts[0])):
         return REFUSAL, [], "câu trả lời không dẫn nguồn đúng mẫu"
-    used = []
+    used = {}
     for n, quote in quotes:
         if not 1 <= int(n) <= len(sources):
             return REFUSAL, [], "câu trả lời dẫn nguồn không tồn tại"
         src = sources[int(n) - 1]
         if not _quoted_in(quote, src.context):
             return REFUSAL, [], "phần trích không khớp nguyên văn của nguồn"
-        if src not in used:
-            used.append(src)
+        used[int(n)] = replace(src, quotes=used[int(n)].quotes + (quote,) if int(n) in used else (quote,))
+    used = list(used.values())
     text = re.sub(r"\s*\[\d+\]", "", parts[1]).strip()
     allowed = " ".join(f"{s.context} {s.citation}" for s in used)
     extra = _numbers(text) - _numbers(allowed) - _numbers(question)
@@ -149,15 +196,47 @@ def ask(index: Index, question: str, chat=llm.chat) -> Answer:
     return Answer(question, index.date, text, bool(reason), used, found, reason)
 
 
+def passages(s: Source) -> list[tuple[str, bool]]:
+    """Nguyên văn luật để hiển thị: [(dòng, có phải dòng căn cứ)]. Khoản dài chỉ lấy dòng căn cứ; "[...]" là chỗ lược."""
+    lines = s.lines or tuple((l, ()) for l in s.text.split("\n"))
+    owner = [i for i, (l, _) in enumerate(lines) for _ in _words(l)]
+    words, hot = _words("\n".join(l for l, _ in lines)), set()
+    for q in (_words(q) for q in s.quotes):
+        for b in difflib.SequenceMatcher(None, q, words, autojunk=False).get_matching_blocks():
+            if b.size >= 5:          # câu lặp ở nhiều điểm thì đánh dấu hết, không chọn bừa một chỗ
+                for k in range(len(words) - b.size + 1):
+                    if words[k:k + b.size] == q[b.a:b.a + b.size]:
+                        hot |= set(owner[k:k + b.size])
+            elif b.size >= 3:
+                hot |= set(owner[b.b:b.b + b.size])
+    if len(words) <= MAX_WORDS_PER_SOURCE:
+        return [(l, i in hot) for i, (l, _) in enumerate(lines)]
+    if not hot:
+        return [(l, False) for l in s.context.split("\n")[1:]]
+    return _excerpt(lines, hot)
+
+
+def _short(s: Source, n=40) -> str:
+    """Tên điều và vài chục từ đầu của đoạn tìm được."""
+    words = " ".join(s.context.split("\n")).split()
+    return " ".join(words[:n]) + (" [...]" if len(words) > n else "")
+
+
 def format_answer(a: Answer) -> str:
-    out = [a.text]
-    if a.sources:
-        out += ["", "Căn cứ:"]
+    """Luật đứng trước, câu của model đứng sau: model nhỏ có thể hiểu sai, nguyên văn thì không."""
+    out = []
+    if a.refused:
+        out.append(REFUSAL)
+        if a.reason and a.reason != NO_BASIS:
+            out.append(f"(Lý do: {a.reason})")
+        if a.retrieved:
+            out += ["", "Quy định gần với câu hỏi nhất, chưa chắc trả lời được câu hỏi:"]
+            out += [f"- {s.citation}: {_short(s)}" for s in a.retrieved[:RELATED]]
+    else:
+        out.append(f"QUY ĐỊNH (áp dụng ngày {a.date}, dấu > là phần làm căn cứ)")
         for i, s in enumerate(a.sources, 1):
-            out.append(f"[{i}] {s.citation} (tại ngày {a.date})")
-            out += [f"    {l}" for l in s.text.split("\n")]
+            out += ["", f"[{i}] {s.citation}"] + [f"  {'>' if hot else ' '} {l}" for l, hot in passages(s)]
             if s.note:
                 out.append(f"    Lưu ý: {s.note}")
-    elif a.reason:
-        out.append(f"(Lý do: {a.reason})")
+        out += ["", "TÓM TẮT DO AI VIẾT, hãy đối chiếu với quy định ở trên:", a.text]
     return "\n".join(out + ["", DISCLAIMER])

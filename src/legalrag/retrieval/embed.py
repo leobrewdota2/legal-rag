@@ -37,15 +37,27 @@ def token_lengths(texts, name=MODEL):
 
 
 def encode_cached(texts, name=MODEL):
-    """Như encode, nhưng lưu vector vào models/cache để lần sau khỏi tính lại."""
+    """Như encode, nhưng lưu vector của từng đoạn vào models/cache: đổi ngày áp dụng chỉ phải tính đoạn mới."""
     import hashlib
 
     import numpy as np
-    key = hashlib.sha256("\x00".join([name, str(MAX_TOKENS), *texts]).encode()).hexdigest()[:20]
-    path = ROOT / "models" / "cache" / f"{key}.npy"
+    sha = lambda *parts: hashlib.sha256("\x00".join(parts).encode()).hexdigest()[:20]
+    folder = ROOT / "models" / "cache"
+    path = folder / f"doan-{sha(name, str(MAX_TOKENS))}.npz"
+    keys, store = [sha(t) for t in texts], {}
     if path.exists():
-        return np.load(path)
-    v = encode(texts, name)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    np.save(path, v)
-    return v
+        with np.load(path) as z:
+            store = dict(zip(z["keys"].tolist(), z["vectors"]))
+    size = len(store)
+    old = folder / f"{sha(name, str(MAX_TOKENS), *texts)}.npy"     # kiểu lưu trước đây: cả bộ một tệp
+    if old.exists():
+        store.update(zip(keys, np.load(old)))
+    missing = {k: t for k, t in zip(keys, texts) if k not in store}
+    if missing:
+        store.update(zip(missing, encode(list(missing.values()), name)))
+    if len(store) > size:
+        folder.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp.npz")
+        np.savez(tmp, keys=np.array(list(store)), vectors=np.stack(list(store.values())))
+        os.replace(tmp, path)
+    return np.stack([store[k] for k in keys])

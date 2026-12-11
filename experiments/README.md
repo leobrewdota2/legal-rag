@@ -38,17 +38,17 @@ Cùng 40 câu dev. "Kết hợp" là gộp thứ hạng BM25 và bi-encoder bằ
 
 40 câu có căn cứ và 15 câu không có căn cứ, đều là bản nháp chưa duyệt. Chạy bằng `qa_dev.py`.
 
-| | v1: chỉ kiểm tra số nguồn | v2: bắt buộc trích nguyên văn | Bản hiện tại (*) | Mục tiêu |
+| | v1: chỉ kiểm tra số nguồn | v2: bắt buộc trích nguyên văn | v4: thêm dòng cha, đọc mẫu linh hoạt hơn | Mục tiêu |
 |---|---|---|---|---|
-| Từ chối đúng | 12/15 | 14/15 | 14–15/15 | ≥ 95% |
+| Từ chối đúng | 12/15 | 14/15 | 14/15 (93%) | ≥ 95% |
 | Từ chối nhầm | 1/40 | 8/40 | 6/40 (15%) | ≤ 10% |
-| Dẫn đúng điều khoản | 34/40 | 28/40 | 30/40 | |
-| Nội dung đúng | chưa chấm cùng cách | 23/40 | 25/40 (62,5%) | ≥ 85% |
-| 95% câu trả lời trong | 20,4 s | 17,2 s | chưa đo | ≤ 30 s |
+| Dẫn đúng điều khoản | 34/40 | 28/40 | 31/40 | |
+| Nội dung đúng | chưa chấm cùng cách | 23/40 | 28/40 (70%) | ≥ 85% |
+| 95% câu trả lời trong | 20,4 s | 17,2 s | 18,1 s | ≤ 30 s |
 
-(*) Bộ đọc mẫu đã sửa, chấm lại trên câu trả lời Qwen đã sinh ở v2; chưa gọi lại model. Câu "cấp độ 6" bị chặn ở lượt đầu, nhưng ở một lần chạy thật lượt viết lại đã lọt qua, nên ghi 14–15.
+Cột v4 là bản hiện tại, chạy lại toàn bộ với model (`results/qa_dev.csv`). Câu lâu nhất mất 50,3 s.
 
-- "Nội dung đúng" chấm bằng biểu thức chính quy, chỉ là ước lượng.
+- "Nội dung đúng" chấm bằng biểu thức chính quy, chỉ là ước lượng. Ít nhất 2 trong 28 câu "đúng" (Luật 2018, nhân viên thuê ngoài) trả lời hợp lý nhưng dẫn sai điều khoản.
 - Tìm kiếm không phải điểm nghẽn: 39/40 câu có đúng điều khoản trong 5 nguồn. Lỗi chủ yếu do model 2B chọn sai nguồn hoặc suy luận ngược (ví dụ "8 tháng không thuộc trong vòng 12 tháng").
 - Đã thử cho model trích nhiều dòng (v3) nhưng bỏ: 26/40 dẫn đúng, một câu tràn giới hạn token.
 - Lời nhắc và chốt kiểm tra được chỉnh khi nhìn bộ dev, nên điểm trên bộ test có thể thấp hơn.
