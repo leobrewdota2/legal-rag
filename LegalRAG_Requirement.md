@@ -28,7 +28,7 @@ Văn bản được tách theo Chương, Điều, Khoản, Điểm, Phụ lục 
 | TN1: Chunking | Cố định; đệ quy; theo cấu trúc luật (Hierarchy-aware) |
 | TN2: Embedding | vietnamese-bi-encoder; PhoBERT |
 | TN3: Truy hồi | RAG thường; Parent-Document Retriever; GraphRAG |
-| TN4: LLM cục bộ | Qwen3.5-2B (mặc định); Qwen3.5-4B; Vistral-7B |
+| TN4: cách dùng Qwen3.5-2B | Chỉ ghi số nguồn; bắt buộc trích nguyên văn; thêm ngữ cảnh điều, khoản |
 
 ## 4. Kiến trúc và quy trình (CLO2)
 
