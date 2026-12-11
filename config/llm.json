@@ -1,0 +1,12 @@
+{
+  "base_url": "http://localhost:1234/v1",
+  "model": "qwen3.5-2b",
+  "model_file": "unsloth/Qwen3.5-2B-GGUF/Qwen3.5-2B-Q4_K_M.gguf",
+  "context_length": 8192,
+  "temperature": 0,
+  "max_tokens": 600,
+  "timeout_seconds": 300,
+  "extra_body": {
+    "reasoning_effort": "none"
+  }
+}

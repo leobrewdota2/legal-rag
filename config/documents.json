@@ -5,7 +5,7 @@
     "valid_from": "2026-07-01", "valid_to": null
   },
   "luat-24-2018": {
-    "file": "data/interim/luat-24-2018-QH14.docx",
+    "file": "data/raw/luat-24-2018-QH14.docx",
     "number": "24/2018/QH14", "name": "Luật An ninh mạng 2018", "articles": 43,
     "valid_from": "2019-01-01", "valid_to": "2026-07-01",
     "valid_to_source": "Điều 44 khoản 2 Luật 116/2025/QH15"

@@ -28,11 +28,11 @@ Văn bản được tách theo Chương, Điều, Khoản, Điểm, Phụ lục 
 | TN1: Chunking | Cố định; đệ quy; theo cấu trúc luật (Hierarchy-aware) |
 | TN2: Embedding | vietnamese-bi-encoder; PhoBERT |
 | TN3: Truy hồi | RAG thường; Parent-Document Retriever; GraphRAG |
-| TN4: LLM cục bộ | Qwen3.5-2B; Qwen3.5-4B; Vistral-7B |
+| TN4: LLM cục bộ | Qwen3.5-2B (mặc định); Qwen3.5-4B; Vistral-7B |
 
 ## 4. Kiến trúc và quy trình (CLO2)
 
-- **LLM:** chạy cục bộ bằng LM Studio, gọi qua API chuẩn OpenAI.
+- **LLM:** chạy cục bộ bằng LM Studio, gọi qua API chuẩn OpenAI. Mô hình mặc định là [Qwen3.5-2B Q4_K_M](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF) (GGUF, 1,28 GB), tắt chế độ suy nghĩ; đổi mô hình trong `config/llm.json`.
 - **GraphRAG:** Neo4j lưu đồ thị tri thức và chỉ mục vector.
 - **Guardrails:** NeMo Guardrails lọc đầu vào; từ chối khi thiếu căn cứ; dùng mã lệnh kiểm chứng từng trích dẫn.
 - **LLMOps:** MLflow, Docker, GitHub Actions; kiểm thử hồi quy prompt trên máy nhóm có LM Studio.
