@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PTIT course project: a Vietnamese legal QA assistant (GraphRAG) for cybersecurity law in banking. Scope, experiments and acceptance targets are in `LegalRAG_Requirement.md`. The `Project_*` files are the lecturer's templates; do not edit them. See Office files below.
 
-Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`), experiments TN1 to TN3 (`experiments/`, results in `experiments/README.md`). Planned and not yet present: comparing two versions of a law, summaries, case analysis, TN4, the 100-question test set, NeMo Guardrails, MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
+Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`), experiments TN1 to TN3 (`experiments/`, results in `experiments/README.md`). Planned and not yet present: comparing two versions of a law, summaries, case analysis, TN4, running the 100-question test set (tools are ready, questions are not), NeMo Guardrails, MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
 
 ## Working rules
 
@@ -49,6 +49,11 @@ $env:HF_HOME = "$PWD\models"   # then download the embedding model once
 .venv\Scripts\python.exe experiments\tn1_chunking.py
 .venv\Scripts\python.exe experiments\tn2_embedding.py
 .venv\Scripts\python.exe experiments\tn3_retrieval.py
+
+# Final test set (data/eval/test.xlsx, filled in by the team; create it with tools\test_template.py)
+.venv\Scripts\python.exe experiments\qa_test.py kiem-tra   # check the sheet, no LM Studio
+.venv\Scripts\python.exe experiments\qa_test.py chay       # run once, writes experiments\results\qa_test.xlsx for two graders
+.venv\Scripts\python.exe experiments\qa_test.py tong-hop   # scores against the targets after grading
 
 # Score question answering end to end (about 10 minutes, needs LM Studio; overwrites experiments\results\qa_dev.csv)
 .venv\Scripts\python.exe experiments\qa_dev.py
@@ -113,7 +118,7 @@ Compare strategies on `recall@600token` as well as `recall@5`: chunk lengths dif
 
 `graph.py` reads cross-references ("khoản 2 Điều 5 Nghị định này") out of the law text with regexes and links khoản to khoản, in memory, for one date. TN3 uses `build()`; the web page uses `cited()` to list the provisions a source refers to. Nothing from the graph is sent to the model. Amending articles (Luật 116 Điều 43) are skipped because their numbers refer to other laws.
 
-`data/eval/dev_hai_buoc.jsonl` (18 questions needing two provisions each; both gold IDs required) was written from the graph's own edges, so it favours GraphRAG. `data/eval/dev.jsonl` is a 40-question draft written by Claude and not yet reviewed by the team. Use it only for development; the 100-question test set must be separate.
+`data/eval/dev_hai_buoc.jsonl` (18 questions needing two provisions each; both gold IDs required) was written from the graph's own edges, so it favours GraphRAG. `data/eval/dev.jsonl` is a 40-question draft written by Claude and not yet reviewed by the team. Use it only for development; the 100-question test set must be separate. The test set is written by the team in `data/eval/test.xlsx` with citations in words ("Khoản 3 Điều 19 Luật 116/2025"); `eval_set.to_id()` turns them into node IDs and rejects provisions that are missing, not in force on the question's date, forms, or TT 77's amending articles. Run it once at the end and do not tune on it; `chay` refuses to overwrite a graded sheet. Never write its questions or answers yourself: the team wants it independent of AI.
 
 ## Question answering
 
