@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PTIT course project: a Vietnamese legal QA assistant (GraphRAG) for cybersecurity law in banking. Scope, experiments and acceptance targets are in `LegalRAG_Requirement.md`. The `Project_*` files are the lecturer's templates; do not edit them. See Office files below.
 
-Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`), experiments TN1 to TN3 (`experiments/`, results in `experiments/README.md`). Planned and not yet present: comparing two versions of a law, summaries, case analysis, TN4, running the 100-question test set (tools are ready, questions are not), NeMo Guardrails, MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
+Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`) with a version comparison tab (`src/legalrag/compare.py`), experiments TN1 to TN4 (`experiments/`, results in `experiments/README.md`). Planned and not yet present: summaries, case analysis, TN4, running the 100-question test set (tools are ready, questions are not), NeMo Guardrails, MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
 
 ## Working rules
 
@@ -49,6 +49,9 @@ $env:HF_HOME = "$PWD\models"   # then download the embedding model once
 .venv\Scripts\python.exe experiments\tn1_chunking.py
 .venv\Scripts\python.exe experiments\tn2_embedding.py
 .venv\Scripts\python.exe experiments\tn3_retrieval.py
+
+# TN4: three ways of prompting Qwen on the same sources (about 25 minutes, needs LM Studio)
+.venv\Scripts\python.exe experiments\tn4_qwen.py
 
 # Final test set (data/eval/test.xlsx, filled in by the team; create it with tools\test_template.py)
 .venv\Scripts\python.exe experiments\qa_test.py kiem-tra   # check the sheet, no LM Studio
@@ -126,6 +129,8 @@ Compare strategies on `recall@600token` as well as `recall@5`: chunk lengths dif
 
 Keep that check in code: it is what the 100% citation target rests on. It proves the citation is real, not that the answer follows from it; the 2B model still misreads correct sources. Do not ask the model for several quotes: that was tried and made it worse.
 
+TN4 found no significant difference between answering with source numbers only, quoting without the document/article heading, and the current quote-with-heading prompt; results on 40 questions flip between variants mostly by chance. Numbers-only cannot be verified against the text, so the current prompt stays. Do not switch prompts on differences of a few dev questions.
+
 Score changes with `experiments/qa_dev.py` and read the answers, since its content grading is only a regex. Prompt and checks were tuned on these questions, so the scores are optimistic. Record results in `experiments/README.md`.
 
 The law text is shown first and the model's answer below it, labelled as an AI summary. `passages()` picks the lines to show; a shown line always comes with its parent lines (`_excerpt`), because "(ii) tối đa 02 phút" without its "d) Thẻ ma trận OTP" misleads the reader. Model quotes only locate lines and are never displayed.
@@ -137,6 +142,10 @@ The law text is shown first and the model's answer below it, labelled as an AI s
 `web.py` is a FastAPI app plus one static page without a build step (`static/index.html`); React was dropped because the machine has no Node and little RAM. It listens on 127.0.0.1 only and stores no questions. The page must insert text with `textContent`, never `innerHTML`, and load nothing from the Internet.
 
 `Library` shares one index between dates with no change of law in between. The first question for an older period embeds that period's passages and can take minutes. `create_app(lib, chat)` takes the chat function, so tests run without LM Studio.
+
+## Comparing versions
+
+`compare.diff(cfg, docs, doc, old, new)` lists each Điều, khoản and Phụ lục whose in-force text differs between two dates, with a word diff and the amending provision (`amended_from`/`amended_by`), or `SCHEDULED` when a provision of the same document simply starts to apply. It needs no LLM. A khoản is compared with its in-force điểm, an Điều with khoản only by its own lines. Amending documents (TT 77) cannot be compared on their own: compare the base. `compare.pairs()` matches articles of two different laws (Luật 2018 and 2025) by title only; the page labels it a suggestion. The web page links `/#so-sanh-tt77` and `/#so-sanh-luat` run these examples directly.
 
 ## Open legal questions
 

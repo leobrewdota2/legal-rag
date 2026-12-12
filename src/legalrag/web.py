@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import llm, qa
+from . import compare, llm, qa
 from .ingest import versions
 from .ingest.__main__ import load
 from .retrieval import graph
@@ -100,6 +100,7 @@ def create_app(library=None, chat=None) -> FastAPI:
     def documents(date: datetime.date | None = None):
         day = date.isoformat() if date else _today()
         return [{"id": k, "name": c["name"], "number": c["number"], "valid_from": c["valid_from"], "valid_to": c["valid_to"],
+                 "amends": c.get("amends"), "milestones": compare.milestones(lib.docs, k),
                  "in_force": c["valid_from"] <= day and (not c["valid_to"] or day < c["valid_to"])}
                 for k, c in lib.cfg.items()]
 
@@ -133,6 +134,31 @@ def create_app(library=None, chat=None) -> FastAPI:
         return {"citation": versions.citation(doc.nodes, n, lib.cfg[node.split("/")[0]]["name"]),
                 "lines": versions.render(doc.nodes, n.id, day).split("\n")}
 
+    @app.get("/api/compare")
+    def compare_versions(doc: str, old: datetime.date, new: datetime.date):
+        """Điều, khoản, phụ lục của một văn bản khác nhau giữa hai ngày."""
+        if doc not in lib.cfg:
+            raise HTTPException(404, "Không có văn bản này trong kho.")
+        try:
+            changes = compare.diff(lib.cfg, lib.docs, doc, old.isoformat(), new.isoformat())
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
+        return {"name": lib.cfg[doc]["name"], "old": old.isoformat(), "new": new.isoformat(), "changes": changes}
+
+    @app.get("/api/pairs")
+    def article_pairs(old: str, new: str):
+        """Điều tương ứng giữa hai văn bản khác nhau, ghép theo tên điều."""
+        if old not in lib.cfg or new not in lib.cfg or old == new:
+            raise HTTPException(404, "Cần hai văn bản khác nhau trong kho.")
+
+        def cite(side):
+            if not side:
+                return None
+            key = side["node"].split("/")[0]
+            node = next(n for n in lib.docs[key].nodes if n.id == side["node"])
+            return {**side, "citation": versions.citation(lib.docs[key].nodes, node, lib.cfg[key]["name"])}
+        return {"old": lib.cfg[old]["name"], "new": lib.cfg[new]["name"],
+                "pairs": [{**p, "old": cite(p["old"]), "new": cite(p["new"])} for p in compare.pairs(lib.cfg, lib.docs, old, new)]}
 
     return app
 

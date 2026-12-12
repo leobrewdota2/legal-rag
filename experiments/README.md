@@ -52,6 +52,22 @@ Số câu tìm đủ điều khoản đáp án trong phần nguồn vừa ngân 
 - Chỉ chạy một lần với tham số chốt trước. Đây là điểm truy hồi, chưa đo câu trả lời của Qwen.
 - Đồ thị nằm trong bộ nhớ Python, không dùng Neo4j: kho nhỏ, máy ít RAM và không có Docker. Không có cạnh nào nối hai văn bản khác nhau.
 
+## TN4: cách dùng Qwen3.5-2B (12/12/2026)
+
+Cùng 40 câu có căn cứ và 15 câu không có căn cứ, cùng 5 nguồn cho mỗi câu, nhiệt độ 0, cho viết lại một lần. Chạy bằng `tn4_qwen.py`.
+
+| Cách dùng | Nội dung đúng | Dẫn đúng | Từ chối nhầm | Từ chối đúng | 95% câu trong |
+|---|---|---|---|---|---|
+| A. Chỉ ghi số nguồn | 29/40 | 33/40 | 5/40 | 15/15 | 13,8 s |
+| B. Bắt buộc trích nguyên văn, nguồn không có tên văn bản, tên Điều | 30/40 | 32/40 | 3/40 | 15/15 | 12,3 s |
+| **C. Bắt buộc trích nguyên văn, nguồn có tên văn bản, tên Điều (hệ thống hiện tại)** | 28/40 | 32/40 | 6/40 | 14/15 | 18,5 s |
+
+- **Không cách nào hơn hẳn**: mọi khoảng tin cậy 95% của chênh lệch đều chứa 0 (ví dụ nội dung đúng C − B: −5 điểm, từ −20 đến +10; từ chối nhầm C − B: +7,5 điểm, từ −5 đến +20).
+- Hơn 1/3 số câu đổi kết quả giữa các cách, chủ yếu theo kiểu ngẫu nhiên: cùng nguồn, model 2B chọn câu trích khác. Chênh lệch vài câu chưa nói lên điều gì.
+- Cách A không kiểm chứng được câu trả lời: không có câu trích nên chỉ kiểm tra được số và tên cơ quan. Nó trả lời “chia thành 5 cấp độ” và dẫn nhầm điều khoản mà vẫn qua kiểm tra; chấm bằng biểu thức chính quy vẫn tính là đúng. Không đáp ứng được mục tiêu trích dẫn khớp nguyên văn.
+- Giữ cách C. B không kém hơn và nhanh hơn, nhưng chênh lệch nằm trong mức ngẫu nhiên; đổi theo bộ dev thì chỉ là chỉnh theo nhiễu. Tên văn bản và tên Điều cũng giúp người đọc lời nhắc và câu trích.
+- C chạy lại cho kết quả giống lần đo trước (28/40, 6/40, 14/15), nên với nhiệt độ 0 kết quả lặp lại được.
+
 ## Hỏi đáp đầu cuối với Qwen3.5-2B (12/12/2026)
 
 40 câu có căn cứ và 15 câu không có căn cứ, đều là bản nháp chưa duyệt. Chạy bằng `qa_dev.py`.

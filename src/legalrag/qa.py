@@ -167,18 +167,26 @@ def parse(reply: str, sources: list[Source], question: str = ""):
         used[int(n)] = replace(src, quotes=used[int(n)].quotes + (quote,) if int(n) in used else (quote,))
     used = list(used.values())
     text = re.sub(r"\s*\[\d+\]", "", parts[1]).strip()
+    why = unsupported(text, used, question)
+    if why:
+        return REFUSAL, [], why
+    return f"{text} " + "".join(f"[{i}]" for i in range(1, len(used) + 1)), used, ""
+
+
+def unsupported(text: str, used: list[Source], question: str = "") -> str:
+    """Lý do câu trả lời không được nguồn đã dẫn hỗ trợ, hoặc "" nếu đạt: số, tên Bộ/Cục/Luật/Điều, cấp độ."""
     allowed = " ".join(f"{s.context} {s.citation}" for s in used)
     extra = _numbers(text) - _numbers(allowed) - _numbers(question)
     if extra:
-        return REFUSAL, [], f"câu trả lời có số không có trong nguồn: {', '.join(sorted(extra))}"
+        return f"câu trả lời có số không có trong nguồn: {', '.join(sorted(extra))}"
     for who in re.findall(r"(?:Bộ|Cục|Luật|Điều|Phụ lục) (?:[A-ZĐ]\w*|\d+\w*)", text):
         if who.lower() not in f"{allowed} {question}".lower():
-            return REFUSAL, [], f"câu trả lời nhắc tới '{who}' không có trong nguồn"
+            return f"câu trả lời nhắc tới '{who}' không có trong nguồn"
     # Cấp độ phải có trong chính nguồn: câu hỏi có thể nêu một cấp độ không tồn tại
     for level in re.findall(r"cấp độ \d+", text.lower()):
         if not re.search(rf"{level}\b", allowed.lower()):
-            return REFUSAL, [], f"câu trả lời nhắc tới '{level}' không có trong nguồn"
-    return f"{text} " + "".join(f"[{i}]" for i in range(1, len(used) + 1)), used, ""
+            return f"câu trả lời nhắc tới '{level}' không có trong nguồn"
+    return ""
 
 
 def ask(index: Index, question: str, chat=llm.chat) -> Answer:

@@ -9,7 +9,8 @@
 :root { color-scheme: light dark;
   --nen: light-dark(#f4f6f5, #141a1a); --giay: light-dark(#fff, #1c2424); --chu: light-dark(#1b2626, #e4ebea);
   --mo: light-dark(#556463, #9db0ae); --vien: light-dark(#d5dddb, #33403f); --chinh: light-dark(#0b5d56, #6fcabf);
-  --tren-chinh: light-dark(#fff, #0d1918); --danh-dau: light-dark(#fff1bf, #4a4012); --ai: light-dark(#eaf0ee, #232e2d); --loi: light-dark(#a12622, #ff9c94); }
+  --tren-chinh: light-dark(#fff, #0d1918); --danh-dau: light-dark(#fff1bf, #4a4012); --ai: light-dark(#eaf0ee, #232e2d); --loi: light-dark(#a12622, #ff9c94);
+  --them: light-dark(#d9f2e3, #17402a); --bo: light-dark(#fbe0de, #4d1f1c); }
 [hidden] { display: none !important; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--nen); color: var(--chu); font: 16px/1.6 "Segoe UI", system-ui, sans-serif; }
@@ -49,18 +50,47 @@ details { margin: 10px 0; } summary { cursor: pointer; }
 .loi { color: var(--loi); }
 footer { color: var(--mo); font-size: .875rem; padding: 8px 0 36px; }
 dialog { max-width: 760px; width: calc(100% - 32px); max-height: 85vh; border: 1px solid var(--vien); border-radius: 10px; background: var(--giay); color: inherit; padding: 22px; }
+.tab { display: flex; gap: 4px; margin-top: 14px; border-bottom: 1px solid var(--vien); }
+.tab button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--mo); padding: 6px 14px; }
+.tab button[aria-selected=true] { color: var(--chinh); border-bottom-color: var(--chinh); font-weight: 600; }
+select { font: inherit; color: inherit; background: var(--giay); border: 1px solid var(--vien); border-radius: 6px; padding: 4px 8px; margin-left: 6px; max-width: 100%; }
+ins { background: var(--them); text-decoration: none; }
+del { background: var(--bo); }
+.nhan { display: inline-block; font-size: .8rem; font-weight: 600; border-radius: 4px; padding: 0 6px; margin-left: 8px; vertical-align: 2px; }
+.nhan.them { background: var(--them); } .nhan.bo { background: var(--bo); } .nhan.sua { background: var(--danh-dau); }
+.doi { border-left: 3px solid var(--vien); padding-left: 16px; margin: 18px 0; }
+.ghep td { white-space: normal; } .ghep button { margin: 0; }
 dialog::backdrop { background: rgb(0 0 0 / .45); }
 </style>
 </head>
 <body>
 <header><div class="khung"><h1>Tra cứu luật an ninh mạng ngân hàng</h1><span id="trang-thai" role="status"></span></div></header>
 <main class="khung">
+  <div class="tab" role="tablist">
+    <button type="button" role="tab" id="the-hoi" aria-controls="tab-hoi" aria-selected="true">Hỏi đáp</button>
+    <button type="button" role="tab" id="the-so-sanh" aria-controls="tab-so-sanh" aria-selected="false">So sánh văn bản</button>
+  </div>
+  <section id="tab-hoi" role="tabpanel" aria-labelledby="the-hoi">
   <form id="hoi">
     <textarea id="cau" aria-label="Câu hỏi" maxlength="500" rows="2" required placeholder="Ví dụ: Ngân hàng phải đánh giá an toàn ứng dụng Mobile Banking bao lâu một lần?"></textarea>
     <div class="hang"><label>Luật áp dụng ngày<input type="date" id="ngay" required></label><button class="gui">Tra cứu</button></div>
   </form>
   <div class="vi-du" id="vi-du"></div>
   <div id="ket-qua" aria-live="polite"></div>
+  </section>
+  <section id="tab-so-sanh" role="tabpanel" aria-labelledby="the-so-sanh" hidden>
+    <form id="so-sanh">
+      <div class="hang"><label>Văn bản<select id="ss-van-ban" required></select></label></div>
+      <div class="hang"><label>Từ ngày<input type="date" id="ss-cu" required></label><label>Đến ngày<input type="date" id="ss-moi" required></label>
+        <button class="gui">So sánh</button></div>
+      <p class="phu" id="ss-moc"></p>
+    </form>
+    <div class="vi-du">
+      <button type="button" id="mau-tt77">Thông tư 50/2024 trước và sau Thông tư 77/2025</button>
+      <button type="button" id="mau-luat">Luật An ninh mạng 2018 và 2025: ghép điều tương ứng</button>
+    </div>
+    <div id="ss-ket-qua" aria-live="polite"></div>
+  </section>
 </main>
 <footer><div class="khung">
   <details id="kho"><summary>Văn bản trong kho</summary><ul id="van-ban"></ul></details>
@@ -165,9 +195,77 @@ async function vanBan() {
 $('ngay').onchange = () => { if ($('ngay').value) vanBan(); };
 for (const q of ['Phát hiện dấu hiệu khủng bố mạng thì phải báo cho ai?', 'Sau sự cố an ninh mạng phải báo cáo nguyên nhân trong bao nhiêu giờ?', 'App ngân hàng phải làm gì khi điện thoại đã bị root?'])
   $('vi-du').append(el('button', {type: 'button', textContent: q, onclick: () => { $('cau').value = q; $('hoi').requestSubmit(); }}));
+// ---- So sánh văn bản: không dùng AI, chỉ đối chiếu phiên bản đã lưu
+for (const [id, tab] of [['the-hoi', 'tab-hoi'], ['the-so-sanh', 'tab-so-sanh']])
+  $(id).onclick = () => {
+    for (const b of document.querySelectorAll('[role=tab]')) { b.setAttribute('aria-selected', b.id === id); $(b.getAttribute('aria-controls')).hidden = b.id !== id; }
+    if (tab === 'tab-so-sanh' && !$('ss-van-ban').options.length) dsVanBan();
+    if (tab === 'tab-so-sanh' && !$('ss-moi').value) $('ss-moi').value = $('ngay').value;
+  };
+const NHAN = {'thêm': ['them', 'Thêm mới'], 'bỏ': ['bo', 'Không còn'], 'sửa': ['sua', 'Sửa đổi']};
+let VB = [];
+async function dsVanBan() {
+  try {
+    VB = (await goi('/api/documents')).filter(v => !v.amends);
+    $('ss-van-ban').replaceChildren(...VB.map(v => el('option', {value: v.id, textContent: v.name})));
+    $('ss-van-ban').onchange();
+  } catch (e) { $('ss-moc').textContent = e.message; }
+}
+$('ss-van-ban').onchange = () => {
+  const v = VB.find(x => x.id === $('ss-van-ban').value);
+  $('ss-moc').textContent = v ? 'Các ngày văn bản có thay đổi: ' + v.milestones.map(ngayVN).join(', ') : '';
+};
+function dongDoi(diff) {      // đoạn chữ cũ/mới theo từng dòng, phần bỏ gạch đỏ, phần thêm nền xanh
+  const box = el('div', {className: 'luat'}); let p = el('p'); box.append(p);
+  for (const [op, text] of diff) text.split('\n').forEach((part, i) => {
+    if (i) { p = el('p'); box.append(p); }
+    if (part) p.append(op === '=' ? part : el(op === '+' ? 'ins' : 'del', {textContent: part}));
+  });
+  return box;
+}
+function hienThiDoi(the, d) {
+  the.replaceChildren(el('h2', {textContent: `${d.name}: ${ngayVN(d.old)} so với ${ngayVN(d.new)}`}),
+    el('p', {className: 'phu', textContent: d.changes.length ? `${d.changes.length} điều, khoản hoặc phụ lục khác nhau. Chữ gạch là phần không còn, chữ nền xanh là phần mới.` : 'Không có thay đổi nào giữa hai ngày này.'}));
+  for (const c of d.changes) {
+    const [cls, ten] = NHAN[c.kind];
+    const nd = c.kind === 'sửa' ? dongDoi(c.diff) : dongDoi([[c.kind === 'thêm' ? '+' : '-', (c.kind === 'thêm' ? c.new : c.old).join('\n')]]);
+    const goc = c.by ? `${c.kind === 'bỏ' ? 'Bị bãi bỏ hoặc hết hiệu lực theo' : 'Căn cứ'}: ${c.by}` : '';
+    const xem = el('button', {type: 'button', className: 'nhe', textContent: 'Xem nguyên văn ngày ' + ngayVN(c.kind === 'bỏ' ? d.old : d.new)});
+    xem.onclick = () => moLuat(c.node, c.kind === 'bỏ' ? d.old : d.new, true);
+    the.append(el('section', {className: 'doi'}, el('h3', {}, c.citation, el('span', {className: 'nhan ' + cls, textContent: ten})),
+      el('p', {className: 'phu', textContent: [goc, c.from && `Từ ngày ${ngayVN(c.from)}`, c.note && 'Lưu ý: ' + c.note].filter(Boolean).join('. ')}), nd, xem));
+  }
+}
+function hienThiGhep(the, d) {
+  const co = d.pairs.filter(p => p.old).length;
+  the.replaceChildren(el('h2', {textContent: `${d.new} và ${d.old}`}),
+    el('p', {className: 'phu', textContent: `Hai luật khác nhau nên không so được từng khoản. ${co}/${d.pairs.length} điều của ${d.new} có điều cùng tên trong ${d.old}. Ghép tự động theo tên điều, chỉ để gợi ý: nội dung có thể khác dù tên giống nhau.`}));
+  const nut = s => { const b = el('button', {type: 'button', className: 'nhe', textContent: s.citation.split(' Luật')[0] + '. ' + s.title}); b.onclick = () => moLuat(s.node, s.date); return b; };
+  the.append(el('div', {className: 'bang'}, el('table', {className: 'ghep'},
+    el('thead', {}, el('tr', {}, el('td', {}, el('strong', {textContent: d.new})), el('td', {}, el('strong', {textContent: d.old})))),
+    el('tbody', {}, ...d.pairs.map(p => el('tr', {}, el('td', {}, nut(p.new)), el('td', {}, p.old ? nut(p.old) : el('span', {className: 'phu', textContent: 'Không có điều cùng tên'}))))))));
+}
+async function soSanh(url, ve) {
+  const the = el('article', {}, el('p', {className: 'phu', textContent: 'Đang so sánh...'}));
+  $('ss-ket-qua').replaceChildren(the);
+  try { ve(the, await goi(url)); } catch (e) { the.replaceChildren(el('p', {className: 'loi', textContent: e.message})); }
+}
+$('so-sanh').onsubmit = ev => {
+  ev.preventDefault();
+  soSanh(`/api/compare?doc=${encodeURIComponent($('ss-van-ban').value)}&old=${$('ss-cu').value}&new=${$('ss-moi').value}`, hienThiDoi);
+};
+$('mau-tt77').onclick = async () => {
+  if (!VB.length) await dsVanBan();
+  $('ss-van-ban').value = 'tt-50-2024'; $('ss-van-ban').onchange(); $('ss-cu').value = '2026-02-28'; $('ss-moi').value = '2026-07-01';
+  $('so-sanh').requestSubmit();
+};
+$('mau-luat').onclick = () => soSanh('/api/pairs?old=luat-24-2018&new=luat-116-2025', hienThiGhep);
+
 const now = new Date();
 $('ngay').value = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
 trangThai(); vanBan();
+// Liên kết thẳng: /#so-sanh mở trang so sánh; /#so-sanh-tt77 và /#so-sanh-luat chạy luôn ví dụ
+if (location.hash.startsWith('#so-sanh')) { $('the-so-sanh').click(); ({'#so-sanh-tt77': $('mau-tt77'), '#so-sanh-luat': $('mau-luat')})[location.hash]?.click(); }
 </script>
 </body>
 </html>
