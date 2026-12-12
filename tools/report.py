@@ -261,8 +261,8 @@ fill(88,
          ["Mốc", "Công việc", "Tình trạng 12/12/2026"],
          ["Tuần 1: 14/12–18/12", "Phạm vi, thiết kế, thu thập văn bản, RAG cơ sở và API", "Xong, trừ Docker và CI"],
          ["Tuần 2: 21/12–25/12", "Chuẩn hóa dữ liệu, đồ thị, TN1 và TN2, màn hỏi đáp, bộ câu hỏi", "Còn bộ câu hỏi 150 câu, PhoBERT và luồng agent"],
-         ["Tuần 3: 28/12–04/01", "TN3 và TN4, guardrails, các màn còn lại", "Xong TN3; TN4 có số liệu sơ bộ; còn lọc đầu vào và các màn khác"],
-         ["Tuần 4: 05/01–11/01", "Đánh giá trên 100 câu test, triển khai, báo cáo", "Chưa làm, trừ bản báo cáo này"]]))
+         ["Tuần 3: 28/12–04/01", "TN3 và TN4, guardrails, các màn còn lại", "Xong TN3, TN4 và màn so sánh văn bản; còn lọc đầu vào, màn tóm tắt và phân tích tình huống"],
+         ["Tuần 4: 05/01–11/01", "Đánh giá trên 100 câu test, triển khai, báo cáo", "Đã có mẫu soạn câu hỏi và công cụ chấm; nhóm chưa soạn câu hỏi"]]))
 
 # ---- 2. Triển khai
 fill(91,
@@ -348,15 +348,25 @@ fill(104,
          ["Parent-Document (lấy cả điều)", "31 / 35", "2 / 8"],
          ["GraphRAG, thêm khoản được dẫn chiếu", "36 / 40", "15 / 16"],
          ["GraphRAG, lan truyền trên đồ thị", "24 / 39", "2 / 13"]]),
-     para("GraphRAG giúp rõ khi câu hỏi cần hai điều khoản và ít chỗ chứa, nhưng không hơn với câu đơn giản. Bộ 18 câu được soạn từ chính các dẫn chiếu nên thiên về GraphRAG. Vì vậy hệ thống giữ RAG thường để trả lời, còn đồ thị dùng để hiện các quy định được dẫn chiếu."))
+     para("GraphRAG giúp rõ khi câu hỏi cần hai điều khoản và ít chỗ chứa, nhưng không hơn với câu đơn giản. Bộ 18 câu được soạn từ chính các dẫn chiếu nên thiên về GraphRAG. Vì vậy hệ thống giữ RAG thường để trả lời, còn đồ thị dùng để hiện các quy định được dẫn chiếu."),
+     para("**TN4: cách dùng Qwen3.5-2B.** Cùng 5 nguồn cho mỗi câu, 40 câu có căn cứ và 15 câu không có căn cứ.", after=4, keep=True),
+     table([3700, 1300, 1300, 1100, 1100], [
+         ["Cách dùng", "Nội dung đúng", "Từ chối nhầm", "Từ chối đúng", "95% câu trong"],
+         ["Chỉ ghi số nguồn", "29/40", "5/40", "15/15", "13,8 giây"],
+         ["Trích nguyên văn, nguồn không có tên văn bản, tên điều", "30/40", "3/40", "15/15", "12,3 giây"],
+         ["Trích nguyên văn, nguồn có tên văn bản, tên điều", "28/40", "6/40", "14/15", "18,5 giây"]], bold_rows=(3,)),
+     para("Không cách nào hơn hẳn: mọi khoảng tin cậy 95% của chênh lệch đều chứa 0, và hơn 1/3 số câu đổi kết quả giữa các cách do mô hình nhỏ chọn câu trích khác nhau. Cách chỉ ghi số nguồn không kiểm chứng được với nguyên văn: nó trả lời sai số cấp độ hệ thống thông tin, dẫn nhầm điều khoản mà vẫn qua kiểm tra. Nhóm giữ cách thứ ba, đang dùng trong hệ thống, vì đổi theo vài câu chênh lệch chỉ là chạy theo nhiễu."))
 fill(106,
      para("Trang web đưa nguyên văn luật lên trước, tô màu phần làm căn cứ; phần AI viết nằm dưới và ghi rõ là có thể sai. Người dùng chọn được ngày áp dụng luật, mở toàn văn một điều và xem các quy định được dẫn chiếu."),
+     para("Trang **So sánh văn bản** không dùng AI: chọn một văn bản và hai ngày, hệ thống liệt kê điều, khoản được thêm, sửa hoặc hết hiệu lực, đánh dấu chữ thay đổi và ghi điều khoản đã sửa. Ví dụ, Thông tư 50/2024 có 23 chỗ khác nhau giữa 28/02/2026 và 01/07/2026. Với Luật An ninh mạng 2018 và 2025, trang ghép các điều cùng tên (28/45 điều) và ghi rõ đây chỉ là gợi ý."),
      caption("Hình 4. Trả lời một câu hỏi có căn cứ"),
      picture("web_tra_loi.png", 11.5, 0.64, "Giao diện web hiển thị nguyên văn luật và phần tóm tắt của AI"),
      caption("Hình 5. Từ chối câu hỏi ngoài phạm vi"),
-     picture("web_tu_choi.png", 11.5, 0.45, "Giao diện web từ chối câu hỏi về thuế thu nhập cá nhân"))
+     picture("web_tu_choi.png", 11.5, 0.45, "Giao diện web từ chối câu hỏi về thuế thu nhập cá nhân"),
+     caption("Hình 6. So sánh Thông tư 50/2024 trước và sau khi Thông tư 77/2025 sửa"),
+     picture("web_so_sanh.png", 11, 0.57, "Trang so sánh văn bản: khoản bị sửa, chữ mới tô nền xanh"))
 fill(108,
-     para("**Kiểm thử phần mềm.** Có 92 kiểm thử tự động, đều đạt, bao gồm tách luật, hiệu lực theo ngày, tìm kiếm, kiểm chứng trích dẫn, đồ thị và API."),
+     para("**Kiểm thử phần mềm.** Có 116 kiểm thử tự động, đều đạt, bao gồm tách luật, hiệu lực theo ngày, tìm kiếm, kiểm chứng trích dẫn, đồ thị, so sánh phiên bản, đọc bộ câu hỏi test và API."),
      para("**Đánh giá hỏi đáp** với Qwen3.5-2B, trên 40 câu có căn cứ và 15 câu không có căn cứ:", after=4, keep=True),
      table([2700, 1500, 1500, 1500, 1300], [
          ["Chỉ số", "Bản 1: ghi số nguồn", "Bản 2: trích nguyên văn", "Bản hiện tại", "Mục tiêu"],
@@ -377,13 +387,14 @@ fill(112,
      para("**Đã đạt được:**", after=3, keep=True),
      bullets("Hệ thống chạy từ đầu đến cuối trên máy cá nhân 8 GB RAM: tách luật, tìm kiếm, hỏi đáp, kiểm chứng và giao diện web.",
              "Trích dẫn hiển thị luôn lấy từ kho dữ liệu và đúng phiên bản tại ngày được hỏi, nên không có điều luật bịa.",
+             "So sánh được hai phiên bản của một văn bản theo ngày mà không cần AI.",
              "Recall@5 đạt 95% trên bộ câu hỏi phát triển, vượt mục tiêu 85%."),
      para("**Lợi ích.** Bộ phận CNTT, an toàn thông tin và tuân thủ tìm được quy định bằng câu hỏi thông thường và tự kiểm tra được căn cứ. Câu hỏi được xử lý trên máy, không gửi ra ngoài. Hệ thống chỉ hỗ trợ tra cứu, không thay thế tư vấn của luật sư."))
 fill(114,
-     bullets("**Đánh giá lại khách quan:** nhờ người chưa đọc luật đặt câu hỏi, rồi đo trên bộ 100 câu test riêng. Đây là việc quan trọng nhất.",
-             "**Nâng độ chính xác của câu trả lời:** hoàn thành TN4, so sánh các cách dùng Qwen3.5-2B.",
+     bullets("**Đánh giá lại khách quan:** nhờ người chưa đọc luật đặt câu hỏi, rồi đo trên bộ 100 câu test riêng. Mẫu soạn câu hỏi và công cụ chấm đã có. Đây là việc quan trọng nhất.",
+             "**Nâng độ chính xác của câu trả lời:** TN4 cho thấy đổi lời nhắc không đủ; cần giảm từ chối nhầm và giúp mô hình chọn đúng dòng trong nguồn.",
              "**Hoàn thiện guardrails:** lọc câu hỏi ngoài phạm vi và câu cố tình đánh lừa AI.",
-             "**Bổ sung tính năng:** tóm tắt văn bản, so sánh hai phiên bản luật, phân tích tình huống.",
+             "**Bổ sung tính năng:** tóm tắt văn bản, phân tích tình huống.",
              "**Vận hành:** MLflow, Docker và CI tự động.",
              "**Dữ liệu:** đối chiếu Thông tư 77/2025 với bản gốc và theo dõi văn bản thay thế Thông tư 09/2020."))
 
