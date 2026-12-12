@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PTIT course project: a Vietnamese legal QA assistant (GraphRAG) for cybersecurity law in banking. Scope, experiments and acceptance targets are in `LegalRAG_Requirement.md`. The `Project_*` files are the lecturer's templates; do not edit them. See Office files below.
 
-Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`) with a version comparison tab (`src/legalrag/compare.py`), experiments TN1 to TN4 (`experiments/`, results in `experiments/README.md`), an input filter (`src/legalrag/guard.py`), and summary and case analysis tabs (`src/legalrag/summary.py`, `src/legalrag/case.py`). Planned and not yet present: the team's 15 to 20 scored cases, running the 100-question test set (tools are ready, questions are not), MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
+Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`) with a version comparison tab (`src/legalrag/compare.py`), experiments TN1 to TN4 (`experiments/`, results in `experiments/README.md`), an input filter (`src/legalrag/guard.py`), and summary and case analysis tabs (`src/legalrag/summary.py`, `src/legalrag/case.py`). Planned and not yet present: the team's 15 to 20 scored cases, running the 100-question test set (tools are ready, questions are not), MLflow, prompt regression tests with LM Studio in CI. The LLM runs locally in LM Studio; see Local LLM below.
 
 ## Working rules
 
@@ -39,6 +39,9 @@ $env:HF_HOME = "$PWD\models"   # then download the embedding model once
 # Web page at http://127.0.0.1:8000 (needs LM Studio; same --no-embedding option)
 .venv\Scripts\python.exe -m legalrag.web
 
+# Same page in Docker (keyword search only unless models/ is mounted; LM Studio stays on the host, see docker-compose.yml)
+docker compose up --build
+
 # Inspect a new law .docx before adding it
 .venv\Scripts\python.exe tools\check_raw.py data\raw\<file>.docx
 
@@ -62,7 +65,7 @@ $env:HF_HOME = "$PWD\models"   # then download the embedding model once
 .venv\Scripts\python.exe experiments\qa_dev.py
 ```
 
-No linter is configured.
+No linter is configured. `.github/workflows/ci.yml` runs pytest on every push (tests use fake chat functions, no LM Studio), then builds the Docker image and checks the page answers inside the container. `LEGALRAG_LLM_URL` overrides `base_url` from `config/llm.json`; Docker sets it to `host.docker.internal`.
 
 ## Local LLM
 

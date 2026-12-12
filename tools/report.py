@@ -216,9 +216,10 @@ for p in body[15].iter(qn("w:p")):
     word_wrap(p)
 set_text(body[24], "(Điền ngày nộp)", 18, True, BLACK, True)
 set_text(body[31], "(Điền tên nhóm)", 18, True, BLACK, True)
-for i, n in zip((33, 34, 35, 36), ("Trưởng nhóm: (điền họ tên TV1)", "(Điền họ tên TV2)", "(Điền họ tên TV3)", "(Điền họ tên TV4)")):
-    set_text(body[i], n, 12, True, BLACK, True)
-body[37].getparent().remove(body[37])
+MEMBERS = ("Nguyễn Văn Hiếu – K25DTCN287", "Trần Ngô Vũ Minh – K25DTCN298", "Nguyễn Thị Thoa – K25DTCN315",
+           "Nguyễn Hiền Lương – K25DTCN295", "Đỗ Hữu Tự – K25DTCN311")
+for i, n in zip((33, 34, 35, 36, 37), ("Trưởng nhóm: " + MEMBERS[0],) + MEMBERS[1:]):
+    set_text(body[i], n, 12, True, BLACK)
 
 # ---- Mục lục và đề mục
 for i, t in ((67, "4. Tác động dự kiến"), (68, "4.1. Kết quả đạt được và lợi ích"), (69, "4.2. Hướng cải tiến"),
@@ -251,15 +252,16 @@ fill(84,
              "Xây dựng hệ thống chạy được từ đầu đến cuối, có GraphRAG, cơ chế chống bịa và giao diện web (CLO2)."))
 fill(86, table([2100, 6400], [
     ["Thành viên", "Vai trò và trách nhiệm chính"],
-    ["==(TV1)== Trưởng nhóm", "Kiến trúc, luồng xử lý và guardrails; chủ trì bộ câu hỏi đánh giá"],
-    ["==(TV2)==", "Thu thập, chuẩn hóa dữ liệu; đồ thị tri thức; mô hình LM Studio; CI/CD"],
-    ["==(TV3)==", "Truy hồi và bốn thí nghiệm; đánh giá hệ thống"],
-    ["==(TV4)==", "API và giao diện web; kiểm thử tích hợp"]]))
+    [f"{MEMBERS[0]} (trưởng nhóm)", "Kiến trúc, luồng xử lý, bộ lọc đầu vào và kiểm chứng trích dẫn; báo cáo kiến trúc GraphRAG"],
+    [MEMBERS[1], "Thu thập, chuẩn hóa dữ liệu; đồ thị tri thức; mô hình LM Studio; Docker và CI/CD"],
+    [MEMBERS[2], "Truy hồi và bốn thí nghiệm; báo cáo so sánh mô hình"],
+    [MEMBERS[3], "API và giao diện web (hỏi đáp, so sánh, tóm tắt, phân tích tình huống); kiểm thử tích hợp"],
+    [MEMBERS[4], "Bộ câu hỏi và tình huống đánh giá; chấm điểm trên 100 câu test; thử phá bộ lọc đầu vào; slide và kịch bản demo"]]))
 fill(88,
      para("Kế hoạch gồm 20 ngày làm việc, từ 14/12/2026 đến 11/01/2027. Nhóm bắt đầu sớm nên một số việc đã xong trước hạn."),
      table([2350, 3650, 2500], [
          ["Mốc", "Công việc", "Tình trạng 12/12/2026"],
-         ["Tuần 1: 14/12–18/12", "Phạm vi, thiết kế, thu thập văn bản, RAG cơ sở và API", "Xong, trừ Docker và CI"],
+         ["Tuần 1: 14/12–18/12", "Phạm vi, thiết kế, thu thập văn bản, RAG cơ sở và API", "Xong, kể cả Docker và CI"],
          ["Tuần 2: 21/12–25/12", "Chuẩn hóa dữ liệu, đồ thị, TN1 và TN2, màn hỏi đáp, bộ câu hỏi", "Còn bộ câu hỏi 150 câu, PhoBERT và luồng agent"],
          ["Tuần 3: 28/12–04/01", "TN3 và TN4, guardrails, các màn còn lại", "Xong TN3, TN4, bộ lọc đầu vào, các màn so sánh văn bản, tóm tắt và phân tích tình huống"],
          ["Tuần 4: 05/01–11/01", "Đánh giá trên 100 câu test, triển khai, báo cáo", "Đã có mẫu soạn câu hỏi và công cụ chấm; nhóm chưa soạn câu hỏi"]]))
@@ -371,7 +373,7 @@ fill(106,
      caption("Hình 7. Phân tích tình huống: nguyên văn luật, nghĩa vụ do AI tóm tắt và điều kiện cần làm rõ"),
      picture("web_tinh_huong.png", 10, 0.42, "Trang phân tích tình huống ứng dụng Mobile Banking bị chèn mã độc"))
 fill(108,
-     para("**Kiểm thử phần mềm.** Có 159 kiểm thử tự động, đều đạt, bao gồm tách luật, hiệu lực theo ngày, tìm kiếm, kiểm chứng trích dẫn, bộ lọc đầu vào, đồ thị, so sánh phiên bản, tóm tắt, phân tích tình huống, đọc bộ câu hỏi test và API."),
+     para("**Kiểm thử phần mềm.** Có 159 kiểm thử tự động, đều đạt, bao gồm tách luật, hiệu lực theo ngày, tìm kiếm, kiểm chứng trích dẫn, bộ lọc đầu vào, đồ thị, so sánh phiên bản, tóm tắt, phân tích tình huống, đọc bộ câu hỏi test và API. GitHub Actions chạy lại toàn bộ kiểm thử mỗi lần đẩy mã, rồi dựng ảnh Docker và mở thử trang web trong container."),
      para("**Đánh giá hỏi đáp** với Qwen3.5-2B, trên 40 câu có căn cứ và 15 câu không có căn cứ:", after=4, keep=True),
      table([2700, 1500, 1500, 1500, 1300], [
          ["Chỉ số", "Bản 1: ghi số nguồn", "Bản 2: trích nguyên văn", "Bản hiện tại", "Mục tiêu"],
@@ -394,6 +396,7 @@ fill(112,
              "Trích dẫn hiển thị luôn lấy từ kho dữ liệu và đúng phiên bản tại ngày được hỏi, nên không có điều luật bịa.",
              "Bộ lọc đầu vào che số định danh cá nhân và chặn câu có lệnh điều khiển AI trước khi gọi mô hình.",
              "So sánh được hai phiên bản của một văn bản theo ngày mà không cần AI.",
+             "Đóng gói bằng Docker; CI trên GitHub Actions chạy kiểm thử và dựng thử ảnh Docker mỗi lần đẩy mã.",
              "Đủ năm chức năng theo yêu cầu: hỏi đáp, tra điều luật, so sánh, tóm tắt và phân tích tình huống.",
              "Recall@5 đạt 95% trên bộ câu hỏi phát triển, vượt mục tiêu 85%."),
      para("**Lợi ích.** Bộ phận CNTT, an toàn thông tin và tuân thủ tìm được quy định bằng câu hỏi thông thường và tự kiểm tra được căn cứ. Câu hỏi được xử lý trên máy, không gửi ra ngoài. Hệ thống chỉ hỗ trợ tra cứu, không thay thế tư vấn của luật sư."))
@@ -402,7 +405,7 @@ fill(114,
              "**Nâng độ chính xác của câu trả lời:** TN4 cho thấy đổi lời nhắc không đủ; cần giảm từ chối nhầm và giúp mô hình chọn đúng dòng trong nguồn.",
              "**Thử phá bộ lọc đầu vào:** bộ lọc theo luật có thể bị lách bằng cách diễn đạt khác; cần một nhóm người thử tấn công và bổ sung luật.",
              "**Chấm tóm tắt và phân tích tình huống:** cần bộ tình huống do nhóm soạn; tìm kiếm theo lời kể còn yếu (tình huống bị tấn công làm gián đoạn dịch vụ chưa tìm ra quy định về báo cáo sự cố).",
-             "**Vận hành:** MLflow, Docker và CI tự động.",
+             "**Vận hành:** ghi thí nghiệm bằng MLflow; chạy kiểm thử hồi quy prompt có LM Studio trên máy nhóm (CI hiện chỉ chạy phần không cần mô hình).",
              "**Dữ liệu:** đối chiếu Thông tư 77/2025 với bản gốc và theo dõi văn bản thay thế Thông tư 09/2020."))
 
 # ---- 5. Kết luận
@@ -411,12 +414,11 @@ fill(116,
      para("Hạn chế lớn nhất là mô hình nhỏ vẫn có thể hiểu sai điều luật dù dẫn đúng. Vì vậy hệ thống luôn đưa nguyên văn luật lên trước để người dùng tự đối chiếu."),
      gap())
 rows = [r for r in body[119].iter(qn("w:tr"))]
-for tr, n in zip(rows[1:5], ("(TV1)", "(TV2)", "(TV3)", "(TV4)")):
-    for tc, text in zip(tr.findall(qn("w:tc")), (n, "(Thành viên tự viết)")):
+for tr, n in zip(rows[1:6], MEMBERS):
+    for tc, text in zip(tr.findall(qn("w:tc")), (n.split(" – ")[0], "(Thành viên tự viết)")):
         p = docx.text.paragraph.Paragraph(tc.find(qn("w:p")), d._body)
-        run(p, text, 10, hl=True)
+        run(p, text, 10, hl=text.startswith("(Thành"))
         p.alignment = 0 if text.startswith("(Thành") else 1
-rows[5].getparent().remove(rows[5])
 for tr in body[122].iter(qn("w:tr")):
     tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
 

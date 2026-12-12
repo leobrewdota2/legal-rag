@@ -1,6 +1,7 @@
-"""Giao diện web: python -m legalrag.web [--port 8000] [--no-embedding]
+"""Giao diện web: python -m legalrag.web [--port 8000] [--no-embedding] [--host 127.0.0.1]
 
 Chỉ mở trên máy này (127.0.0.1) và không lưu câu hỏi. Cần LM Studio để trả lời.
+Trong Docker phải nghe ở 0.0.0.0; docker-compose.yml chỉ mở cổng ra 127.0.0.1 của máy chủ.
 """
 import argparse
 import datetime
@@ -224,13 +225,14 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--no-embedding", action="store_true", help="chỉ tìm theo từ khóa, khi máy thiếu bộ nhớ")
+    p.add_argument("--host", default="127.0.0.1", help="0.0.0.0 khi chạy trong Docker")
     a = p.parse_args()
     import uvicorn
     lib = Library(use_embedding=not a.no_embedding)
     print("Đang dựng kho tìm kiếm...", flush=True)
     lib.index(_today()).search("khởi động")
     print(f"Mở trình duyệt tại http://127.0.0.1:{a.port}  (Ctrl+C để dừng)", flush=True)
-    uvicorn.run(create_app(lib), host="127.0.0.1", port=a.port, log_level="warning")
+    uvicorn.run(create_app(lib), host=a.host, port=a.port, log_level="warning")
 
 
 if __name__ == "__main__":

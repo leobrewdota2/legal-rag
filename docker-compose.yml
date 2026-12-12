@@ -1,0 +1,17 @@
+# docker compose up --build   rồi mở http://127.0.0.1:8000
+# LM Studio chạy ở máy chủ (cổng 1234). Nếu trang báo "LM Studio chưa chạy" dù LM Studio đang bật,
+# hãy bật "Serve on Local Network" trong LM Studio: container không vào được cổng chỉ mở cho localhost.
+services:
+  web:
+    build: .
+    image: legalrag
+    ports:
+      - "127.0.0.1:8000:8000"      # chỉ máy này mở được trang
+    environment:
+      LEGALRAG_LLM_URL: http://host.docker.internal:1234/v1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Bật tìm kiếm theo nghĩa: tải mô hình vào models/ (xem CLAUDE.md, phần Set up), bỏ dấu # ở hai dòng dưới
+    # và đổi command thành: ["python", "-m", "legalrag.web", "--host", "0.0.0.0"]. Cần thêm khoảng 1 GB RAM.
+    # volumes:
+    #   - ./models:/app/models

@@ -28,8 +28,9 @@ T = [
 (3,'2.2.1. Dựng đồ thị: cấu trúc, dẫn chiếu, bãi bỏ, hiệu lực',8,9,2,'Đồ thị tri thức và chỉ mục vector'),
 (3,'2.2.2. Liên kết điều khoản cũ và mới để so sánh',11,12,2,'Bảng đối chiếu điều khoản giữa các phiên bản'),
 (2,'2.3. Bộ câu hỏi đánh giá'),
-(3,'2.3.1. Soạn 150 câu hỏi kèm đáp án và điều khoản căn cứ',4,6,1,'Bộ 150 câu (mỗi người góp khoảng 38 câu)'),
-(3,'2.3.2. Kiểm tra chéo; khóa 50 câu dev và 100 câu test',7,7,1,'Bộ dev và test đã khóa'),
+(3,'2.3.1. Soạn 150 câu hỏi kèm đáp án và điều khoản căn cứ',4,6,5,'Bộ 150 câu (mỗi người góp khoảng 30 câu)'),
+(3,'2.3.2. Kiểm tra chéo; khóa 50 câu dev và 100 câu test',7,7,5,'Bộ dev và test đã khóa'),
+(3,'2.3.3. Soạn 15 đến 20 tình huống tuân thủ kèm điều khoản áp dụng',8,10,5,'Bộ tình huống kèm điều khoản'),
 (1,'3. Thí nghiệm mô hình (CLO1)'),
 (2,'3.1. So sánh truy hồi'),
 (3,'3.1.1. Dựng khung đo và theo dõi thí nghiệm (MLflow)',3,4,3,'Mã đo Recall@5, MRR@10'),
@@ -58,17 +59,18 @@ T = [
 (3,'5.1.2. Kiểm thử hồi quy prompt bằng runner máy nhóm',14,15,2,'CI chặn thay đổi làm giảm chất lượng'),
 (3,'5.1.3. Triển khai tự động bản demo',16,17,2,'Web Portal truy cập được'),
 (2,'5.2. Kiểm thử hệ thống'),
-(3,'5.2.1. Đánh giá toàn hệ thống trên 100 câu test',15,16,3,'Bảng chỉ số so với tiêu chí'),
-(3,'5.2.2. Thử tấn công guardrails',15,16,1,'Kết quả thử và lỗi cần sửa'),
+(3,'5.2.1. Đánh giá toàn hệ thống trên 100 câu test',15,16,5,'Bảng chỉ số so với tiêu chí'),
+(3,'5.2.2. Thử tấn công guardrails',17,18,5,'Kết quả thử và lỗi cần sửa'),
 (3,'5.2.3. Kiểm thử tích hợp Web Portal',16,17,4,'Danh sách lỗi đã phân loại'),
 (3,'5.2.4. Sửa lỗi, chốt phiên bản và dự phòng',18,19,4,'Bản phát hành v1.0'),
+(3,'5.2.5. Chấm tóm tắt và phân tích tình huống trên bộ tình huống',11,13,5,'Bảng kết quả, lỗi cần sửa'),
 (1,'6. Báo cáo và bàn giao'),
 (2,'6.1. Tài liệu'),
 (3,'6.1.1. Viết báo cáo so sánh mô hình',17,18,3,'Báo cáo thực nghiệm CLO1'),
 (3,'6.1.2. Viết báo cáo kiến trúc GraphRAG',17,18,1,'Báo cáo kiến trúc CLO2'),
 (3,'6.1.3. Viết hướng dẫn cài đặt và sử dụng',18,19,2,'README, hướng dẫn người dùng'),
 (2,'6.2. Trình bày'),
-(3,'6.2.1. Làm slide và kịch bản demo',19,19,1,'Slide, kịch bản, video dự phòng'),
+(3,'6.2.1. Làm slide và kịch bản demo',19,19,5,'Slide, kịch bản, video dự phòng'),
 (3,'6.2.2. Tổng duyệt và bàn giao',20,20,A,'Web Portal, guardrails, báo cáo, mã nguồn'),
 ]
 # ---- config sheet
@@ -87,14 +89,15 @@ for i,(a,b,c) in enumerate(rows,3):
     cf[f'B{i}'].fill=inp; cf[f'B{i}'].number_format='dd/mm/yyyy'; cf[f'B{i}'].alignment=Alignment(horizontal='center')
 for col,v in zip('ABCD',('Mã thành viên','Họ tên','Vai trò','Số đầu việc')):
     x=cf[f'{col}8']; x.value=v; x.font=F(bold=True,color='FFFFFF'); x.fill=blue; x.border=box
-roles=['Trưởng nhóm: kiến trúc, agent và guardrails','Dữ liệu, đồ thị tri thức và triển khai','Truy hồi, mô hình và đánh giá','Web Portal, API và tích hợp']
+roles=['Trưởng nhóm: kiến trúc, luồng xử lý và guardrails','Dữ liệu, đồ thị tri thức và triển khai','Truy hồi và thí nghiệm mô hình','Web Portal, API và tích hợp','Bộ đánh giá, thử guardrails và trình bày']
+names=['Nguyễn Văn Hiếu','Trần Ngô Vũ Minh','Nguyễn Thị Thoa','Nguyễn Hiền Lương','Đỗ Hữu Tự']
 for i,r in enumerate(roles):
     n=9+i
-    for col,v in zip('ABCD',(f'TV{i+1}',f'TV{i+1}',r,f'=COUNTIF(WBS!$H$14:$H${13+len(T)},B{n})')):
+    for col,v in zip('ABCD',(f'TV{i+1}',names[i],r,f'=COUNTIF(WBS!$H$14:$H${13+len(T)},B{n})')):
         x=cf[f'{col}{n}']; x.value=v; x.font=F(); x.border=box
     cf[f'B{n}'].fill=inp
-cf['A14']='Thay TV1 đến TV4 ở cột B bằng họ tên thật. Nhóm 3 người: gán việc của TV4 cho người khác.'; cf['A14'].font=F(italic=True)
-cf['A15']='Cột Task Status để trống nghĩa là chưa bắt đầu.'; cf['A15'].font=F(italic=True)
+cf['A15']='Đổi họ tên ở cột B thì cột Người phụ trách của sheet WBS tự đổi theo.'; cf['A15'].font=F(italic=True)
+cf['A16']='Cột Task Status để trống nghĩa là chưa bắt đầu.'; cf['A16'].font=F(italic=True)
 cf.page_setup.orientation='landscape'; cf.page_setup.paperSize=9; cf.sheet_properties.pageSetUpPr=copy.copy(ws.sheet_properties.pageSetUpPr); cf.page_setup.fitToHeight=0
 # ---- WBS
 ws['E8']='(Điền tên nhóm)'; ws['E9']=TOPIC
@@ -134,7 +137,7 @@ for i,t in enumerate(T):
             f=copy.copy(ws.cell(r,k).font); ws.cell(r,k).font=Font(name=f.name,size=f.size,bold=True)
             ws.cell(r,k).fill=PatternFill('solid',fgColor='D9E2F3' if lv==1 else 'F2F2F2')
 ws.column_dimensions['E'].width=60; ws.column_dimensions['I'].width=48
-ws.column_dimensions['F'].width=16
+ws.column_dimensions['F'].width=16; ws.column_dimensions['H'].width=20
 rng=f'K{first}:AD{last}'
 for col,color in (('B','1F4E79'),('C','2E75B6'),('D','9DC3E6')):
     ws.conditional_formatting.add(rng,FormulaRule(formula=[f'AND(${col}{first}<>"",K$13>=$F{first},K$13<=$G{first})'],fill=PatternFill('solid',bgColor=color,fgColor=color)))
@@ -143,7 +146,7 @@ dv=DataValidation(type='list',formula1='$J$3:$J$5',allow_blank=True); dv.add(f'J
 ws.print_title_rows='11:13'; ws.print_area=f'A1:AD{last}'; ws.page_setup.fitToHeight=1; ws.page_setup.fitToWidth=1
 wb.active=0; wb.save(out)
 # checks
-for p in (1,2,3,4):
+for p in (1,2,3,4,5):
     d={}
     for t in T:
         if t[0]==3 and t[4]==p:

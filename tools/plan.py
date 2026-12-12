@@ -61,7 +61,7 @@ def head(row,lines,hl):
     for l in lines:
         p=c.add_paragraph(); run(p,l,13,hl=hl); fmt(p,128,0)
 head(1,['(Điền tên nhóm)'],True)
-head(2,['Trưởng nhóm: (điền họ tên TV1)','Thành viên: (điền họ tên TV2, TV3, TV4)'],True)
+head(2,['Trưởng nhóm: Nguyễn Văn Hiếu – K25DTCN287','Thành viên: Trần Ngô Vũ Minh – K25DTCN298; Nguyễn Thị Thoa – K25DTCN315; Nguyễn Hiền Lương – K25DTCN295; Đỗ Hữu Tự – K25DTCN311'],False)
 head(3,['Trợ lý Pháp lý Tra cứu và Phân tích Tình huống về An ninh mạng trong Ngân hàng','(Legal QA & Case Analysis RAG Agent)'],False)
 
 fill(t1,5,[
@@ -112,13 +112,14 @@ fill(t2,3,[
 '**Lợi ích.** Bộ phận CNTT, an toàn thông tin và tuân thủ của ngân hàng tra cứu nhanh hơn và tự kiểm chứng được căn cứ. Kiến trúc có thể mở rộng sang lĩnh vực luật khác.',
 '**Giới hạn.** Hệ thống hỗ trợ tra cứu, không thay thế tư vấn của luật sư; thông báo này hiển thị trên giao diện.'])
 fill(t2,5,[
-'Phân công theo nhóm 4 người; mỗi đầu việc có một người chịu trách nhiệm chính.',
+'Phân công theo nhóm 5 người; mỗi đầu việc có một người chịu trách nhiệm chính.',
 ([2500,6100],[
  ['Thành viên','Vai trò và trách nhiệm chính'],
- ['TV1 (Trưởng nhóm)','Kiến trúc, agent và guardrails; chủ trì bộ câu hỏi đánh giá; báo cáo GraphRAG'],
- ['TV2','Thu thập, chuẩn hóa dữ liệu; đồ thị tri thức; mô hình LM Studio; CI/CD và triển khai'],
- ['TV3','Truy hồi và bốn thí nghiệm; đánh giá hệ thống; báo cáo so sánh mô hình'],
- ['TV4','API và Web Portal; kiểm thử tích hợp; bản phát hành']]),
+ ['Nguyễn Văn Hiếu (trưởng nhóm)','Kiến trúc, luồng xử lý, bộ lọc đầu vào và kiểm chứng trích dẫn; báo cáo kiến trúc GraphRAG'],
+ ['Trần Ngô Vũ Minh','Thu thập, chuẩn hóa dữ liệu; đồ thị tri thức; mô hình LM Studio; Docker, CI/CD và triển khai'],
+ ['Nguyễn Thị Thoa','Truy hồi và bốn thí nghiệm; báo cáo so sánh mô hình'],
+ ['Nguyễn Hiền Lương','API và Web Portal; kiểm thử tích hợp; bản phát hành'],
+ ['Đỗ Hữu Tự','Bộ câu hỏi và tình huống đánh giá; đánh giá trên 100 câu test; thử phá guardrails; slide và kịch bản demo']]),
 'Cả nhóm cùng soạn câu hỏi đánh giá, kiểm tra chéo và tổng duyệt.'])
 fill(t3,1,[
 '20 ngày làm việc, từ 14/12/2026 đến 11/01/2027, nghỉ 01/01/2027. Chi tiết nằm trong file WBS.',

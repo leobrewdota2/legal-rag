@@ -1,0 +1,43 @@
+# Chạy mỗi lần đẩy mã: toàn bộ kiểm thử (không cần LM Studio), rồi dựng ảnh Docker và mở thử trang web.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            tools/requirements.txt
+      - name: Cài thư viện (torch bản CPU)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r tools/requirements.txt -e ".[dev]"
+      - name: Kiểm thử
+        run: python -m pytest -q
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dựng ảnh
+        run: docker build -t legalrag .
+      - name: Mở thử trang web trong container
+        run: |
+          docker run -d --name web -p 127.0.0.1:8000:8000 legalrag
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:8000/api/status && break; sleep 2; done
+          curl -fs http://127.0.0.1:8000/ | grep -q "Tra cứu luật an ninh mạng ngân hàng"
+          curl -fs "http://127.0.0.1:8000/api/outline?doc=tt-50-2024&date=2026-12-12" | grep -q "tt-50-2024/d1"
+          curl -fs "http://127.0.0.1:8000/api/compare?doc=tt-50-2024&old=2026-02-28&new=2026-07-01" | grep -q "changes"
+      - name: Nhật ký container
+        if: always()
+        run: docker logs web || true

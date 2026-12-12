@@ -388,7 +388,8 @@ qa("Tóm tắt có bị AI bịa không?", "Mỗi câu chỉ được chứa s�
 qa("AI trả lời sai luật thì sao?", "Hệ thống ghi rõ chỉ để tra cứu, không thay thế tư vấn của luật sư, và luôn hiện nguyên văn để người dùng kiểm tra trước khi áp dụng.")
 h2("Về quá trình làm")
 qa("Nhóm có dùng AI để viết mã không?", "Trả lời thật: **có**. Công cụ Claude Code hỗ trợ phần lớn việc viết mã, soạn câu hỏi nháp và tài liệu; lịch sử Git cũng ghi điều này. Nhóm quyết định đề tài, phạm vi luật, mô hình theo giới hạn máy và ==(điền việc từng người thật sự đã làm)==. Hội đồng thường hỏi tiếp về mã nguồn, nên mỗi người phải giải thích được phần của mình.")
-qa("Phần nào chưa làm xong?", "Chấm điểm tóm tắt và phân tích tình huống (cần 15 đến 20 tình huống do nhóm soạn), chạy bộ 100 câu kiểm tra (đã có mẫu và công cụ chấm, chưa có câu hỏi), MLflow, Docker và CI.")
+qa("Docker và CI làm gì?", "`Dockerfile` đóng gói trang web; LM Studio vẫn chạy ở máy chủ vì mô hình cần GPU. Mỗi lần đẩy mã, GitHub Actions cài lại từ đầu, chạy toàn bộ kiểm thử, rồi dựng ảnh Docker và mở thử trang web. Kiểm thử dùng mô hình giả nên chạy được trên GitHub; phần chấm chất lượng với Qwen thật vẫn phải chạy trên máy nhóm.")
+qa("Phần nào chưa làm xong?", "Chấm điểm tóm tắt và phân tích tình huống (cần 15 đến 20 tình huống do nhóm soạn), chạy bộ 100 câu kiểm tra (đã có mẫu và công cụ chấm, chưa có câu hỏi), MLflow, và kiểm thử hồi quy prompt có LM Studio trong CI.")
 qa("Nếu có thêm thời gian sẽ làm gì trước?", "Làm bộ 100 câu độc lập để biết chất lượng thật, rồi giảm từ chối nhầm, sau đó mới thêm chức năng.")
 qa("Gặp câu không biết thì trả lời thế nào?", "“Phần này nhóm em chưa đo (hoặc chưa làm) nên không dám khẳng định. Theo em hiểu thì..., và cách kiểm tra là...”")
 
@@ -399,18 +400,19 @@ table([44, 56], ("Đừng nói", "Hãy nói"),
       ("“GraphRAG tốt hơn RAG”", "“GraphRAG tốt hơn ở câu cần hai khoản, trên bộ thử có lợi cho nó”"),
       ("“Cắt theo cấu trúc là tốt nhất”", "“Nhóm chọn để trích dẫn đúng khoản; thí nghiệm chưa phân biệt được”"),
       ("“Nhóm đã huấn luyện mô hình”", "“Nhóm dùng mô hình có sẵn kết hợp với RAG”"),
-      ("“Đã dùng NeMo, Docker, MLflow, Neo4j”", "“Neo4j và NeMo Guardrails được thay bằng cách nhẹ hơn; MLflow, Docker còn trong kế hoạch”"),
+      ("“Đã dùng NeMo, MLflow, Neo4j”", "“Neo4j và NeMo Guardrails được thay bằng cách nhẹ hơn; MLflow còn trong kế hoạch”"),
       ("“Đã kiểm tra trên 100 câu”", "“Mới có 73 câu dùng khi phát triển: 40 câu một khoản, 18 câu hai khoản, 15 câu không có căn cứ”"),
       ("“So sánh với PhoBERT thì...”", "“PhoBERT chưa chạy vì cần tài khoản Hugging Face để tải”"),
       ("“Thay được luật sư”", "“Hỗ trợ tra cứu, người dùng tự đối chiếu nguyên văn”"))
 
 h1("8. Chia phần và việc cần làm trước")
-p("Gợi ý cho 4 người và khoảng 15 phút; ==sửa theo số người và thời gian thật==. Ai trình bày bước nào thì phải mở được mã nguồn của bước đó và nói được nó làm gì.")
-table([10, 46, 12, 32], ("Người", "Trình bày", "Phút", "Học kỹ"),
-      ("1", "Vấn đề, dữ liệu, tách luật, ngày hiệu lực", "4", "Phần 1; bước 1 đến 3"),
-      ("2", "Cắt đoạn, tìm kiếm, đồ thị, ba thí nghiệm", "4", "Phần 2; bước 4, 5, 8; phần 4"),
-      ("3", "Hỏi đáp, kiểm chứng và **demo**", "5", "Bước 6, 7, 9; phần 5"),
-      ("4", "Kết quả, hạn chế, hướng phát triển", "2", "Bước 10; phần 4, 6, 7"))
+p("Chia theo vai trong báo cáo, khoảng 15 phút; ==sửa nếu hội đồng cho thời gian khác==. Ai trình bày bước nào thì phải mở được mã nguồn của bước đó và nói được nó làm gì.")
+table([22, 36, 8, 34], ("Người", "Trình bày", "Phút", "Học kỹ"),
+      ("Nguyễn Văn Hiếu (trưởng nhóm)", "Vấn đề, kiến trúc, kiểm chứng trích dẫn, bộ lọc đầu vào", "3", "Phần 1, 2; bước 7"),
+      ("Trần Ngô Vũ Minh", "Dữ liệu, tách luật, ngày hiệu lực, đồ thị dẫn chiếu", "3", "Bước 1, 2, 3, 8"),
+      ("Nguyễn Thị Thoa", "Cắt đoạn, tìm kiếm, hỏi đáp với Qwen, bốn thí nghiệm", "3", "Bước 4, 5, 6; phần 4"),
+      ("Nguyễn Hiền Lương", "Giao diện web và **demo**", "4", "Bước 9; phần 5"),
+      ("Đỗ Hữu Tự", "Cách đánh giá, kết quả, hạn chế, hướng phát triển", "2", "Bước 10; phần 4, 6, 7"))
 p("**Trước hôm bảo vệ:**").paragraph_format.keep_with_next = True
 ul("Hỏi quy định của môn về việc dùng AI và cách khai báo.",
    "Mỗi người kể lại được ví dụ ở phần 2 mà không nhìn tài liệu.",
@@ -447,7 +449,8 @@ table([27, 45, 28], ("Việc", "Lệnh", "Dấu hiệu thành công"),
       ("Thí nghiệm 3 (bước 8)", "`experiments\\tn3_retrieval.py`", "Như bảng ở phần 4"),
       ("Hỏi một câu (bước 6, 7)", "`-m legalrag.ask \"câu hỏi\" --date 2026-12-12`", "Có luật và tóm tắt"),
       ("Chấm hỏi đáp (bước 10)", "`experiments\\qa_dev.py`", "Khoảng 10 phút; ghi đè kết quả cũ"),
-      ("Mở web (bước 9)", "`-m legalrag.web`", "Mở được cổng 8000"))
+      ("Mở web (bước 9)", "`-m legalrag.web`", "Mở được cổng 8000"),
+      ("Mở web bằng Docker (không cần .venv)", "`docker compose up --build`", "Mở được cổng 8000; xem chú thích trong `docker-compose.yml`"))
 p("**Xem thêm:** số liệu đầy đủ ở `experiments/README.md`; phạm vi và mục tiêu ở `LegalRAG_Requirement.md`; báo cáo chính thức ở `LegalRAG_Final Report.docx`.")
 
 d.core_properties.title = "Hướng dẫn bảo vệ đề tài LegalRAG"

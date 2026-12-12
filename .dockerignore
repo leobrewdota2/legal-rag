@@ -1,0 +1,15 @@
+.git
+.github
+.venv
+.env
+models
+tools
+experiments
+tests
+data/processed
+data/eval
+**/__pycache__
+**/*.egg-info
+*.docx
+*.xlsx
+*.pdf

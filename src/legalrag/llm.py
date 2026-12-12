@@ -1,10 +1,15 @@
-"""Gọi LM Studio qua API chuẩn OpenAI. Cấu hình ở config/llm.json."""
+"""Gọi LM Studio qua API chuẩn OpenAI. Cấu hình ở config/llm.json.
+
+Biến môi trường LEGALRAG_LLM_URL thay base_url, dùng khi chạy trong Docker (LM Studio nằm ở máy chủ).
+"""
 import json
+import os
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 CFG = json.loads((Path(__file__).resolve().parents[2] / "config/llm.json").read_text(encoding="utf-8"))
+CFG["base_url"] = os.environ.get("LEGALRAG_LLM_URL", CFG["base_url"]).rstrip("/")
 
 
 class LLMError(RuntimeError):
