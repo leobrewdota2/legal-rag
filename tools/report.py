@@ -261,7 +261,7 @@ fill(88,
          ["Mốc", "Công việc", "Tình trạng 12/12/2026"],
          ["Tuần 1: 14/12–18/12", "Phạm vi, thiết kế, thu thập văn bản, RAG cơ sở và API", "Xong, trừ Docker và CI"],
          ["Tuần 2: 21/12–25/12", "Chuẩn hóa dữ liệu, đồ thị, TN1 và TN2, màn hỏi đáp, bộ câu hỏi", "Còn bộ câu hỏi 150 câu, PhoBERT và luồng agent"],
-         ["Tuần 3: 28/12–04/01", "TN3 và TN4, guardrails, các màn còn lại", "Xong TN3, TN4, bộ lọc đầu vào và màn so sánh văn bản; còn màn tóm tắt và phân tích tình huống"],
+         ["Tuần 3: 28/12–04/01", "TN3 và TN4, guardrails, các màn còn lại", "Xong TN3, TN4, bộ lọc đầu vào, các màn so sánh văn bản, tóm tắt và phân tích tình huống"],
          ["Tuần 4: 05/01–11/01", "Đánh giá trên 100 câu test, triển khai, báo cáo", "Đã có mẫu soạn câu hỏi và công cụ chấm; nhóm chưa soạn câu hỏi"]]))
 
 # ---- 2. Triển khai
@@ -360,14 +360,18 @@ fill(104,
 fill(106,
      para("Trang web đưa nguyên văn luật lên trước, tô màu phần làm căn cứ; phần AI viết nằm dưới và ghi rõ là có thể sai. Người dùng chọn được ngày áp dụng luật, mở toàn văn một điều và xem các quy định được dẫn chiếu."),
      para("Trang **So sánh văn bản** không dùng AI: chọn một văn bản và hai ngày, hệ thống liệt kê điều, khoản được thêm, sửa hoặc hết hiệu lực, đánh dấu chữ thay đổi và ghi điều khoản đã sửa. Ví dụ, Thông tư 50/2024 có 23 chỗ khác nhau giữa 28/02/2026 và 01/07/2026. Với Luật An ninh mạng 2018 và 2025, trang ghép các điều cùng tên (28/45 điều) và ghi rõ đây chỉ là gợi ý."),
+     para("Trang **Tóm tắt** cho mục lục văn bản (do mã lệnh dựng) kèm một đoạn tổng quan, hoặc tóm tắt một điều thành mỗi khoản một câu. Mỗi câu được kiểm tra như câu trả lời: số, thời hạn, tên cơ quan phải có trong chính khoản đó. Mô hình nhỏ hay đánh lệch số mục (viết câu của khoản 6 vào khoản 5), nên mã lệnh còn bỏ câu giống một khoản khác hơn khoản của nó. Câu không đạt được thay bằng phần đầu nguyên văn."),
+     para("Trang **Phân tích tình huống** nhận lời kể sự việc, tìm 5 khoản gần nhất, cho AI tóm tắt nghĩa vụ trong từng khoản và lấy nguyên văn các điều kiện (\"Trường hợp...\", \"Đối với...\", \"khi...\") mà lời kể chưa nêu để người dùng làm rõ. Nhóm đã thử cho AI tự áp quy định vào tình huống, nhưng Qwen3.5-2B gán nghĩa vụ cho nhầm người (ví dụ \"khách hàng phải đăng ký số điện thoại mới\") và mất tới 75 giây. Vì vậy AI không được xem lời kể, và hệ thống không tự kết luận quy định nào áp dụng. Hai trang này mất 10 đến 40 giây và chưa được chấm điểm: cần bộ 15 đến 20 tình huống do nhóm soạn."),
      caption("Hình 4. Trả lời một câu hỏi có căn cứ"),
      picture("web_tra_loi.png", 11.5, 0.64, "Giao diện web hiển thị nguyên văn luật và phần tóm tắt của AI"),
      caption("Hình 5. Từ chối câu hỏi ngoài phạm vi"),
      picture("web_tu_choi.png", 11.5, 0.45, "Giao diện web từ chối câu hỏi về thuế thu nhập cá nhân"),
      caption("Hình 6. So sánh Thông tư 50/2024 trước và sau khi Thông tư 77/2025 sửa"),
-     picture("web_so_sanh.png", 11, 0.57, "Trang so sánh văn bản: khoản bị sửa, chữ mới tô nền xanh"))
+     picture("web_so_sanh.png", 11, 0.57, "Trang so sánh văn bản: khoản bị sửa, chữ mới tô nền xanh"),
+     caption("Hình 7. Phân tích tình huống: nguyên văn luật, nghĩa vụ do AI tóm tắt và điều kiện cần làm rõ"),
+     picture("web_tinh_huong.png", 10, 0.42, "Trang phân tích tình huống ứng dụng Mobile Banking bị chèn mã độc"))
 fill(108,
-     para("**Kiểm thử phần mềm.** Có 141 kiểm thử tự động, đều đạt, bao gồm tách luật, hiệu lực theo ngày, tìm kiếm, kiểm chứng trích dẫn, bộ lọc đầu vào, đồ thị, so sánh phiên bản, đọc bộ câu hỏi test và API."),
+     para("**Kiểm thử phần mềm.** Có 159 kiểm thử tự động, đều đạt, bao gồm tách luật, hiệu lực theo ngày, tìm kiếm, kiểm chứng trích dẫn, bộ lọc đầu vào, đồ thị, so sánh phiên bản, tóm tắt, phân tích tình huống, đọc bộ câu hỏi test và API."),
      para("**Đánh giá hỏi đáp** với Qwen3.5-2B, trên 40 câu có căn cứ và 15 câu không có căn cứ:", after=4, keep=True),
      table([2700, 1500, 1500, 1500, 1300], [
          ["Chỉ số", "Bản 1: ghi số nguồn", "Bản 2: trích nguyên văn", "Bản hiện tại", "Mục tiêu"],
@@ -390,13 +394,14 @@ fill(112,
              "Trích dẫn hiển thị luôn lấy từ kho dữ liệu và đúng phiên bản tại ngày được hỏi, nên không có điều luật bịa.",
              "Bộ lọc đầu vào che số định danh cá nhân và chặn câu có lệnh điều khiển AI trước khi gọi mô hình.",
              "So sánh được hai phiên bản của một văn bản theo ngày mà không cần AI.",
+             "Đủ năm chức năng theo yêu cầu: hỏi đáp, tra điều luật, so sánh, tóm tắt và phân tích tình huống.",
              "Recall@5 đạt 95% trên bộ câu hỏi phát triển, vượt mục tiêu 85%."),
      para("**Lợi ích.** Bộ phận CNTT, an toàn thông tin và tuân thủ tìm được quy định bằng câu hỏi thông thường và tự kiểm tra được căn cứ. Câu hỏi được xử lý trên máy, không gửi ra ngoài. Hệ thống chỉ hỗ trợ tra cứu, không thay thế tư vấn của luật sư."))
 fill(114,
      bullets("**Đánh giá lại khách quan:** nhờ người chưa đọc luật đặt câu hỏi, rồi đo trên bộ 100 câu test riêng. Mẫu soạn câu hỏi và công cụ chấm đã có. Đây là việc quan trọng nhất.",
              "**Nâng độ chính xác của câu trả lời:** TN4 cho thấy đổi lời nhắc không đủ; cần giảm từ chối nhầm và giúp mô hình chọn đúng dòng trong nguồn.",
              "**Thử phá bộ lọc đầu vào:** bộ lọc theo luật có thể bị lách bằng cách diễn đạt khác; cần một nhóm người thử tấn công và bổ sung luật.",
-             "**Bổ sung tính năng:** tóm tắt văn bản, phân tích tình huống.",
+             "**Chấm tóm tắt và phân tích tình huống:** cần bộ tình huống do nhóm soạn; tìm kiếm theo lời kể còn yếu (tình huống bị tấn công làm gián đoạn dịch vụ chưa tìm ra quy định về báo cáo sự cố).",
              "**Vận hành:** MLflow, Docker và CI tự động.",
              "**Dữ liệu:** đối chiếu Thông tư 77/2025 với bản gốc và theo dõi văn bản thay thế Thông tư 09/2020."))
 

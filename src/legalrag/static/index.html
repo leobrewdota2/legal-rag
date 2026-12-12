@@ -60,6 +60,9 @@ del { background: var(--bo); }
 .nhan.them { background: var(--them); } .nhan.bo { background: var(--bo); } .nhan.sua { background: var(--danh-dau); }
 .doi { border-left: 3px solid var(--vien); padding-left: 16px; margin: 18px 0; }
 .ghep td { white-space: normal; } .ghep button { margin: 0; }
+.muc-luc { list-style: none; padding: 0; margin: 6px 0 14px; } .muc-luc li { margin: 4px 0; } .muc-luc button { border: 0; padding: 2px 4px; }
+label.rong { display: block; margin: 10px 0; } label.rong select { display: block; width: 100%; margin: 4px 0 0; }
+.dk { margin: 8px 0 0; padding-left: 20px; } .dk li { font-family: Cambria, "Times New Roman", serif; }
 dialog::backdrop { background: rgb(0 0 0 / .45); }
 </style>
 </head>
@@ -68,6 +71,8 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 <main class="khung">
   <div class="tab" role="tablist">
     <button type="button" role="tab" id="the-hoi" aria-controls="tab-hoi" aria-selected="true">Hỏi đáp</button>
+    <button type="button" role="tab" id="the-tinh-huong" aria-controls="tab-tinh-huong" aria-selected="false">Phân tích tình huống</button>
+    <button type="button" role="tab" id="the-tom-tat" aria-controls="tab-tom-tat" aria-selected="false">Tóm tắt</button>
     <button type="button" role="tab" id="the-so-sanh" aria-controls="tab-so-sanh" aria-selected="false">So sánh văn bản</button>
   </div>
   <section id="tab-hoi" role="tabpanel" aria-labelledby="the-hoi">
@@ -77,6 +82,22 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
   </form>
   <div class="vi-du" id="vi-du"></div>
   <div id="ket-qua" aria-live="polite"></div>
+  </section>
+  <section id="tab-tinh-huong" role="tabpanel" aria-labelledby="the-tinh-huong" hidden>
+    <form id="tinh-huong">
+      <textarea id="th-mo-ta" aria-label="Mô tả tình huống" maxlength="1500" rows="3" required placeholder="Kể lại sự việc: ai, việc gì đã xảy ra, với hệ thống nào. Không cần ghi số tài khoản, số CCCD."></textarea>
+      <div class="hang"><label>Luật áp dụng ngày<input type="date" id="th-ngay" required></label><button class="gui">Phân tích</button></div>
+    </form>
+    <div class="vi-du" id="th-vi-du"></div>
+    <div id="th-ket-qua" aria-live="polite"></div>
+  </section>
+  <section id="tab-tom-tat" role="tabpanel" aria-labelledby="the-tom-tat" hidden>
+    <form id="tom-tat">
+      <div class="hang"><label>Văn bản<select id="tt-van-ban" required></select></label><label>Ngày<input type="date" id="tt-ngay" required></label></div>
+      <label class="rong">Phần cần tóm tắt<select id="tt-dieu"></select></label>
+      <div class="hang"><span></span><button class="gui">Tóm tắt</button></div>
+    </form>
+    <div id="tt-ket-qua" aria-live="polite"></div>
   </section>
   <section id="tab-so-sanh" role="tabpanel" aria-labelledby="the-so-sanh" hidden>
     <form id="so-sanh">
@@ -163,7 +184,7 @@ function hienThi(the, d) {
 
 $('hoi').onsubmit = async ev => {
   ev.preventDefault();
-  const question = $('cau').value.trim(), date = $('ngay').value, nut = document.querySelector('.gui');
+  const question = $('cau').value.trim(), date = $('ngay').value, nut = $('hoi').querySelector('.gui');
   if (question.length < 3 || nut.disabled) return;
   const dang = el('p', {className: 'phu'}), the = el('article', {}, el('h2', {textContent: question}), dang);
   dang.setAttribute('aria-live', 'off');
@@ -198,11 +219,14 @@ $('ngay').onchange = () => { if ($('ngay').value) vanBan(); };
 for (const q of ['Phát hiện dấu hiệu khủng bố mạng thì phải báo cho ai?', 'Sau sự cố an ninh mạng phải báo cáo nguyên nhân trong bao nhiêu giờ?', 'App ngân hàng phải làm gì khi điện thoại đã bị root?'])
   $('vi-du').append(el('button', {type: 'button', textContent: q, onclick: () => { $('cau').value = q; $('hoi').requestSubmit(); }}));
 // ---- So sánh văn bản: không dùng AI, chỉ đối chiếu phiên bản đã lưu
-for (const [id, tab] of [['the-hoi', 'tab-hoi'], ['the-so-sanh', 'tab-so-sanh']])
-  $(id).onclick = () => {
-    for (const b of document.querySelectorAll('[role=tab]')) { b.setAttribute('aria-selected', b.id === id); $(b.getAttribute('aria-controls')).hidden = b.id !== id; }
+for (const b of document.querySelectorAll('[role=tab]'))
+  b.onclick = () => {
+    const tab = b.getAttribute('aria-controls');
+    for (const x of document.querySelectorAll('[role=tab]')) { x.setAttribute('aria-selected', x === b); $(x.getAttribute('aria-controls')).hidden = x !== b; }
     if (tab === 'tab-so-sanh' && !$('ss-van-ban').options.length) dsVanBan();
     if (tab === 'tab-so-sanh' && !$('ss-moi').value) $('ss-moi').value = $('ngay').value;
+    if (tab === 'tab-tinh-huong' && !$('th-ngay').value) $('th-ngay').value = $('ngay').value;
+    if (tab === 'tab-tom-tat' && !$('tt-ngay').value) { $('tt-ngay').value = $('ngay').value; ttVanBan(); }
   };
 const NHAN = {'thêm': ['them', 'Thêm mới'], 'bỏ': ['bo', 'Không còn'], 'sửa': ['sua', 'Sửa đổi']};
 let VB = [];
@@ -263,10 +287,102 @@ $('mau-tt77').onclick = async () => {
 };
 $('mau-luat').onclick = () => soSanh('/api/pairs?old=luat-24-2018&new=luat-116-2025', hienThiGhep);
 
+// ---- Phân tích tình huống: luật đứng trước, câu AI đứng sau; điều kiện cần làm rõ là nguyên văn luật
+function demGio(dang, chu, khoang) {
+  const t0 = Date.now(), f = () => dang.textContent = `${chu} ${Math.round((Date.now() - t0) / 1000)} giây (thường mất ${khoang})`;
+  f(); return setInterval(f, 1000);
+}
+function hienThiTH(the, d) {
+  the.replaceChildren(el('h2', {textContent: 'Tình huống'}), el('p', {textContent: d.description}),
+    el('p', {className: 'phu', textContent: 'Theo quy định có hiệu lực ngày ' + ngayVN(d.date)}));
+  if (d.masked.length) the.append(el('p', {className: 'phu', textContent: `Đã che ${d.masked.join(', ')} trước khi xử lý; thông tin này không được gửi cho AI.`}));
+  if (d.blocked) { the.append(el('p', {}, el('strong', {textContent: d.blocked}))); return; }
+  if (!d.findings.length) { the.append(el('p', {}, el('strong', {textContent: 'Không tìm thấy quy định liên quan trong các văn bản hiện có.'}))); return; }
+  the.append(el('p', {className: 'phu', textContent: 'Các quy định gần nhất với tình huống, xếp từ gần đến xa. Hệ thống không tự kết luận quy định nào áp dụng: hãy đọc nguyên văn và các điều kiện cần làm rõ.'}));
+  for (const f of d.findings) {
+    const box = nguon(f.source, d.date);
+    box.insertBefore(el('div', {className: 'ai'}, el('strong', {textContent: f.duty ? 'Nghĩa vụ, do AI tóm tắt, có thể sai' : 'AI không tóm tắt được khoản này'}),
+      el('p', {textContent: f.duty || 'Xem nguyên văn ở trên.'})), box.querySelector('button.nhe'));
+    if (f.conditions.length) box.insertBefore(el('div', {}, el('strong', {textContent: 'Cần làm rõ: tình huống có thuộc trường hợp sau không?'}),
+      el('ul', {className: 'dk'}, ...f.conditions.map(c => el('li', {textContent: c})))), box.querySelector('button.nhe'));
+    the.append(box);
+  }
+  the.append(el('p', {className: 'phu', textContent: d.disclaimer}));
+}
+$('tinh-huong').onsubmit = async ev => {
+  ev.preventDefault();
+  const description = $('th-mo-ta').value.trim(), date = $('th-ngay').value, nut = $('tinh-huong').querySelector('.gui');
+  if (description.length < 10 || nut.disabled) return;
+  const dang = el('p', {className: 'phu'}), the = el('article', {}, el('h2', {textContent: 'Tình huống'}), el('p', {textContent: description}), dang);
+  $('th-ket-qua').prepend(the); $('th-vi-du').hidden = true; nut.disabled = true;
+  const dongHo = demGio(dang, 'Đang tìm quy định và tóm tắt...', '10 đến 40 giây');
+  try { hienThiTH(the, await goi('/api/case', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({description, date})})); }
+  catch (e) { dang.className = 'loi'; dang.textContent = e.message; }
+  finally { clearInterval(dongHo); nut.disabled = false; trangThai(); }
+};
+for (const q of ['Ngân hàng A phát hiện ứng dụng Mobile Banking của mình bị kẻ gian sửa mã để chèn mã độc, nhiều khách hàng bị mất tiền.',
+                 'Ngân hàng C bị tấn công mạng làm gián đoạn dịch vụ Online Banking trong 3 giờ.'])
+  $('th-vi-du').append(el('button', {type: 'button', textContent: q, onclick: () => { $('th-mo-ta').value = q; $('tinh-huong').requestSubmit(); }}));
+
+// ---- Tóm tắt: mục lục do code dựng; mỗi khoản một câu AI đã qua kiểm tra, không đạt thì hiện nguyên văn đầu khoản
+async function ttVanBan() {
+  try {
+    const ds = (await goi('/api/documents?date=' + $('tt-ngay').value)).filter(v => !v.amends && v.in_force);
+    const cu = $('tt-van-ban').value;
+    $('tt-van-ban').replaceChildren(...ds.map(v => el('option', {value: v.id, textContent: v.name})));
+    if (ds.some(v => v.id === cu)) $('tt-van-ban').value = cu;
+    await ttDieu();
+  } catch (e) { $('tt-ket-qua').replaceChildren(el('p', {className: 'loi', textContent: e.message})); }
+}
+async function ttDieu(chon) {
+  if (!$('tt-van-ban').value) { $('tt-dieu').replaceChildren(); return; }
+  const m = await goi(`/api/outline?doc=${encodeURIComponent($('tt-van-ban').value)}&date=${$('tt-ngay').value}`);
+  $('tt-dieu').replaceChildren(el('option', {value: $('tt-van-ban').value, textContent: 'Cả văn bản (mục lục và tổng quan)'}),
+    ...m.parts.map(p => { const g = el('optgroup', {label: p.title || m.name}); g.append(...p.articles.map(a => el('option', {value: a.node, textContent: `${a.label}. ${a.title}`}))); return g; }));
+  if (chon) $('tt-dieu').value = chon;
+}
+$('tt-van-ban').onchange = () => ttDieu();
+$('tt-ngay').onchange = () => { if ($('tt-ngay').value) ttVanBan(); };
+function hienThiTT(the, d) {
+  the.replaceChildren(el('h2', {textContent: d.citation + (d.title ? '. ' + d.title : '')}), el('p', {className: 'phu', textContent: 'Theo quy định có hiệu lực ngày ' + ngayVN(d.date)}));
+  if (d.parts) {
+    the.append(el('div', {className: 'ai'}, el('strong', {textContent: d.overview ? 'Tổng quan do AI viết từ tên các điều, có thể sai' : 'AI không viết được tổng quan đạt yêu cầu'}),
+      el('p', {textContent: d.overview || 'Xem mục lục bên dưới.'})));
+    for (const p of d.parts) {
+      if (p.title) the.append(el('h3', {textContent: p.title}));
+      the.append(el('ul', {className: 'muc-luc'}, ...p.articles.map(a => el('li', {}, el('button', {type: 'button', className: 'nhe', textContent: `${a.label}. ${a.title}`, title: 'Tóm tắt điều này',
+        onclick: () => { $('tt-dieu').value = a.node; $('tom-tat').requestSubmit(); }})))));
+    }
+    the.append(el('p', {className: 'phu', textContent: 'Bấm vào một điều để tóm tắt từng khoản của điều đó.'}));
+    return;
+  }
+  the.append(el('p', {className: 'phu', textContent: 'Mỗi khoản một câu do AI viết. Code đã kiểm tra số, thời hạn, tên cơ quan trong câu với khoản tương ứng, nhưng không kiểm được nghĩa: hãy mở nguyên văn khi cần chắc chắn.'}));
+  for (const i of d.items) {
+    const xem = el('button', {type: 'button', className: 'nhe', textContent: 'Xem nguyên văn', onclick: () => moLuat(i.node, d.date, true)});
+    the.append(el('section', {className: 'nguon'}, el('h3', {textContent: i.citation.replace(/ (Luật|Nghị định|Thông tư) .*$/, '')}),
+      i.ai ? el('p', {textContent: i.ai}) : el('p', {}, el('span', {className: 'phu', textContent: 'AI không tóm tắt đạt, nguyên văn đầu khoản: '}), el('span', {className: 'luat', textContent: i.lead})), xem));
+  }
+  const ca = el('button', {type: 'button', className: 'nhe', textContent: 'Xem cả điều', onclick: () => moLuat(d.node, d.date, true)});
+  the.append(ca, el('p', {className: 'phu', textContent: d.disclaimer}));
+}
+$('tom-tat').onsubmit = async ev => {
+  ev.preventDefault();
+  const node = $('tt-dieu').value, date = $('tt-ngay').value, nut = $('tom-tat').querySelector('.gui');
+  if (!node || nut.disabled) return;
+  const dang = el('p', {className: 'phu'}), the = el('article', {}, dang);
+  $('tt-ket-qua').replaceChildren(the); nut.disabled = true;
+  const dongHo = demGio(dang, 'Đang tóm tắt...', '10 đến 40 giây');
+  try { hienThiTT(the, await goi('/api/summary', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({node, date})})); }
+  catch (e) { dang.className = 'loi'; dang.textContent = e.message; }
+  finally { clearInterval(dongHo); nut.disabled = false; trangThai(); }
+};
+
 const now = new Date();
 $('ngay').value = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
 trangThai(); vanBan();
 // Liên kết thẳng: /#so-sanh mở trang so sánh; /#so-sanh-tt77 và /#so-sanh-luat chạy luôn ví dụ
+if (location.hash === '#tinh-huong') $('the-tinh-huong').click();
+if (location.hash === '#tom-tat') $('the-tom-tat').click();
 if (location.hash.startsWith('#so-sanh')) { $('the-so-sanh').click(); ({'#so-sanh-tt77': $('mau-tt77'), '#so-sanh-luat': $('mau-luat')})[location.hash]?.click(); }
 </script>
 </body>

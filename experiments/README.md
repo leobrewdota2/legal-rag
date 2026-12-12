@@ -86,3 +86,28 @@ Cột v4 là bản hiện tại, chạy lại toàn bộ với model (`results/q
 - Tìm kiếm không phải điểm nghẽn: 39/40 câu có đúng điều khoản trong 5 nguồn. Lỗi chủ yếu do model 2B chọn sai nguồn hoặc suy luận ngược (ví dụ "8 tháng không thuộc trong vòng 12 tháng").
 - Đã thử cho model trích nhiều dòng (v3) nhưng bỏ: 26/40 dẫn đúng, một câu tràn giới hạn token.
 - Lời nhắc và chốt kiểm tra được chỉnh khi nhìn bộ dev, nên điểm trên bộ test có thể thấp hơn.
+
+## Tóm tắt và phân tích tình huống (12/12/2026)
+
+Thử bằng tay với Qwen3.5-2B trên vài điều và ba tình huống tự đặt; chưa có bộ chấm điểm (nhóm cần soạn 15 đến 20 tình huống kèm điều khoản áp dụng).
+
+**Tóm tắt điều** (mỗi khoản một câu, code kiểm tra số, tên cơ quan, cấp độ với chính khoản đó):
+
+| Cách | Kết quả |
+|---|---|
+| Chỉ đưa khoản | Câu gọn, đúng nội dung; model đánh lệch số mục ở Điều 8 TT 50 (câu của khoản 6 ghi cho khoản 5), không bị bắt vì câu không có số |
+| Thêm kiểm tra câu phải giống khoản của nó nhất | Bắt được lệch số; câu lệch bị thay bằng đầu nguyên văn khoản |
+| Thêm câu dẫn của điều vào mỗi khoản | Model chép câu dẫn vào mọi dòng, 4/6 câu quá 60 từ bị bỏ: không dùng cho tóm tắt |
+
+Còn lại: một số câu đoán sai chủ thể ("Khách hàng phải tải..." cho khoản quy định đơn vị phải đăng ký ứng dụng). Mất 10 đến 40 giây một điều.
+
+**Phân tích tình huống**:
+
+| Cách | Kết quả |
+|---|---|
+| Mỗi khoản hỏi model "trong tình huống này ai phải làm gì", trích một câu | Model gần như luôn nói "áp dụng"; gán nghĩa vụ cho nhầm người ("Công ty B phải thiết lập cơ chế cho Online Banking", "Khách hàng phải đăng ký số điện thoại mới"); 30 đến 75 giây |
+| Thêm dòng "CẦN BIẾT" do model viết | Câu hỏi chung chung ("thời điểm nào trong ngày?") hoặc hỏi điều luật không đặt ra |
+| **Đang dùng:** model chỉ tóm tắt khoản (không xem tình huống), có câu dẫn của điều; điều kiện cần làm rõ lấy nguyên văn từ luật | Chủ thể đúng ở các khoản đã xem ("Đơn vị cung cấp phải..."); 10 đến 33 giây; hệ thống không tự kết luận khoản nào áp dụng |
+
+Truy hồi theo lời kể tình huống còn yếu: tình huống "bị tấn công mạng làm gián đoạn Online Banking 3 giờ" không tìm ra quy định về báo cáo, ứng phó sự cố.
+

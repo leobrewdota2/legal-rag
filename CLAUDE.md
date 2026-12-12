@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PTIT course project: a Vietnamese legal QA assistant (GraphRAG) for cybersecurity law in banking. Scope, experiments and acceptance targets are in `LegalRAG_Requirement.md`. The `Project_*` files are the lecturer's templates; do not edit them. See Office files below.
 
-Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`) with a version comparison tab (`src/legalrag/compare.py`), experiments TN1 to TN4 (`experiments/`, results in `experiments/README.md`), and an input filter (`src/legalrag/guard.py`). Planned and not yet present: summaries, case analysis, running the 100-question test set (tools are ready, questions are not), MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
+Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`) with a version comparison tab (`src/legalrag/compare.py`), experiments TN1 to TN4 (`experiments/`, results in `experiments/README.md`), an input filter (`src/legalrag/guard.py`), and summary and case analysis tabs (`src/legalrag/summary.py`, `src/legalrag/case.py`). Planned and not yet present: the team's 15 to 20 scored cases, running the 100-question test set (tools are ready, questions are not), MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
 
 ## Working rules
 
@@ -146,6 +146,12 @@ The law text is shown first and the model's answer below it, labelled as an AI s
 `web.py` is a FastAPI app plus one static page without a build step (`static/index.html`); React was dropped because the machine has no Node and little RAM. It listens on 127.0.0.1 only and stores no questions. The page must insert text with `textContent`, never `innerHTML`, and load nothing from the Internet.
 
 `Library` shares one index between dates with no change of law in between. The first question for an older period embeds that period's passages and can take minutes. `create_app(lib, chat)` takes the chat function, so tests run without LM Studio.
+
+## Summaries and case analysis
+
+`summary.article()` writes one sentence per in-force khoản of an Điều, in batches that fit the context; `summary.document()` returns the code-built outline plus a short overview written from the article titles. Every sentence goes through `qa.unsupported()` against its own khoản, and `_misplaced()` rejects a sentence that matches another khoản of the batch better (the 2B model shifts item numbers). A rejected sentence is replaced by the start of the law text, never retried silently.
+
+`case.analyze()` searches like `ask()` and summarises each retrieved khoản with the same checks, giving the model the Điều's lead-in sentence ("Đơn vị phải ... các yêu cầu sau:") so it knows the subject. The model never sees the user's situation: when it did, Qwen 2B assigned duties to the wrong party and took 30 to 75 s. Conditions to clarify are verbatim "Trường hợp/Đối với/khi/nếu" phrases from the law (`case.conditions()`), minus those the situation already states; model-written questions were generic. The page says the system does not decide which provision applies. Both take 10 to 40 s and use `guard.check()` like questions do.
 
 ## Comparing versions
 

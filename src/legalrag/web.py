@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import compare, llm, qa
+from . import case, compare, llm, qa, summary
 from .ingest import versions
 from .ingest.__main__ import load
 from .retrieval import graph
@@ -26,6 +26,16 @@ MAX_INDEXES = 3      # máy ít RAM
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
+    date: datetime.date | None = None
+
+
+class SummaryRequest(BaseModel):
+    node: str = Field(min_length=3, max_length=80)     # mã văn bản (tt-50-2024) hoặc mã điều (tt-50-2024/d8)
+    date: datetime.date | None = None
+
+
+class CaseRequest(BaseModel):
+    description: str = Field(min_length=10, max_length=1500)
     date: datetime.date | None = None
 
 
@@ -120,6 +130,50 @@ def create_app(library=None, chat=None) -> FastAPI:
                 "reason": "" if a.reason == qa.NO_BASIS or a.blocked else a.reason, "sources": [_source(s, lib, day) for s in a.sources],
                 "related": [_source(s, lib, day) for s in a.retrieved[:qa.RELATED]] if a.refused else [],
                 "refusal": qa.REFUSAL, "disclaimer": qa.DISCLAIMER}
+
+    @app.get("/api/outline")
+    def outline(doc: str, date: datetime.date | None = None):
+        """Mục lục văn bản tại một ngày: chương và tên điều, không dùng AI."""
+        day = date.isoformat() if date else _today()
+        if doc not in lib.cfg:
+            raise HTTPException(404, "Không có văn bản này trong kho.")
+        return {"name": lib.cfg[doc]["name"], "date": day, "parts": summary.outline(lib.cfg, lib.docs, doc, day)}
+
+    @app.post("/api/summary")
+    def summarize(r: SummaryRequest):
+        day = r.date.isoformat() if r.date else _today()
+        try:
+            with one_at_a_time:
+                if r.node in lib.cfg:
+                    s = summary.document(lib.cfg, lib.docs, r.node, day, chat=chat)
+                else:
+                    s = summary.article(lib.cfg, lib.docs, r.node, day, chat=chat)
+        except ValueError as e:
+            raise HTTPException(404, str(e)) from e
+        except llm.LLMError as e:
+            raise HTTPException(503, str(e)) from e
+        out = {"node": s.node, "citation": s.citation, "date": day, "overview": s.overview, "disclaimer": qa.DISCLAIMER,
+               "items": [{"node": i.node, "citation": i.citation, "ai": i.ai, "lead": i.lead} for i in s.items]}
+        if r.node in lib.cfg:
+            out["parts"] = summary.outline(lib.cfg, lib.docs, r.node, day)
+            out["items"] = []
+        else:
+            node = next(n for n in lib.docs[r.node.split("/")[0]].nodes if n.id == r.node)
+            out["title"] = node.title
+        return out
+
+    @app.post("/api/case")
+    def analyze(r: CaseRequest):
+        description, day = " ".join(r.description.split()), r.date.isoformat() if r.date else _today()
+        index = index_at(day)
+        try:
+            with one_at_a_time:
+                c = case.analyze(index, description, chat=chat)
+        except llm.LLMError as e:
+            raise HTTPException(503, str(e)) from e
+        return {"description": c.description, "date": day, "blocked": qa.guard.MESSAGES.get(c.blocked, ""), "masked": c.masked,
+                "findings": [{"source": _source(f.source, lib, day), "duty": f.duty, "lead": f.lead, "conditions": f.conditions}
+                             for f in c.findings], "disclaimer": qa.DISCLAIMER}
 
     @app.get("/api/article")
     def article(node: str, date: datetime.date | None = None, exact: bool = False):
