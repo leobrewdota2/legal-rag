@@ -115,8 +115,9 @@ def create_app(library=None, chat=None) -> FastAPI:
                 a = qa.ask(index, question, chat=chat)
         except llm.LLMError as e:
             raise HTTPException(503, str(e)) from e
-        return {"question": question, "date": day, "refused": a.refused, "summary": "" if a.refused else a.text,
-                "reason": "" if a.reason == qa.NO_BASIS else a.reason, "sources": [_source(s, lib, day) for s in a.sources],
+        return {"question": a.question, "date": day, "refused": a.refused, "summary": "" if a.refused else a.text,
+                "blocked": qa.guard.MESSAGES.get(a.blocked, ""), "masked": a.masked,
+                "reason": "" if a.reason == qa.NO_BASIS or a.blocked else a.reason, "sources": [_source(s, lib, day) for s in a.sources],
                 "related": [_source(s, lib, day) for s in a.retrieved[:qa.RELATED]] if a.refused else [],
                 "refusal": qa.REFUSAL, "disclaimer": qa.DISCLAIMER}
 

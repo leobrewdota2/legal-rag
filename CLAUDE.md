@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PTIT course project: a Vietnamese legal QA assistant (GraphRAG) for cybersecurity law in banking. Scope, experiments and acceptance targets are in `LegalRAG_Requirement.md`. The `Project_*` files are the lecturer's templates; do not edit them. See Office files below.
 
-Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`) with a version comparison tab (`src/legalrag/compare.py`), experiments TN1 to TN4 (`experiments/`, results in `experiments/README.md`). Planned and not yet present: summaries, case analysis, TN4, running the 100-question test set (tools are ready, questions are not), NeMo Guardrails, MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
+Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`) with a version comparison tab (`src/legalrag/compare.py`), experiments TN1 to TN4 (`experiments/`, results in `experiments/README.md`), and an input filter (`src/legalrag/guard.py`). Planned and not yet present: summaries, case analysis, running the 100-question test set (tools are ready, questions are not), MLflow/Docker/CI. The LLM runs locally in LM Studio; see Local LLM below.
 
 ## Working rules
 
@@ -136,6 +136,10 @@ Score changes with `experiments/qa_dev.py` and read the answers, since its conte
 The law text is shown first and the model's answer below it, labelled as an AI summary. `passages()` picks the lines to show; a shown line always comes with its parent lines (`_excerpt`), because "(ii) tối đa 02 phút" without its "d) Thẻ ma trận OTP" misleads the reader. Model quotes only locate lines and are never displayed.
 
 `ask()` takes the chat function as an argument, so tests run without LM Studio.
+
+## Input filter
+
+`guard.check()` runs at the start of `qa.ask()`, before search and before the model: it masks personal numbers (CCCD, account, card, phone, email) to `[đã che]`, and blocks questions that try to steer the model, ask how to attack, or ask for poems, stories or code. Blocked questions return at once with `Answer.blocked`; the page shows `guard.MESSAGES`. It is rules only, chosen by the team instead of NeMo Guardrails (extra model call per question, English intent model, dependency conflict). Every dev question must pass unchanged (a test enforces this); "jailbreak" is not a trigger because the law uses it for rooted phones. Blocking off-topic questions by similarity to the corpus was measured and rejected: the lowest answerable dev question (0.29) scores below "ly hôn" (0.30).
 
 ## Web
 

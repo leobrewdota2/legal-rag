@@ -44,7 +44,7 @@ T = [
 (1,'4. Agent, guardrails và Web Portal'),
 (2,'4.1. Agent và guardrails'),
 (3,'4.1.1. Luồng agent: hỏi đáp, tóm tắt, phân tích tình huống',8,10,1,'Agent chọn đúng luồng xử lý'),
-(3,'4.1.2. Chặn đầu vào và từ chối khi thiếu căn cứ (NeMo)',11,12,1,'Cấu hình NeMo Guardrails'),
+(3,'4.1.2. Chặn đầu vào và từ chối khi thiếu căn cứ',11,12,1,'Bộ lọc đầu vào bằng mã lệnh'),
 (3,'4.1.3. Bộ kiểm chứng trích dẫn',13,14,1,'Mô-đun chặn mọi trích dẫn không khớp nguồn'),
 (2,'4.2. Web Portal'),
 (3,'4.2.1. Dựng API FastAPI và khung giao diện',4,6,4,'API và khung web chạy được'),

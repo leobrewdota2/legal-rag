@@ -148,6 +148,8 @@ function nguon(s, ngay) {
 
 function hienThi(the, d) {
   the.replaceChildren(el('h2', {textContent: d.question}), el('p', {className: 'phu', textContent: 'Theo quy định có hiệu lực ngày ' + ngayVN(d.date)}));
+  if (d.masked.length) the.append(el('p', {className: 'phu', textContent: `Đã che ${d.masked.join(', ')} trong câu hỏi trước khi xử lý; thông tin này không được gửi cho AI.`}));
+  if (d.blocked) { the.append(el('p', {}, el('strong', {textContent: d.blocked}))); return; }
   if (d.refused) {
     the.append(el('p', {}, el('strong', {textContent: d.refusal})));
     if (d.reason) the.append(el('p', {className: 'phu', textContent: 'Câu trả lời của AI không qua bước kiểm chứng: ' + d.reason + '.'}));

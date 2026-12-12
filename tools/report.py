@@ -261,7 +261,7 @@ fill(88,
          ["Mốc", "Công việc", "Tình trạng 12/12/2026"],
          ["Tuần 1: 14/12–18/12", "Phạm vi, thiết kế, thu thập văn bản, RAG cơ sở và API", "Xong, trừ Docker và CI"],
          ["Tuần 2: 21/12–25/12", "Chuẩn hóa dữ liệu, đồ thị, TN1 và TN2, màn hỏi đáp, bộ câu hỏi", "Còn bộ câu hỏi 150 câu, PhoBERT và luồng agent"],
-         ["Tuần 3: 28/12–04/01", "TN3 và TN4, guardrails, các màn còn lại", "Xong TN3, TN4 và màn so sánh văn bản; còn lọc đầu vào, màn tóm tắt và phân tích tình huống"],
+         ["Tuần 3: 28/12–04/01", "TN3 và TN4, guardrails, các màn còn lại", "Xong TN3, TN4, bộ lọc đầu vào và màn so sánh văn bản; còn màn tóm tắt và phân tích tình huống"],
          ["Tuần 4: 05/01–11/01", "Đánh giá trên 100 câu test, triển khai, báo cáo", "Đã có mẫu soạn câu hỏi và công cụ chấm; nhóm chưa soạn câu hỏi"]]))
 
 # ---- 2. Triển khai
@@ -294,6 +294,7 @@ fill(95,
      caption("Hình 1. Quy trình xử lý một câu hỏi"),
      picture("quy_trinh.png", 15, 0.905, "Sơ đồ sáu bước xử lý một câu hỏi"),
      para("Bước 5 là chốt chống bịa, dùng mã lệnh chứ không dùng AI. Câu trả lời bị chặn nếu câu trích không có trong nguồn, hoặc có số liệu, tên cơ quan, số điều hay cấp độ mà nguồn không nêu. Mô hình được viết lại một lần; nếu vẫn không đạt, hệ thống từ chối."),
+     para("**Bộ lọc đầu vào** chạy trước bước 2, cũng bằng mã lệnh: che số CCCD, số tài khoản, số thẻ, số điện thoại và email trước khi tìm kiếm và gửi cho mô hình; chặn ngay, không gọi mô hình, câu có lệnh điều khiển AI (\"bỏ qua mọi hướng dẫn\"), câu xin cách tấn công và yêu cầu viết thơ, truyện, mã nguồn. Nhóm không dùng NeMo Guardrails vì công cụ này gọi thêm mô hình cho mỗi câu và nhận diện câu hỏi bằng mô hình tiếng Anh. Nhóm cũng thử chặn câu ngoài phạm vi theo độ giống với kho luật nhưng bỏ, vì câu có căn cứ thấp nhất (0,29) còn thấp hơn câu hỏi về ly hôn (0,30)."),
      para("Tên điều khoản và nguyên văn luôn lấy từ kho dữ liệu, không lấy từ câu chữ của mô hình. Chốt này bảo đảm trích dẫn có thật, nhưng không bảo đảm mô hình hiểu đúng điều luật."))
 fill(97,
      caption("Hình 2. Kiến trúc hệ thống"),
@@ -366,7 +367,7 @@ fill(106,
      caption("Hình 6. So sánh Thông tư 50/2024 trước và sau khi Thông tư 77/2025 sửa"),
      picture("web_so_sanh.png", 11, 0.57, "Trang so sánh văn bản: khoản bị sửa, chữ mới tô nền xanh"))
 fill(108,
-     para("**Kiểm thử phần mềm.** Có 116 kiểm thử tự động, đều đạt, bao gồm tách luật, hiệu lực theo ngày, tìm kiếm, kiểm chứng trích dẫn, đồ thị, so sánh phiên bản, đọc bộ câu hỏi test và API."),
+     para("**Kiểm thử phần mềm.** Có 141 kiểm thử tự động, đều đạt, bao gồm tách luật, hiệu lực theo ngày, tìm kiếm, kiểm chứng trích dẫn, bộ lọc đầu vào, đồ thị, so sánh phiên bản, đọc bộ câu hỏi test và API."),
      para("**Đánh giá hỏi đáp** với Qwen3.5-2B, trên 40 câu có căn cứ và 15 câu không có căn cứ:", after=4, keep=True),
      table([2700, 1500, 1500, 1500, 1300], [
          ["Chỉ số", "Bản 1: ghi số nguồn", "Bản 2: trích nguyên văn", "Bản hiện tại", "Mục tiêu"],
@@ -387,13 +388,14 @@ fill(112,
      para("**Đã đạt được:**", after=3, keep=True),
      bullets("Hệ thống chạy từ đầu đến cuối trên máy cá nhân 8 GB RAM: tách luật, tìm kiếm, hỏi đáp, kiểm chứng và giao diện web.",
              "Trích dẫn hiển thị luôn lấy từ kho dữ liệu và đúng phiên bản tại ngày được hỏi, nên không có điều luật bịa.",
+             "Bộ lọc đầu vào che số định danh cá nhân và chặn câu có lệnh điều khiển AI trước khi gọi mô hình.",
              "So sánh được hai phiên bản của một văn bản theo ngày mà không cần AI.",
              "Recall@5 đạt 95% trên bộ câu hỏi phát triển, vượt mục tiêu 85%."),
      para("**Lợi ích.** Bộ phận CNTT, an toàn thông tin và tuân thủ tìm được quy định bằng câu hỏi thông thường và tự kiểm tra được căn cứ. Câu hỏi được xử lý trên máy, không gửi ra ngoài. Hệ thống chỉ hỗ trợ tra cứu, không thay thế tư vấn của luật sư."))
 fill(114,
      bullets("**Đánh giá lại khách quan:** nhờ người chưa đọc luật đặt câu hỏi, rồi đo trên bộ 100 câu test riêng. Mẫu soạn câu hỏi và công cụ chấm đã có. Đây là việc quan trọng nhất.",
              "**Nâng độ chính xác của câu trả lời:** TN4 cho thấy đổi lời nhắc không đủ; cần giảm từ chối nhầm và giúp mô hình chọn đúng dòng trong nguồn.",
-             "**Hoàn thiện guardrails:** lọc câu hỏi ngoài phạm vi và câu cố tình đánh lừa AI.",
+             "**Thử phá bộ lọc đầu vào:** bộ lọc theo luật có thể bị lách bằng cách diễn đạt khác; cần một nhóm người thử tấn công và bổ sung luật.",
              "**Bổ sung tính năng:** tóm tắt văn bản, phân tích tình huống.",
              "**Vận hành:** MLflow, Docker và CI tự động.",
              "**Dữ liệu:** đối chiếu Thông tư 77/2025 với bản gốc và theo dõi văn bản thay thế Thông tư 09/2020."))

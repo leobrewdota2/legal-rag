@@ -84,9 +84,9 @@ fill(t1,9,[
  ['3','Cách truy hồi','RAG thường; Parent-Document; GraphRAG','Recall@5, độ trung thực'],
  ['4','Cách dùng Qwen3.5-2B','Dẫn số nguồn; trích nguyên văn; thêm ngữ cảnh','Độ đúng, từ chối đúng, độ trễ']]),
 'Lưu ý cho TN1 đến TN3: vietnamese-bi-encoder chỉ nhận tối đa 256 token và cần tách từ. Vì vậy nhóm nhúng vector theo khoản và dùng điều làm đoạn cha; đây cũng là lý do thử Parent-Document.',
-'**4. Guardrails.** NeMo Guardrails lọc câu ngoài phạm vi và tấn công prompt, ưu tiên luật và ngưỡng điểm vì mô hình cục bộ nhỏ. Bước truy hồi từ chối khi điểm liên quan dưới ngưỡng. Bước cuối dùng mã lệnh, không dùng LLM, để đối chiếu từng trích dẫn với nguồn.',
+'**4. Guardrails.** Bộ lọc đầu vào viết bằng mã lệnh che số định danh cá nhân và chặn câu có lệnh điều khiển AI, câu xin cách tấn công, yêu cầu ngoài tra cứu luật; không dùng NeMo Guardrails vì phải gọi thêm mô hình cho mỗi câu. Bước cuối dùng mã lệnh, không dùng LLM, để đối chiếu từng trích dẫn với nguồn.',
 '**5. LLMOps.** Mã, prompt và dữ liệu đánh giá được quản lý phiên bản; thí nghiệm ghi bằng MLflow. GitHub Actions chạy kiểm thử và build Docker. Runner trên máy nhóm gọi LM Studio để chặn thay đổi prompt làm giảm chất lượng trên bộ dev.',
-'**6. Công nghệ.** Python, FastAPI, giao diện HTML/JavaScript, NeMo Guardrails, LM Studio, MLflow, Docker Compose, GitHub Actions. Nhóm dùng Qwen3.5-2B (GGUF, Q4_K_M) cho phù hợp với cấu hình máy. Mã gọi LM Studio qua API chuẩn OpenAI nên đổi mô hình chỉ cần sửa cấu hình.'])
+'**6. Công nghệ.** Python, FastAPI, giao diện HTML/JavaScript, LM Studio, MLflow, Docker Compose, GitHub Actions. Nhóm dùng Qwen3.5-2B (GGUF, Q4_K_M) cho phù hợp với cấu hình máy. Mã gọi LM Studio qua API chuẩn OpenAI nên đổi mô hình chỉ cần sửa cấu hình.'])
 fill(t2,1,[
 '**Phạm vi.** Bản đầu tập trung vào an ninh mạng và an toàn thông tin ngân hàng để kiểm tra được thủ công:',
 ([2100,6500],[

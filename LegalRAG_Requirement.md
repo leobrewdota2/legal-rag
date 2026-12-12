@@ -34,7 +34,7 @@ Văn bản được tách theo Chương, Điều, Khoản, Điểm, Phụ lục 
 
 - **LLM:** chạy cục bộ bằng LM Studio, gọi qua API chuẩn OpenAI. Mô hình mặc định là [Qwen3.5-2B Q4_K_M](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF) (GGUF, 1,28 GB), tắt chế độ suy nghĩ; đổi mô hình trong `config/llm.json`.
 - **GraphRAG:** đồ thị tri thức (điều khoản và dẫn chiếu) dựng trong bộ nhớ Python, không dùng Neo4j vì kho nhỏ và máy ít RAM.
-- **Guardrails:** NeMo Guardrails lọc đầu vào; từ chối khi thiếu căn cứ; dùng mã lệnh kiểm chứng từng trích dẫn.
+- **Guardrails:** Bộ lọc đầu vào viết bằng mã lệnh, chạy trước khi tìm kiếm: che số CCCD, số tài khoản, số thẻ, số điện thoại, email; chặn câu có lệnh điều khiển AI, câu xin cách tấn công và yêu cầu viết nội dung không phải tra cứu luật. Không dùng NeMo Guardrails vì phải thêm một lần gọi mô hình cho mỗi câu, nhận diện câu hỏi bằng mô hình tiếng Anh và xung đột thư viện. Từ chối khi thiếu căn cứ; dùng mã lệnh kiểm chứng từng trích dẫn.
 - **LLMOps:** MLflow, Docker, GitHub Actions; kiểm thử hồi quy prompt trên máy nhóm có LM Studio.
 - **Giao diện:** Web Portal dùng FastAPI và trang HTML thuần (không dùng React vì máy hạn chế).
 

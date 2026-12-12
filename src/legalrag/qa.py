@@ -6,7 +6,7 @@ import difflib
 import re
 from dataclasses import dataclass, field, replace
 
-from . import llm
+from . import guard, llm
 from .ingest import versions
 from .ingest.__main__ import load
 from .retrieval import chunking, embed
@@ -50,6 +50,8 @@ class Answer:
     sources: list = field(default_factory=list)     # nguồn model đã dẫn
     retrieved: list = field(default_factory=list)   # mọi nguồn đã đưa cho model
     reason: str = ""
+    blocked: str = ""                               # bộ lọc đầu vào đã chặn câu hỏi (guard), không tìm kiếm, không gọi model
+    masked: list = field(default_factory=list)      # loại thông tin cá nhân đã che trong câu hỏi
 
 
 class Index:
@@ -190,6 +192,11 @@ def unsupported(text: str, used: list[Source], question: str = "") -> str:
 
 
 def ask(index: Index, question: str, chat=llm.chat) -> Answer:
+    checked = guard.check(question)
+    if checked.blocked:
+        return Answer(checked.question, index.date, REFUSAL, True, reason=checked.blocked, blocked=checked.blocked,
+                      masked=checked.masked)
+    question = checked.question                  # số cá nhân đã được che, không đi vào tìm kiếm hay model
     found = index.search(question)
     prompt = "NGUỒN:\n\n" + "\n\n".join(f"[{i}] {s.context}" for i, s in enumerate(found, 1))
     messages = [{"role": "system", "content": SYSTEM},
@@ -201,7 +208,7 @@ def ask(index: Index, question: str, chat=llm.chat) -> Answer:
                                  {"role": "user", "content": f"Chưa đạt: {reason}. Hãy viết lại đúng mẫu TRÍCH và TRẢ LỜI, "
                                                              f"chỉ dùng NGUỒN; nếu nguồn không trả lời được thì viết: {REFUSAL}"}])
         text, used, reason = parse(reply, found, question)
-    return Answer(question, index.date, text, bool(reason), used, found, reason)
+    return Answer(question, index.date, text, bool(reason), used, found, reason, masked=checked.masked)
 
 
 def passages(s: Source) -> list[tuple[str, bool]]:
@@ -233,6 +240,10 @@ def _short(s: Source, n=40) -> str:
 def format_answer(a: Answer) -> str:
     """Luật đứng trước, câu của model đứng sau: model nhỏ có thể hiểu sai, nguyên văn thì không."""
     out = []
+    if a.masked:
+        out += [f"Đã che {', '.join(a.masked)} trong câu hỏi trước khi xử lý.", ""]
+    if a.blocked:
+        return "\n".join(out + [guard.MESSAGES[a.blocked], "", DISCLAIMER])
     if a.refused:
         out.append(REFUSAL)
         if a.reason and a.reason != NO_BASIS:
