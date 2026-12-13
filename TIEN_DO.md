@@ -1,24 +1,32 @@
 # Tiến độ dự án LegalRAG
 
-Cập nhật: 13/12/2026, sau commit `6741d1f`. Ai làm xong một việc trong mục 3 thì sửa file này trong cùng commit.
+Cập nhật: 13/12/2026, sau khi chạy bộ 100 câu. Ai làm xong một việc trong mục 3 thì sửa file này trong cùng commit.
 
-**Đang dừng ở đâu (13/12/2026):** nhóm đã soạn xong bộ 100 câu (`data/eval/test.xlsx`, đã kiểm tra 0 lỗi). **Chưa chạy chấm**: lần thử chạy bị hoãn vì máy chỉ còn 0,8 GB RAM trống. Làm tiếp theo mục "Chạy chấm bộ 100 câu" ngay dưới đây.
+**Đang dừng ở đâu (13/12/2026):** bộ 100 câu **đã chạy xong một lần** (13/12, 22:07). Kết quả ở `experiments/results/qa_test.xlsx` (file chấm) và `qa_test.jsonl`. **Không chạy lại.** Việc tiếp theo là chấm; bộ tình huống mới có mô tả, chưa có đáp án.
 
-### Chạy chấm bộ 100 câu (làm tiếp từ đây)
+### Số liệu tự động của bộ 100 câu (chưa chấm nội dung)
 
-1. **Giải phóng RAM trước:** thoát hẳn Zalo, Chrome, Zoom, kể cả biểu tượng dưới khay (lần trước ba ứng dụng này chiếm khoảng 1,4 GB). Kiểm tra lại: cần **ít nhất 2,5 GB RAM trống** (Qwen khoảng 1,4 GB, mô hình embedding khoảng 1 GB). Xem RAM trống bằng lệnh:
-   `"{0:N1} GB" -f ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB)`
-   Thiếu RAM thì máy phải đẩy dữ liệu xuống ổ đĩa, thời gian trả lời bị kéo dài và số đo "95% câu trong 30 giây" sẽ sai. Lần chạy này **không làm lại được**.
-2. **Bật LM Studio và nạp Qwen** (context 3011, 10 trong 24 lớp lên GPU):
-   `& "$env:USERPROFILE\.lmstudio\bin\lms.exe" server start --port 1234`
-   `& "$env:USERPROFILE\.lmstudio\bin\lms.exe" load qwen3.5-2b --context-length 3011 --gpu 0.42 --yes`
-3. **Kiểm tra lại file câu hỏi:** `.\.venv\Scripts\python.exe experiments\qa_test.py kiem-tra` (phải báo 100 câu, 0 lỗi).
-4. **Chạy đúng một lần:** `.\.venv\Scripts\python.exe experiments\qa_test.py chay`. Mất khoảng 15 đến 30 phút; trong lúc chạy không mở ứng dụng nặng. Kết quả ghi vào `experiments/results/qa_test.xlsx` (file chấm) và `qa_test.jsonl`. Nếu file chấm đã có thì lệnh từ chối chạy lại: **không dùng `--ghi-de`** trừ khi cả nhóm đồng ý bỏ kết quả cũ.
-5. **Tắt mô hình** sau khi chạy: `lms unload --all`, rồi `lms server stop`.
-6. **Commit** hai file kết quả, rồi gửi `qa_test.xlsx` cho **hai người chấm độc lập** (trang "Cách chấm" trong file). Người chấm không chấm câu do chính mình đặt.
-7. Chấm xong: `.\.venv\Scripts\python.exe experiments\qa_test.py tong-hop`. Ghi số vào `experiments/README.md`, mục 2 của file này, báo cáo (`tools/report.py`) và hướng dẫn bảo vệ (`tools/guide.py`).
+| Chỉ số | Kết quả | Mục tiêu |
+|---|---|---|
+| Tìm thấy đủ căn cứ trong 5 nguồn (70 câu có căn cứ) | 46/70 (66%) | Recall@5 ≥ 85% |
+| Từ chối nhầm câu có căn cứ | 23/70 | |
+| Câu trả lời dẫn đúng căn cứ nhóm ghi | 23/45 câu có trả lời | |
+| Trích dẫn hợp lệ (trích đúng nguyên văn nguồn) | 45/45 | 100% |
+| Từ chối đúng câu không có căn cứ | 20/30 | |
+| Lỗi (câu trả lời bị cắt vì quá dài) | 2 (câu 8 và 23, tính là sai) | |
+| Thời gian: 95% số câu trong | 34 giây (94/100 câu ≤ 30 giây, lâu nhất 62 giây) | ≤ 30 giây |
 
-Với Claude Code: chỉ cần nói "chạy chấm bộ 100 câu theo TIEN_DO.md".
+Số thấp hơn nhiều so với bộ dev (Recall@5 95%): bộ dev do Claude viết và hệ thống đã được chỉnh trên đó, còn bộ này do nhóm viết độc lập. Đây là số liệu trung thực để đưa vào báo cáo; **không chỉnh hệ thống theo bộ này**.
+
+### Chấm bộ 100 câu (làm tiếp từ đây)
+
+1. Gửi `experiments/results/qa_test.xlsx` cho **hai người chấm độc lập** (đọc trang "Cách chấm" trong file). Có 45 câu cần chấm nội dung (ô nền vàng); các câu còn lại máy đã tính. Người chấm không chấm câu do chính mình đặt, và không xem cột của người kia.
+2. Gom hai bản chấm vào một file, điền cột "Thống nhất" ở các câu hai người chấm khác nhau, chép đè vào `experiments/results/qa_test.xlsx`.
+3. Chạy `.\.venv\Scripts\python.exe experiments\qa_test.py tong-hop`. Ghi số vào `experiments/README.md`, mục 2 của file này, báo cáo (`tools/report.py`) và hướng dẫn bảo vệ (`tools/guide.py`).
+
+**Bộ tình huống:** `data/eval/tinh_huong.xlsx` có 20 mô tả nhưng chưa điền Loại, Điều khoản áp dụng, Nghĩa vụ chính, người soạn. Điền xong thì chạy `experiments\case_test.py kiem-tra`, rồi `chay` một lần (cần LM Studio và ít nhất 2 GB RAM trống: tắt Zalo, Chrome trước).
+
+Với Claude Code: nói "tổng hợp bộ 100 câu theo TIEN_DO.md" sau khi đã chấm xong.
 
 **Dự án:** trợ lý hỏi đáp luật an ninh mạng ngành ngân hàng. Câu trả lời luôn kèm điều khoản trích nguyên văn. Mô hình Qwen3.5-2B chạy trên máy qua LM Studio.
 
@@ -58,7 +66,7 @@ Bộ dev 55 câu do Claude viết, chưa ai duyệt, và đã được dùng đ�
 
 | # | Việc | Ai | Cách làm |
 |---|---|---|---|
-| 1 | **Chạy và chấm bộ 100 câu kiểm tra** (quan trọng nhất) | Hiếu chạy, hai người chấm | Nhóm đã soạn xong `data/eval/test.xlsx` (13/12): 100 câu hợp lệ (54 một điều khoản, 16 nhiều điều khoản, 30 không có căn cứ), 9 người đặt, 29 câu do người chưa đọc luật đặt. Còn: `qa_test.py chay` **đúng một lần** (cần LM Studio, khoảng 15 đến 30 phút), hai người chấm độc lập, rồi `tong-hop` |
+| 1 | **Chấm bộ 100 câu kiểm tra** (quan trọng nhất) | Hai người chấm | Nhóm đã soạn xong `data/eval/test.xlsx` (13/12): 100 câu hợp lệ (54 một điều khoản, 16 nhiều điều khoản, 30 không có căn cứ), 9 người đặt, 29 câu do người chưa đọc luật đặt. Đã chạy một lần ngày 13/12 (xem đầu file). Còn: hai người chấm độc lập 45 câu, rồi `tong-hop` |
 | 2 | Soạn 15 đến 20 tình huống có đáp án | Tự | Điền `data/eval/tinh_huong.xlsx` (đọc trang Hướng dẫn trong file). Không dùng AI. Xong thì chạy `experiments\case_test.py kiem-tra`, rồi `chay` **đúng một lần**, hai người chấm, rồi `tong-hop` |
 | 4 | Chạy thử Docker trên máy có Docker và LM Studio | Minh | `docker compose up --build`, mở http://127.0.0.1:8000 |
 | 5 | Thử phá bộ lọc đầu vào | Tự | Ghi các câu lách được, thêm luật vào `guard.py` |
@@ -124,4 +132,4 @@ Máy hết bộ nhớ thì lúc nạp embedding báo lỗi OS 1455. Khi đó đ�
 |---|---|
 | 11/12/2026 | Kế hoạch, dữ liệu 6 văn bản, bộ đọc luật; cấu hình Qwen qua LM Studio |
 | 12/12/2026 | Tìm kiếm kết hợp, hỏi đáp có trích dẫn, TN1 đến TN4, web, đồ thị dẫn chiếu, so sánh phiên bản, bộ lọc đầu vào, tóm tắt, phân tích tình huống, Docker và CI, báo cáo và hướng dẫn bảo vệ, phân vai 5 thành viên |
-| 13/12/2026 | MLflow, kiểm thử hồi quy với Qwen, chốt ngày áp dụng điểm c khoản 5 Điều 11 TT 50, sửa 4 lỗi chính tả TT 77, nhóm so xong toàn văn TT 77, mẫu và công cụ chấm bộ tình huống, so sánh hai văn bản bất kỳ trong kho, nhóm soạn xong bộ 100 câu kiểm tra (chưa chạy chấm), giao việc soạn bộ tình huống |
+| 13/12/2026 | MLflow, kiểm thử hồi quy với Qwen, chốt ngày áp dụng điểm c khoản 5 Điều 11 TT 50, sửa 4 lỗi chính tả TT 77, nhóm so xong toàn văn TT 77, mẫu và công cụ chấm bộ tình huống, so sánh hai văn bản bất kỳ trong kho, nhóm soạn xong bộ 100 câu kiểm tra và chạy một lần (chờ chấm), giao việc soạn bộ tình huống |
