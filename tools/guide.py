@@ -330,7 +330,7 @@ code('''# 1. Bật máy chủ AI, xem mô hình đã nạp chưa
 & "$env:USERPROFILE\\.lmstudio\\bin\\lms.exe" load qwen3.5-2b --context-length 3072
 
 # 3. Mở trang web, giữ nguyên cửa sổ này
-.venv\\Scripts\\python.exe -m legalrag.web''')
+.\\.venv\\Scripts\\python.exe -m legalrag.web''')
 ul("Mở `http://127.0.0.1:8000` và **hỏi trước cả năm câu bên dưới**. Câu đầu tiên và câu đổi ngày luôn chậm hơn.",
    "Không tắt web sau khi hỏi thử. Đặt lại ngày về 12/12/2026.")
 h2("Bảy bước demo")
@@ -432,16 +432,16 @@ cd legal-rag
 
 # Tạo môi trường Python và cài thư viện (mỗi lệnh một dòng)
 py -3.12 -m venv .venv
-.venv\\Scripts\\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-.venv\\Scripts\\python.exe -m pip install -r tools\\requirements.txt -e ".[dev,mlflow]"
+.\\.venv\\Scripts\\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\\.venv\\Scripts\\python.exe -m pip install -r tools\\requirements.txt -e ".[dev,mlflow]"
 
 # Tải mô hình embedding vào thư mục models
 $env:HF_HOME = "$PWD\\models"
-.venv\\Scripts\\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download('bkai-foundation-models/vietnamese-bi-encoder')"''')
+.\\.venv\\Scripts\\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download('bkai-foundation-models/vietnamese-bi-encoder')"''')
 ul("Trong LM Studio: tải `unsloth/Qwen3.5-2B-GGUF`, bản **Q4_K_M**; nạp với context 3072; bật máy chủ ở cổng 1234.",
    "Kiểm tra tên mô hình trong LM Studio trùng với `model` trong `config/llm.json`. Số `context_length` trong file này chỉ để ghi chú.")
 h2("Chạy theo đúng thứ tự")
-p("Mỗi lệnh viết sau `.venv\\Scripts\\python.exe`.")
+p("Mỗi lệnh viết sau `.\\.venv\\Scripts\\python.exe`.")
 table([27, 45, 28], ("Việc", "Lệnh", "Dấu hiệu thành công"),
       ("Đọc luật (bước 1 đến 3)", "`-m legalrag.ingest`", "Có file trong `data/processed`"),
       ("Kiểm thử (bước 10)", "`-m pytest -q`", "176 passed"),
@@ -453,7 +453,7 @@ table([27, 45, 28], ("Việc", "Lệnh", "Dấu hiệu thành công"),
       ("Chấm hỏi đáp (bước 10)", "`experiments\\qa_dev.py`", "Khoảng 10 phút; ghi đè kết quả cũ"),
       ("Kiểm thử hồi quy sau khi sửa lời nhắc", "`experiments\\regression.py chay` (nhanh: thêm `--so-cau 12`)", "Báo 0 câu xấu đi"),
       ("Mở web (bước 9)", "`-m legalrag.web`", "Mở được cổng 8000"),
-      ("Nạp kết quả thí nghiệm vào MLflow", "`experiments\\mlflow_import.py`, rồi `.venv\\Scripts\\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db`", "Mở được cổng 5000, thấy 6 thí nghiệm"),
+      ("Nạp kết quả thí nghiệm vào MLflow", "`experiments\\mlflow_import.py`, rồi `.\\.venv\\Scripts\\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db`", "Mở được cổng 5000, thấy 6 thí nghiệm"),
       ("Mở web bằng Docker (không cần .venv)", "`docker compose up --build`", "Mở được cổng 8000; xem chú thích trong `docker-compose.yml`"))
 p("**Xem thêm:** số liệu đầy đủ ở `experiments/README.md`; phạm vi và mục tiêu ở `LegalRAG_Requirement.md`; báo cáo chính thức ở `LegalRAG_Final Report.docx`.")
 

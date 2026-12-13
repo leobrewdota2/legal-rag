@@ -69,22 +69,22 @@ Windows, PowerShell. Cần Python 3.12 và Git; LM Studio chỉ cần khi hỏi 
 ```powershell
 git clone https://github.com/leobrewdota2/legal-rag.git; cd legal-rag
 py -3.12 -m venv .venv
-.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-.venv\Scripts\python.exe -m pip install -r tools\requirements.txt -e ".[dev,mlflow]"
+.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -r tools\requirements.txt -e ".[dev,mlflow]"
 $env:HF_HOME = "$PWD\models"
-.venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download('bkai-foundation-models/vietnamese-bi-encoder')"
-.venv\Scripts\python.exe -m pytest -q          # phải ra "176 passed"
+.\.venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download('bkai-foundation-models/vietnamese-bi-encoder')"
+.\.venv\Scripts\python.exe -m pytest -q          # phải ra "176 passed"
 ```
 
 **LM Studio:**
 1. Tải mô hình `unsloth/Qwen3.5-2B-GGUF`, bản Q4_K_M.
 2. Nạp với context 3072 và bật server ở cổng 1234. Bằng dòng lệnh (`lms` nằm ở `%USERPROFILE%\.lmstudio\bin`): `lms server start --port 1234`, rồi `lms load qwen3.5-2b --context-length 3072`.
-3. Kiểm tra bằng `.venv\Scripts\python.exe tools\check_llm.py`.
+3. Kiểm tra bằng `.\.venv\Scripts\python.exe tools\check_llm.py`.
 
 **Chạy:**
 - Cách nhanh nhất: `powershell -ExecutionPolicy Bypass -File .\runlegalrag.ps1`. Script bật server LM Studio, nạp Qwen nếu chưa nạp (kiểm tra RAM trống trước), bật web và tự mở trình duyệt. Thêm `-NoEmbedding` để chỉ tìm theo từ khóa; script tự chuyển sang chế độ này khi RAM trống dưới 1,5 GB. Tắt bằng Ctrl+C.
-- Bật web bằng tay: `.venv\Scripts\python.exe -m legalrag.web`, mở http://127.0.0.1:8000.
-- Hỏi trên dòng lệnh: `.venv\Scripts\python.exe -m legalrag.ask "câu hỏi"`.
+- Bật web bằng tay: `.\.venv\Scripts\python.exe -m legalrag.web`, mở http://127.0.0.1:8000.
+- Hỏi trên dòng lệnh: `.\.venv\Scripts\python.exe -m legalrag.ask "câu hỏi"`.
 - Nạp kết quả cũ vào MLflow: `experiments\mlflow_import.py`.
 
 Máy hết bộ nhớ thì lúc nạp embedding báo lỗi OS 1455. Khi đó đóng bớt ứng dụng, hoặc chạy web với `--no-embedding`.

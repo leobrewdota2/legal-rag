@@ -59,7 +59,7 @@ Hoặc trong cửa sổ LM Studio: tab Developer, bật Start Server, chọn mod
 
 ```powershell
 $env:HF_HOME = "$PWD\models"
-.venv\Scripts\python.exe -m legalrag.web
+.\.venv\Scripts\python.exe -m legalrag.web
 ```
 
 Thêm `--no-embedding` nếu máy thiếu RAM. Đợi cửa sổ báo đang chạy rồi mở http://127.0.0.1:8000.

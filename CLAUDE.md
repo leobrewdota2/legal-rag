@@ -23,23 +23,23 @@ Windows, PowerShell 5.1. Use Python 3.12 through `.venv`; plain `py` is 3.15 on 
 ```powershell
 # Set up
 py -3.12 -m venv .venv
-.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-.venv\Scripts\python.exe -m pip install -r tools\requirements.txt -e ".[dev,mlflow]"
+.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -r tools\requirements.txt -e ".[dev,mlflow]"
 $env:HF_HOME = "$PWD\models"   # then download the embedding model once
-.venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download('bkai-foundation-models/vietnamese-bi-encoder')"
+.\.venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download('bkai-foundation-models/vietnamese-bi-encoder')"
 
 # Rebuild data/processed/ from the law files
-.venv\Scripts\python.exe -m legalrag.ingest
+.\.venv\Scripts\python.exe -m legalrag.ingest
 
 # Tests (they parse the real files in data/, not the generated JSON)
-.venv\Scripts\python.exe -m pytest -q
-.venv\Scripts\python.exe -m pytest tests/test_ingest.py::test_dieu_bi_bai_bo
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest tests/test_ingest.py::test_dieu_bi_bai_bo
 
 # Ask a question (needs LM Studio; --date picks the law in force that day, --no-embedding saves memory)
-.venv\Scripts\python.exe -m legalrag.ask "câu hỏi" --date 2026-12-11
+.\.venv\Scripts\python.exe -m legalrag.ask "câu hỏi" --date 2026-12-11
 
 # Web page at http://127.0.0.1:8000 (needs LM Studio; same --no-embedding option)
-.venv\Scripts\python.exe -m legalrag.web
+.\.venv\Scripts\python.exe -m legalrag.web
 # Or start everything (LM Studio server, load Qwen after a free-memory check, web, browser); -NoEmbedding, -NoBrowser, -Port
 powershell -ExecutionPolicy Bypass -File .\runlegalrag.ps1
 
@@ -47,38 +47,38 @@ powershell -ExecutionPolicy Bypass -File .\runlegalrag.ps1
 docker compose up --build
 
 # Inspect a new law .docx before adding it
-.venv\Scripts\python.exe tools\check_raw.py data\raw\<file>.docx
+.\.venv\Scripts\python.exe tools\check_raw.py data\raw\<file>.docx
 
 # Check the local LLM on real articles (LM Studio server must be running)
-.venv\Scripts\python.exe tools\check_llm.py
+.\.venv\Scripts\python.exe tools\check_llm.py
 
 # Retrieval experiments (embeddings are cached in models/cache; first run takes about 8 minutes)
-.venv\Scripts\python.exe experiments\tn1_chunking.py
-.venv\Scripts\python.exe experiments\tn2_embedding.py
-.venv\Scripts\python.exe experiments\tn3_retrieval.py
+.\.venv\Scripts\python.exe experiments\tn1_chunking.py
+.\.venv\Scripts\python.exe experiments\tn2_embedding.py
+.\.venv\Scripts\python.exe experiments\tn3_retrieval.py
 
 # TN4: three ways of prompting Qwen on the same sources (about 25 minutes, needs LM Studio)
-.venv\Scripts\python.exe experiments\tn4_qwen.py
+.\.venv\Scripts\python.exe experiments\tn4_qwen.py
 
 # Final test set (data/eval/test.xlsx, filled in by the team; create it with tools\test_template.py)
-.venv\Scripts\python.exe experiments\qa_test.py kiem-tra   # check the sheet, no LM Studio
-.venv\Scripts\python.exe experiments\qa_test.py chay       # run once, writes experiments\results\qa_test.xlsx for two graders
-.venv\Scripts\python.exe experiments\qa_test.py tong-hop   # scores against the targets after grading
+.\.venv\Scripts\python.exe experiments\qa_test.py kiem-tra   # check the sheet, no LM Studio
+.\.venv\Scripts\python.exe experiments\qa_test.py chay       # run once, writes experiments\results\qa_test.xlsx for two graders
+.\.venv\Scripts\python.exe experiments\qa_test.py tong-hop   # scores against the targets after grading
 
 # Case set (data/eval/tinh_huong.xlsx, created by tools\case_template.py): same three steps for the case analysis tab
-.venv\Scripts\python.exe experiments\case_test.py kiem-tra
+.\.venv\Scripts\python.exe experiments\case_test.py kiem-tra
 
 # MLflow: every experiment script also records its CSV there (mlflow.db, git-ignored). Load existing CSVs, then browse
-.venv\Scripts\python.exe experiments\mlflow_import.py
-.venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db     # http://127.0.0.1:5000
+.\.venv\Scripts\python.exe experiments\mlflow_import.py
+.\.venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db     # http://127.0.0.1:5000
 
 # Score question answering end to end (about 10 minutes, needs LM Studio; overwrites experiments\results\qa_dev.csv)
-.venv\Scripts\python.exe experiments\qa_dev.py
+.\.venv\Scripts\python.exe experiments\qa_dev.py
 
 # Regression check after changing prompts, checks or retrieval (needs LM Studio; exit 1 if any dev question got worse)
-.venv\Scripts\python.exe experiments\regression.py chay               # full dev set vs qa_dev.csv; --so-cau 12 for a quick spread
-.venv\Scripts\python.exe experiments\regression.py so-sanh A.csv B.csv  # compare two result files, no LM Studio
-.venv\Scripts\python.exe experiments\regression.py chap-nhan          # make the last full run the new qa_dev.csv
+.\.venv\Scripts\python.exe experiments\regression.py chay               # full dev set vs qa_dev.csv; --so-cau 12 for a quick spread
+.\.venv\Scripts\python.exe experiments\regression.py so-sanh A.csv B.csv  # compare two result files, no LM Studio
+.\.venv\Scripts\python.exe experiments\regression.py chap-nhan          # make the last full run the new qa_dev.csv
 ```
 
 No linter is configured. `tracking.record(name)` turns `experiments/results/<name>.csv` into MLflow runs (one per configuration; TN3 and qa_dev are aggregated from per-question rows) and skips a CSV it has already recorded (tag `csv_sha`). The CSVs stay the source of truth in Git; MLflow is optional and experiments still run without it. `.github/workflows/ci.yml` runs pytest on every push (tests use fake chat functions, no LM Studio), then builds the Docker image and checks the page answers inside the container. `LEGALRAG_LLM_URL` overrides `base_url` from `config/llm.json`; Docker sets it to `host.docker.internal`.
@@ -106,8 +106,8 @@ The four `LegalRAG_*` Office files are generated from scripts, and rerunning ove
 ```powershell
 # Plan drafts into tools\build (needs Word and Excel); -Publish overwrites the two files in the root
 powershell -ExecutionPolicy Bypass -File .\tools\build.ps1
-.venv\Scripts\python.exe tools\report.py "Project_Final Report.docx" tools\build\report.docx
-.venv\Scripts\python.exe tools\guide.py tools\build\guide.docx
+.\.venv\Scripts\python.exe tools\report.py "Project_Final Report.docx" tools\build\report.docx
+.\.venv\Scripts\python.exe tools\guide.py tools\build\guide.docx
 ```
 
 After a change, export to PDF and look at the pages. Numbers in the report and guide are typed by hand: update them when `experiments/README.md` changes. When scope changes, keep the plan scripts and `LegalRAG_Requirement.md` in step.
