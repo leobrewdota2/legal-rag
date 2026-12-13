@@ -1,6 +1,24 @@
 # Tiến độ dự án LegalRAG
 
-Cập nhật: 13/12/2026, commit `d5a4a0b`. Ai làm xong một việc trong mục 3 thì sửa file này trong cùng commit.
+Cập nhật: 13/12/2026, sau commit `6741d1f`. Ai làm xong một việc trong mục 3 thì sửa file này trong cùng commit.
+
+**Đang dừng ở đâu (13/12/2026):** nhóm đã soạn xong bộ 100 câu (`data/eval/test.xlsx`, đã kiểm tra 0 lỗi). **Chưa chạy chấm**: lần thử chạy bị hoãn vì máy chỉ còn 0,8 GB RAM trống. Làm tiếp theo mục "Chạy chấm bộ 100 câu" ngay dưới đây.
+
+### Chạy chấm bộ 100 câu (làm tiếp từ đây)
+
+1. **Giải phóng RAM trước:** thoát hẳn Zalo, Chrome, Zoom, kể cả biểu tượng dưới khay (lần trước ba ứng dụng này chiếm khoảng 1,4 GB). Kiểm tra lại: cần **ít nhất 2,5 GB RAM trống** (Qwen khoảng 1,4 GB, mô hình embedding khoảng 1 GB). Xem RAM trống bằng lệnh:
+   `"{0:N1} GB" -f ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB)`
+   Thiếu RAM thì máy phải đẩy dữ liệu xuống ổ đĩa, thời gian trả lời bị kéo dài và số đo "95% câu trong 30 giây" sẽ sai. Lần chạy này **không làm lại được**.
+2. **Bật LM Studio và nạp Qwen** (context 3011, 10 trong 24 lớp lên GPU):
+   `& "$env:USERPROFILE\.lmstudio\bin\lms.exe" server start --port 1234`
+   `& "$env:USERPROFILE\.lmstudio\bin\lms.exe" load qwen3.5-2b --context-length 3011 --gpu 0.42 --yes`
+3. **Kiểm tra lại file câu hỏi:** `.\.venv\Scripts\python.exe experiments\qa_test.py kiem-tra` (phải báo 100 câu, 0 lỗi).
+4. **Chạy đúng một lần:** `.\.venv\Scripts\python.exe experiments\qa_test.py chay`. Mất khoảng 15 đến 30 phút; trong lúc chạy không mở ứng dụng nặng. Kết quả ghi vào `experiments/results/qa_test.xlsx` (file chấm) và `qa_test.jsonl`. Nếu file chấm đã có thì lệnh từ chối chạy lại: **không dùng `--ghi-de`** trừ khi cả nhóm đồng ý bỏ kết quả cũ.
+5. **Tắt mô hình** sau khi chạy: `lms unload --all`, rồi `lms server stop`.
+6. **Commit** hai file kết quả, rồi gửi `qa_test.xlsx` cho **hai người chấm độc lập** (trang "Cách chấm" trong file). Người chấm không chấm câu do chính mình đặt.
+7. Chấm xong: `.\.venv\Scripts\python.exe experiments\qa_test.py tong-hop`. Ghi số vào `experiments/README.md`, mục 2 của file này, báo cáo (`tools/report.py`) và hướng dẫn bảo vệ (`tools/guide.py`).
+
+Với Claude Code: chỉ cần nói "chạy chấm bộ 100 câu theo TIEN_DO.md".
 
 **Dự án:** trợ lý hỏi đáp luật an ninh mạng ngành ngân hàng. Câu trả lời luôn kèm điều khoản trích nguyên văn. Mô hình Qwen3.5-2B chạy trên máy qua LM Studio.
 
@@ -106,4 +124,4 @@ Máy hết bộ nhớ thì lúc nạp embedding báo lỗi OS 1455. Khi đó đ�
 |---|---|
 | 11/12/2026 | Kế hoạch, dữ liệu 6 văn bản, bộ đọc luật; cấu hình Qwen qua LM Studio |
 | 12/12/2026 | Tìm kiếm kết hợp, hỏi đáp có trích dẫn, TN1 đến TN4, web, đồ thị dẫn chiếu, so sánh phiên bản, bộ lọc đầu vào, tóm tắt, phân tích tình huống, Docker và CI, báo cáo và hướng dẫn bảo vệ, phân vai 5 thành viên |
-| 13/12/2026 | MLflow, kiểm thử hồi quy với Qwen, chốt ngày áp dụng điểm c khoản 5 Điều 11 TT 50, sửa 4 lỗi chính tả TT 77, nhóm so xong toàn văn TT 77, mẫu và công cụ chấm bộ tình huống, so sánh hai văn bản bất kỳ trong kho |
+| 13/12/2026 | MLflow, kiểm thử hồi quy với Qwen, chốt ngày áp dụng điểm c khoản 5 Điều 11 TT 50, sửa 4 lỗi chính tả TT 77, nhóm so xong toàn văn TT 77, mẫu và công cụ chấm bộ tình huống, so sánh hai văn bản bất kỳ trong kho, nhóm soạn xong bộ 100 câu kiểm tra (chưa chạy chấm), giao việc soạn bộ tình huống |
