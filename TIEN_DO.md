@@ -40,7 +40,7 @@ Bộ dev 55 câu do Claude viết, chưa ai duyệt, và đã được dùng đ�
 
 | # | Việc | Ai | Cách làm |
 |---|---|---|---|
-| 1 | **Soạn bộ 100 câu kiểm tra** (quan trọng nhất) | Tự, cả nhóm góp | `tools\test_template.py` tạo `data/eval/test.xlsx`; điền câu hỏi, đáp án, điều khoản bằng chữ. Không dùng AI viết. Xong thì chạy `qa_test.py kiem-tra`, rồi `chay` **đúng một lần**, hai người chấm, rồi `tong-hop` |
+| 1 | **Chạy và chấm bộ 100 câu kiểm tra** (quan trọng nhất) | Hiếu chạy, hai người chấm | Nhóm đã soạn xong `data/eval/test.xlsx` (13/12): 100 câu hợp lệ (54 một điều khoản, 16 nhiều điều khoản, 30 không có căn cứ), 9 người đặt, 29 câu do người chưa đọc luật đặt. Còn: `qa_test.py chay` **đúng một lần** (cần LM Studio, khoảng 15 đến 30 phút), hai người chấm độc lập, rồi `tong-hop` |
 | 2 | Soạn 15 đến 20 tình huống có đáp án | Tự | Điền `data/eval/tinh_huong.xlsx` (đọc trang Hướng dẫn trong file). Không dùng AI. Xong thì chạy `experiments\case_test.py kiem-tra`, rồi `chay` **đúng một lần**, hai người chấm, rồi `tong-hop` |
 | 4 | Chạy thử Docker trên máy có Docker và LM Studio | Minh | `docker compose up --build`, mở http://127.0.0.1:8000 |
 | 5 | Thử phá bộ lọc đầu vào | Tự | Ghi các câu lách được, thêm luật vào `guard.py` |
