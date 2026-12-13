@@ -282,9 +282,9 @@ step("Bước 9. Giao diện web",
      "Chạy tại `http://127.0.0.1:8000`. Thông tư 50/2024 có 23 chỗ khác nhau giữa 28/02/2026 và 01/07/2026.",
      "`src/legalrag/web.py`, `compare.py`, `summary.py`, `case.py`, `static/index.html`", "Luật hiện trước, AI hiện sau; so sánh văn bản không cần AI; AI không tự kết luận tình huống.")
 step("Bước 10. Kiểm thử và đánh giá",
-     "159 kiểm thử tự động cho mã nguồn; 40 câu có căn cứ và 15 câu không có căn cứ để chấm hỏi đáp.",
+     "164 kiểm thử tự động cho mã nguồn; 40 câu có căn cứ và 15 câu không có căn cứ để chấm hỏi đáp.",
      "Kiểm thử cho biết mã chạy đúng thiết kế. Bộ câu hỏi cho biết hệ thống trả lời tốt đến đâu. Hai việc này khác nhau.",
-     "159/159 kiểm thử đạt. Số liệu hỏi đáp ở phần 4.",
+     "164/164 kiểm thử đạt. Số liệu hỏi đáp ở phần 4.",
      "`tests/`, `experiments/qa_dev.py`, `data/eval/`", "Kiểm thử đạt hết không có nghĩa là trả lời đúng hết.")
 
 h1("4. Số liệu và cách giải thích")
@@ -389,7 +389,8 @@ qa("AI trả lời sai luật thì sao?", "Hệ thống ghi rõ chỉ để tra 
 h2("Về quá trình làm")
 qa("Nhóm có dùng AI để viết mã không?", "Trả lời thật: **có**. Công cụ Claude Code hỗ trợ phần lớn việc viết mã, soạn câu hỏi nháp và tài liệu; lịch sử Git cũng ghi điều này. Nhóm quyết định đề tài, phạm vi luật, mô hình theo giới hạn máy và ==(điền việc từng người thật sự đã làm)==. Hội đồng thường hỏi tiếp về mã nguồn, nên mỗi người phải giải thích được phần của mình.")
 qa("Docker và CI làm gì?", "`Dockerfile` đóng gói trang web; LM Studio vẫn chạy ở máy chủ vì mô hình cần GPU. Mỗi lần đẩy mã, GitHub Actions cài lại từ đầu, chạy toàn bộ kiểm thử, rồi dựng ảnh Docker và mở thử trang web. Kiểm thử dùng mô hình giả nên chạy được trên GitHub; phần chấm chất lượng với Qwen thật vẫn phải chạy trên máy nhóm.")
-qa("Phần nào chưa làm xong?", "Chấm điểm tóm tắt và phân tích tình huống (cần 15 đến 20 tình huống do nhóm soạn), chạy bộ 100 câu kiểm tra (đã có mẫu và công cụ chấm, chưa có câu hỏi), MLflow, và kiểm thử hồi quy prompt có LM Studio trong CI.")
+qa("MLflow dùng làm gì?", "Mỗi thí nghiệm ghi kết quả ra file CSV (đưa lên Git) và ghi vào MLflow trên máy: mỗi cấu hình một lần chạy, kèm chỉ số, mã commit và file CSV. Mở `mlflow ui` để xếp các cấu hình cạnh nhau. Kết quả cũ được nạp lại từ CSV bằng `experiments\\mlflow_import.py` nên không phải chạy lại thí nghiệm; nạp lại nhiều lần không sinh bản trùng.")
+qa("Phần nào chưa làm xong?", "Chấm điểm tóm tắt và phân tích tình huống (cần 15 đến 20 tình huống do nhóm soạn), chạy bộ 100 câu kiểm tra (đã có mẫu và công cụ chấm, chưa có câu hỏi), và kiểm thử hồi quy prompt có LM Studio trong CI.")
 qa("Nếu có thêm thời gian sẽ làm gì trước?", "Làm bộ 100 câu độc lập để biết chất lượng thật, rồi giảm từ chối nhầm, sau đó mới thêm chức năng.")
 qa("Gặp câu không biết thì trả lời thế nào?", "“Phần này nhóm em chưa đo (hoặc chưa làm) nên không dám khẳng định. Theo em hiểu thì..., và cách kiểm tra là...”")
 
@@ -400,7 +401,7 @@ table([44, 56], ("Đừng nói", "Hãy nói"),
       ("“GraphRAG tốt hơn RAG”", "“GraphRAG tốt hơn ở câu cần hai khoản, trên bộ thử có lợi cho nó”"),
       ("“Cắt theo cấu trúc là tốt nhất”", "“Nhóm chọn để trích dẫn đúng khoản; thí nghiệm chưa phân biệt được”"),
       ("“Nhóm đã huấn luyện mô hình”", "“Nhóm dùng mô hình có sẵn kết hợp với RAG”"),
-      ("“Đã dùng NeMo, MLflow, Neo4j”", "“Neo4j và NeMo Guardrails được thay bằng cách nhẹ hơn; MLflow còn trong kế hoạch”"),
+      ("“Đã dùng NeMo, Neo4j”", "“Neo4j và NeMo Guardrails được thay bằng cách nhẹ hơn”"),
       ("“Đã kiểm tra trên 100 câu”", "“Mới có 73 câu dùng khi phát triển: 40 câu một khoản, 18 câu hai khoản, 15 câu không có căn cứ”"),
       ("“So sánh với PhoBERT thì...”", "“PhoBERT chưa chạy vì cần tài khoản Hugging Face để tải”"),
       ("“Thay được luật sư”", "“Hỗ trợ tra cứu, người dùng tự đối chiếu nguyên văn”"))
@@ -431,7 +432,7 @@ cd legal-rag
 # Tạo môi trường Python và cài thư viện (mỗi lệnh một dòng)
 py -3.12 -m venv .venv
 .venv\\Scripts\\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-.venv\\Scripts\\python.exe -m pip install -r tools\\requirements.txt -e ".[dev]"
+.venv\\Scripts\\python.exe -m pip install -r tools\\requirements.txt -e ".[dev,mlflow]"
 
 # Tải mô hình embedding vào thư mục models
 $env:HF_HOME = "$PWD\\models"
@@ -442,7 +443,7 @@ h2("Chạy theo đúng thứ tự")
 p("Mỗi lệnh viết sau `.venv\\Scripts\\python.exe`.")
 table([27, 45, 28], ("Việc", "Lệnh", "Dấu hiệu thành công"),
       ("Đọc luật (bước 1 đến 3)", "`-m legalrag.ingest`", "Có file trong `data/processed`"),
-      ("Kiểm thử (bước 10)", "`-m pytest -q`", "159 passed"),
+      ("Kiểm thử (bước 10)", "`-m pytest -q`", "164 passed"),
       ("Kiểm tra mô hình AI", "`tools\\check_llm.py`", "Mô hình trả lời được"),
       ("Thí nghiệm 1 (bước 4)", "`experiments\\tn1_chunking.py`", "Bảng Recall; lần đầu khoảng 8 phút"),
       ("Thí nghiệm 2 (bước 5)", "`experiments\\tn2_embedding.py`", "Cách kết hợp đạt 0,95"),
@@ -450,6 +451,7 @@ table([27, 45, 28], ("Việc", "Lệnh", "Dấu hiệu thành công"),
       ("Hỏi một câu (bước 6, 7)", "`-m legalrag.ask \"câu hỏi\" --date 2026-12-12`", "Có luật và tóm tắt"),
       ("Chấm hỏi đáp (bước 10)", "`experiments\\qa_dev.py`", "Khoảng 10 phút; ghi đè kết quả cũ"),
       ("Mở web (bước 9)", "`-m legalrag.web`", "Mở được cổng 8000"),
+      ("Nạp kết quả thí nghiệm vào MLflow", "`experiments\\mlflow_import.py`, rồi `.venv\\Scripts\\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db`", "Mở được cổng 5000, thấy 6 thí nghiệm"),
       ("Mở web bằng Docker (không cần .venv)", "`docker compose up --build`", "Mở được cổng 8000; xem chú thích trong `docker-compose.yml`"))
 p("**Xem thêm:** số liệu đầy đủ ở `experiments/README.md`; phạm vi và mục tiêu ở `LegalRAG_Requirement.md`; báo cáo chính thức ở `LegalRAG_Final Report.docx`.")
 

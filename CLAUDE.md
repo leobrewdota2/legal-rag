@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PTIT course project: a Vietnamese legal QA assistant (GraphRAG) for cybersecurity law in banking. Scope, experiments and acceptance targets are in `LegalRAG_Requirement.md`. The `Project_*` files are the lecturer's templates; do not edit them. See Office files below.
 
-Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`) with a version comparison tab (`src/legalrag/compare.py`), experiments TN1 to TN4 (`experiments/`, results in `experiments/README.md`), an input filter (`src/legalrag/guard.py`), and summary and case analysis tabs (`src/legalrag/summary.py`, `src/legalrag/case.py`). Planned and not yet present: the team's 15 to 20 scored cases, running the 100-question test set (tools are ready, questions are not), MLflow, prompt regression tests with LM Studio in CI. The LLM runs locally in LM Studio; see Local LLM below.
+Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`) with a version comparison tab (`src/legalrag/compare.py`), experiments TN1 to TN4 (`experiments/`, results in `experiments/README.md`), an input filter (`src/legalrag/guard.py`), summary and case analysis tabs (`src/legalrag/summary.py`, `src/legalrag/case.py`), a Docker image with CI, and MLflow tracking of experiments (`src/legalrag/tracking.py`). Planned and not yet present: the team's 15 to 20 scored cases, running the 100-question test set (tools are ready, questions are not), prompt regression tests with LM Studio in CI. The LLM runs locally in LM Studio; see Local LLM below.
 
 ## Working rules
 
@@ -22,7 +22,7 @@ Windows, PowerShell 5.1. Use Python 3.12 through `.venv`; plain `py` is 3.15 on 
 # Set up
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-.venv\Scripts\python.exe -m pip install -r tools\requirements.txt -e ".[dev]"
+.venv\Scripts\python.exe -m pip install -r tools\requirements.txt -e ".[dev,mlflow]"
 $env:HF_HOME = "$PWD\models"   # then download the embedding model once
 .venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download('bkai-foundation-models/vietnamese-bi-encoder')"
 
@@ -61,11 +61,15 @@ docker compose up --build
 .venv\Scripts\python.exe experiments\qa_test.py chay       # run once, writes experiments\results\qa_test.xlsx for two graders
 .venv\Scripts\python.exe experiments\qa_test.py tong-hop   # scores against the targets after grading
 
+# MLflow: every experiment script also records its CSV there (mlflow.db, git-ignored). Load existing CSVs, then browse
+.venv\Scripts\python.exe experiments\mlflow_import.py
+.venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db     # http://127.0.0.1:5000
+
 # Score question answering end to end (about 10 minutes, needs LM Studio; overwrites experiments\results\qa_dev.csv)
 .venv\Scripts\python.exe experiments\qa_dev.py
 ```
 
-No linter is configured. `.github/workflows/ci.yml` runs pytest on every push (tests use fake chat functions, no LM Studio), then builds the Docker image and checks the page answers inside the container. `LEGALRAG_LLM_URL` overrides `base_url` from `config/llm.json`; Docker sets it to `host.docker.internal`.
+No linter is configured. `tracking.record(name)` turns `experiments/results/<name>.csv` into MLflow runs (one per configuration; TN3 and qa_dev are aggregated from per-question rows) and skips a CSV it has already recorded (tag `csv_sha`). The CSVs stay the source of truth in Git; MLflow is optional and experiments still run without it. `.github/workflows/ci.yml` runs pytest on every push (tests use fake chat functions, no LM Studio), then builds the Docker image and checks the page answers inside the container. `LEGALRAG_LLM_URL` overrides `base_url` from `config/llm.json`; Docker sets it to `host.docker.internal`.
 
 ## Local LLM
 

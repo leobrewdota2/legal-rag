@@ -7,6 +7,7 @@ import json
 import sys
 from collections import Counter
 
+from legalrag import tracking
 from legalrag.ingest.__main__ import load
 from legalrag.retrieval import chunking, embed, graph
 from legalrag.retrieval.bm25 import BM25, rank, rrf
@@ -108,6 +109,7 @@ def main():
         w = csv.DictWriter(f, rows[0])
         w.writeheader()
         w.writerows(rows)
+    tracking.record("tn3_retrieval")
     print(f"Đồ thị: {len({c.node for c in chunks})} nút, {sum(map(len, g.out.values()))} dẫn chiếu")
     strip = lambda vs: {chunking.base_id(v) for v in vs}
     linked = sum(any(q["gold"][1] in strip(near(u)) for u in g.out if chunking.base_id(u) == q["gold"][0]) for q in two)

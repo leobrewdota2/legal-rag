@@ -14,7 +14,7 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
-from legalrag import llm, qa
+from legalrag import llm, qa, tracking
 from legalrag.retrieval.evaluate import compare
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -124,6 +124,7 @@ def main():
         w = csv.DictWriter(f, ["cach", *rows["A_chi_so_nguon"][0]])
         w.writeheader()
         w.writerows({"cach": v, **r} for v, rs in rows.items() for r in rs)
+    tracking.record("tn4_qwen")
     print()
     for s in summary:
         print(f"{s['cach']}: nội dung đúng {s['noi_dung_dung']}/{s['co_can_cu']}, dẫn đúng {s['dan_dung']}, từ chối nhầm {s['tu_choi_nham']}, "

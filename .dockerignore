@@ -13,3 +13,5 @@ data/eval
 *.docx
 *.xlsx
 *.pdf
+mlflow.db
+mlruns

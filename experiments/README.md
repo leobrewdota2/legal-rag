@@ -1,5 +1,7 @@
 # Kết quả thí nghiệm
 
+Mỗi script ghi kết quả vào `experiments/results/*.csv` (nguồn chính, có trong Git) và vào MLflow trên máy (`mlflow.db`). Máy mới: chạy `experiments/mlflow_import.py` để nạp lại các CSV, rồi `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
+
 ## TN1: cách cắt đoạn (11/12/2026)
 
 40 câu hỏi dev (bản nháp, chưa duyệt), embedding `vietnamese-bi-encoder`, văn bản còn hiệu lực ngày 11/12/2026.

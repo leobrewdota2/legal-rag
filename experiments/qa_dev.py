@@ -6,7 +6,7 @@ import sys
 import time
 from pathlib import Path
 
-from legalrag import llm, qa
+from legalrag import llm, qa, tracking
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,6 +54,7 @@ def main():
         w = csv.DictWriter(f, rows[0])
         w.writeheader()
         w.writerows(rows)
+    tracking.record("qa_dev")
     yes, no = [r for r in rows if r["dap_an"]], [r for r in rows if not r["dap_an"]]
     s = sorted(r["giay"] for r in rows)
     print(f"\nCó căn cứ ({len(yes)}): tìm thấy {sum(r['tim_thay'] for r in yes)}, dẫn đúng {sum(r['dan_dung'] for r in yes)}, nội dung đúng {sum(r['noi_dung_dung'] for r in yes)}, "

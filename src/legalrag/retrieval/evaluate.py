@@ -66,3 +66,5 @@ def save(name, results, qs):
         w.writerow(["cau_hoi", "dap_an", *results])
         w.writerows([q["q"], " ".join(q["gold"]), *(s[i]["rank"] or "" for s in results.values())]
                     for i, q in enumerate(qs))
+    from .. import tracking
+    tracking.record(name)

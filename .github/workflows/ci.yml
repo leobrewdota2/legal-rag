@@ -20,7 +20,7 @@ jobs:
       - name: Cài thư viện (torch bản CPU)
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -r tools/requirements.txt -e ".[dev]"
+          pip install -r tools/requirements.txt -e ".[dev,mlflow]"
       - name: Kiểm thử
         run: python -m pytest -q
 
