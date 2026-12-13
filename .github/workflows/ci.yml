@@ -37,7 +37,7 @@ jobs:
           for i in $(seq 1 60); do curl -fs http://127.0.0.1:8000/api/status && break; sleep 2; done
           curl -fs http://127.0.0.1:8000/ | grep -q "Tra cứu luật an ninh mạng ngân hàng"
           curl -fs "http://127.0.0.1:8000/api/outline?doc=tt-50-2024&date=2026-12-12" | grep -q "tt-50-2024/d1"
-          curl -fs "http://127.0.0.1:8000/api/compare?doc=tt-50-2024&old=2026-02-28&new=2026-07-01" | grep -q "changes"
+          curl -fs "http://127.0.0.1:8000/api/compare?a=tt-50-2024&b=tt-77-2025" | grep -q "changes"
       - name: Nhật ký container
         if: always()
         run: docker logs web || true
