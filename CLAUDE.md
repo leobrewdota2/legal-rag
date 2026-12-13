@@ -63,6 +63,9 @@ docker compose up --build
 .venv\Scripts\python.exe experiments\qa_test.py chay       # run once, writes experiments\results\qa_test.xlsx for two graders
 .venv\Scripts\python.exe experiments\qa_test.py tong-hop   # scores against the targets after grading
 
+# Case set (data/eval/tinh_huong.xlsx, created by tools\case_template.py): same three steps for the case analysis tab
+.venv\Scripts\python.exe experiments\case_test.py kiem-tra
+
 # MLflow: every experiment script also records its CSV there (mlflow.db, git-ignored). Load existing CSVs, then browse
 .venv\Scripts\python.exe experiments\mlflow_import.py
 .venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db     # http://127.0.0.1:5000

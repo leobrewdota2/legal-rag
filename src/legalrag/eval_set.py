@@ -76,6 +76,12 @@ def to_id(text: str, cfg, docs, date: str) -> tuple[str, str]:
     return node, ""
 
 
+def covered(node_ids, gold) -> set:
+    """Các căn cứ của nhóm có nút trùng, chứa, hoặc nằm trong nó (bỏ hậu tố phiên bản @ngày)."""
+    ids = [re.sub(r"@[\d-]+", "", n) for n in node_ids]
+    return {g for g in gold for i in ids if i == g or g.startswith(i + "/") or i.startswith(g + "/")}
+
+
 def _date(v) -> str:
     if v in (None, ""):
         return DEFAULT_DATE

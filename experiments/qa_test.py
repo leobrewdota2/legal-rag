@@ -8,7 +8,6 @@ Bộ test chỉ chạy một lần, ở cuối dự án: chỉnh hệ thống th
 """
 import argparse
 import json
-import re
 import sys
 import time
 from pathlib import Path
@@ -31,14 +30,9 @@ SHEET = [("STT", 6), ("Câu hỏi", 40), ("Ngày", 11), ("Loại", 14), ("Căn c
          ("Dẫn đúng căn cứ", 10), ("Trích dẫn hợp lệ", 10), ("Giây", 7), ("Chấm 1", 11), ("Chấm 2", 11), ("Thống nhất", 11), ("Ghi chú", 24)]
 
 
-def _base(node_id):
-    return re.sub(r"@[\d-]+", "", node_id)
-
-
 def covered(sources, gold) -> set:
     """Các căn cứ của nhóm có nguồn trùng, chứa, hoặc nằm trong nó."""
-    ids = [_base(s.node) for s in sources]
-    return {g for g in gold for i in ids if i == g or g.startswith(i + "/") or i.startswith(g + "/")}
+    return eval_set.covered([s.node for s in sources], gold)
 
 
 def valid_citations(a: qa.Answer, docs) -> bool:

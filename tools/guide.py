@@ -282,9 +282,9 @@ step("Bước 9. Giao diện web",
      "Chạy tại `http://127.0.0.1:8000`. Thông tư 50/2024 có 23 chỗ khác nhau giữa 28/02/2026 và 01/07/2026.",
      "`src/legalrag/web.py`, `compare.py`, `summary.py`, `case.py`, `static/index.html`", "Luật hiện trước, AI hiện sau; so sánh văn bản không cần AI; AI không tự kết luận tình huống.")
 step("Bước 10. Kiểm thử và đánh giá",
-     "171 kiểm thử tự động cho mã nguồn; 40 câu có căn cứ và 15 câu không có căn cứ để chấm hỏi đáp.",
+     "174 kiểm thử tự động cho mã nguồn; 40 câu có căn cứ và 15 câu không có căn cứ để chấm hỏi đáp.",
      "Kiểm thử cho biết mã chạy đúng thiết kế. Bộ câu hỏi cho biết hệ thống trả lời tốt đến đâu. Hai việc này khác nhau.",
-     "164/171 kiểm thử đạt. Số liệu hỏi đáp ở phần 4.",
+     "174/174 kiểm thử đạt. Số liệu hỏi đáp ở phần 4.",
      "`tests/`, `experiments/qa_dev.py`, `data/eval/`", "Kiểm thử đạt hết không có nghĩa là trả lời đúng hết.")
 
 h1("4. Số liệu và cách giải thích")
@@ -390,7 +390,7 @@ h2("Về quá trình làm")
 qa("Nhóm có dùng AI để viết mã không?", "Trả lời thật: **có**. Công cụ Claude Code hỗ trợ phần lớn việc viết mã, soạn câu hỏi nháp và tài liệu; lịch sử Git cũng ghi điều này. Nhóm quyết định đề tài, phạm vi luật, mô hình theo giới hạn máy và ==(điền việc từng người thật sự đã làm)==. Hội đồng thường hỏi tiếp về mã nguồn, nên mỗi người phải giải thích được phần của mình.")
 qa("Docker và CI làm gì?", "`Dockerfile` đóng gói trang web; LM Studio vẫn chạy ở máy chủ vì mô hình cần GPU. Mỗi lần đẩy mã, GitHub Actions cài lại từ đầu, chạy toàn bộ kiểm thử, rồi dựng ảnh Docker và mở thử trang web. Kiểm thử dùng mô hình giả nên chạy được trên GitHub; phần chấm chất lượng với Qwen thật vẫn phải chạy trên máy nhóm.")
 qa("MLflow dùng làm gì?", "Mỗi thí nghiệm ghi kết quả ra file CSV (đưa lên Git) và ghi vào MLflow trên máy: mỗi cấu hình một lần chạy, kèm chỉ số, mã commit và file CSV. Mở `mlflow ui` để xếp các cấu hình cạnh nhau. Kết quả cũ được nạp lại từ CSV bằng `experiments\\mlflow_import.py` nên không phải chạy lại thí nghiệm; nạp lại nhiều lần không sinh bản trùng.")
-qa("Phần nào chưa làm xong?", "Chấm điểm tóm tắt và phân tích tình huống (cần 15 đến 20 tình huống do nhóm soạn), chạy bộ 100 câu kiểm tra (đã có mẫu và công cụ chấm, chưa có câu hỏi), và gắn kiểm thử hồi quy với Qwen vào CI (hiện chạy tay trên máy nhóm, vì máy chủ GitHub không có mô hình).")
+qa("Phần nào chưa làm xong?", "Chấm điểm phân tích tình huống (đã có mẫu và công cụ chấm, cần 15 đến 20 tình huống do nhóm soạn), chạy bộ 100 câu kiểm tra (đã có mẫu và công cụ chấm, chưa có câu hỏi), và gắn kiểm thử hồi quy với Qwen vào CI (hiện chạy tay trên máy nhóm, vì máy chủ GitHub không có mô hình).")
 qa("Sửa lời nhắc thì làm sao biết không làm hỏng câu khác?", "Chạy `experiments\\regression.py chay`: hỏi lại 55 câu dev bằng Qwen thật rồi so từng câu với lần chạy gốc, liệt kê câu nào xấu đi (mất dẫn đúng, từ chối nhầm, lỗi) và câu nào tốt lên. Có câu xấu đi thì lệnh báo lỗi. Nhiệt độ 0 nên chạy lại cùng mã gần như cho cùng câu trả lời. Chấp nhận kết quả mới bằng `chap-nhan`.")
 qa("Nếu có thêm thời gian sẽ làm gì trước?", "Làm bộ 100 câu độc lập để biết chất lượng thật, rồi giảm từ chối nhầm, sau đó mới thêm chức năng.")
 qa("Gặp câu không biết thì trả lời thế nào?", "“Phần này nhóm em chưa đo (hoặc chưa làm) nên không dám khẳng định. Theo em hiểu thì..., và cách kiểm tra là...”")
@@ -444,7 +444,7 @@ h2("Chạy theo đúng thứ tự")
 p("Mỗi lệnh viết sau `.venv\\Scripts\\python.exe`.")
 table([27, 45, 28], ("Việc", "Lệnh", "Dấu hiệu thành công"),
       ("Đọc luật (bước 1 đến 3)", "`-m legalrag.ingest`", "Có file trong `data/processed`"),
-      ("Kiểm thử (bước 10)", "`-m pytest -q`", "171 passed"),
+      ("Kiểm thử (bước 10)", "`-m pytest -q`", "174 passed"),
       ("Kiểm tra mô hình AI", "`tools\\check_llm.py`", "Mô hình trả lời được"),
       ("Thí nghiệm 1 (bước 4)", "`experiments\\tn1_chunking.py`", "Bảng Recall; lần đầu khoảng 8 phút"),
       ("Thí nghiệm 2 (bước 5)", "`experiments\\tn2_embedding.py`", "Cách kết hợp đạt 0,95"),

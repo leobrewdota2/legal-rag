@@ -20,7 +20,7 @@ Cập nhật: 13/12/2026, commit `d5a4a0b`. Ai làm xong một việc trong mụ
 | Docker, CI trên GitHub Actions | Xong, CI xanh | `Dockerfile`, `.github/workflows/ci.yml` |
 | MLflow ghi kết quả thí nghiệm | Xong | `src/legalrag/tracking.py` |
 | Kiểm thử hồi quy với Qwen thật | Xong, chạy tay | `experiments/regression.py` |
-| 171 kiểm thử tự động | Đạt | `tests/` |
+| 174 kiểm thử tự động | Đạt | `tests/` |
 | Kế hoạch, WBS, báo cáo, hướng dẫn bảo vệ | Có bản nháp, còn ô trống | 4 file `LegalRAG_*` ở thư mục gốc |
 
 ## 2. Số liệu hiện tại (bộ dev, chưa phải số chính thức)
@@ -41,7 +41,7 @@ Bộ dev 55 câu do Claude viết, chưa ai duyệt, và đã được dùng đ�
 | # | Việc | Ai | Cách làm |
 |---|---|---|---|
 | 1 | **Soạn bộ 100 câu kiểm tra** (quan trọng nhất) | Tự, cả nhóm góp | `tools\test_template.py` tạo `data/eval/test.xlsx`; điền câu hỏi, đáp án, điều khoản bằng chữ. Không dùng AI viết. Xong thì chạy `qa_test.py kiem-tra`, rồi `chay` **đúng một lần**, hai người chấm, rồi `tong-hop` |
-| 2 | Soạn 15 đến 20 tình huống có đáp án | Tự | Để chấm tab Phân tích tình huống và Tóm tắt |
+| 2 | Soạn 15 đến 20 tình huống có đáp án | Tự | Điền `data/eval/tinh_huong.xlsx` (đọc trang Hướng dẫn trong file). Không dùng AI. Xong thì chạy `experiments\case_test.py kiem-tra`, rồi `chay` **đúng một lần**, hai người chấm, rồi `tong-hop` |
 | 4 | Chạy thử Docker trên máy có Docker và LM Studio | Minh | `docker compose up --build`, mở http://127.0.0.1:8000 |
 | 5 | Thử phá bộ lọc đầu vào | Tự | Ghi các câu lách được, thêm luật vào `guard.py` |
 | 6 | Điền ô trống trong báo cáo | Hiếu | Tên nhóm, ngày nộp, ảnh, nhận xét từng người. Xem mục 6 trước khi sửa |
@@ -73,7 +73,7 @@ py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r tools\requirements.txt -e ".[dev,mlflow]"
 $env:HF_HOME = "$PWD\models"
 .venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download('bkai-foundation-models/vietnamese-bi-encoder')"
-.venv\Scripts\python.exe -m pytest -q          # phải ra "171 passed"
+.venv\Scripts\python.exe -m pytest -q          # phải ra "174 passed"
 ```
 
 **LM Studio:**
@@ -105,4 +105,4 @@ Máy hết bộ nhớ thì lúc nạp embedding báo lỗi OS 1455. Khi đó đ�
 |---|---|
 | 11/12/2026 | Kế hoạch, dữ liệu 6 văn bản, bộ đọc luật; cấu hình Qwen qua LM Studio |
 | 12/12/2026 | Tìm kiếm kết hợp, hỏi đáp có trích dẫn, TN1 đến TN4, web, đồ thị dẫn chiếu, so sánh phiên bản, bộ lọc đầu vào, tóm tắt, phân tích tình huống, Docker và CI, báo cáo và hướng dẫn bảo vệ, phân vai 5 thành viên |
-| 13/12/2026 | MLflow, kiểm thử hồi quy với Qwen, chốt ngày áp dụng điểm c khoản 5 Điều 11 TT 50, sửa 4 lỗi chính tả TT 77, nhóm so xong toàn văn TT 77 |
+| 13/12/2026 | MLflow, kiểm thử hồi quy với Qwen, chốt ngày áp dụng điểm c khoản 5 Điều 11 TT 50, sửa 4 lỗi chính tả TT 77, nhóm so xong toàn văn TT 77, mẫu và công cụ chấm bộ tình huống |
