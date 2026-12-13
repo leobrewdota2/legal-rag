@@ -373,7 +373,7 @@ fill(106,
      caption("Hình 7. Phân tích tình huống: nguyên văn luật, nghĩa vụ do AI tóm tắt và điều kiện cần làm rõ"),
      picture("web_tinh_huong.png", 10, 0.42, "Trang phân tích tình huống ứng dụng Mobile Banking bị chèn mã độc"))
 fill(108,
-     para("**Kiểm thử phần mềm.** Có 164 kiểm thử tự động, đều đạt, bao gồm tách luật, hiệu lực theo ngày, tìm kiếm, kiểm chứng trích dẫn, bộ lọc đầu vào, đồ thị, so sánh phiên bản, tóm tắt, phân tích tình huống, đọc bộ câu hỏi test và API. GitHub Actions chạy lại toàn bộ kiểm thử mỗi lần đẩy mã, rồi dựng ảnh Docker và mở thử trang web trong container."),
+     para("**Kiểm thử phần mềm.** Có 170 kiểm thử tự động, đều đạt, bao gồm tách luật, hiệu lực theo ngày, tìm kiếm, kiểm chứng trích dẫn, bộ lọc đầu vào, đồ thị, so sánh phiên bản, tóm tắt, phân tích tình huống, đọc bộ câu hỏi test và API. GitHub Actions chạy lại toàn bộ kiểm thử mỗi lần đẩy mã, rồi dựng ảnh Docker và mở thử trang web trong container."),
      para("**Đánh giá hỏi đáp** với Qwen3.5-2B, trên 40 câu có căn cứ và 15 câu không có căn cứ:", after=4, keep=True),
      table([2700, 1500, 1500, 1500, 1300], [
          ["Chỉ số", "Bản 1: ghi số nguồn", "Bản 2: trích nguyên văn", "Bản hiện tại", "Mục tiêu"],
@@ -397,7 +397,7 @@ fill(112,
              "Bộ lọc đầu vào che số định danh cá nhân và chặn câu có lệnh điều khiển AI trước khi gọi mô hình.",
              "So sánh được hai phiên bản của một văn bản theo ngày mà không cần AI.",
              "Đóng gói bằng Docker; CI trên GitHub Actions chạy kiểm thử và dựng thử ảnh Docker mỗi lần đẩy mã.",
-             "Mọi lần chạy thí nghiệm TN1 đến TN4 và chấm hỏi đáp được ghi vào MLflow để so sánh các cấu hình.",
+             "Mọi lần chạy thí nghiệm TN1 đến TN4 và chấm hỏi đáp được ghi vào MLflow để so sánh các cấu hình; mỗi lần sửa lời nhắc có kiểm thử hồi quy với Qwen thật, báo từng câu tốt lên hay xấu đi.",
              "Đủ năm chức năng theo yêu cầu: hỏi đáp, tra điều luật, so sánh, tóm tắt và phân tích tình huống.",
              "Recall@5 đạt 95% trên bộ câu hỏi phát triển, vượt mục tiêu 85%."),
      para("**Lợi ích.** Bộ phận CNTT, an toàn thông tin và tuân thủ tìm được quy định bằng câu hỏi thông thường và tự kiểm tra được căn cứ. Câu hỏi được xử lý trên máy, không gửi ra ngoài. Hệ thống chỉ hỗ trợ tra cứu, không thay thế tư vấn của luật sư."))
@@ -406,7 +406,7 @@ fill(114,
              "**Nâng độ chính xác của câu trả lời:** TN4 cho thấy đổi lời nhắc không đủ; cần giảm từ chối nhầm và giúp mô hình chọn đúng dòng trong nguồn.",
              "**Thử phá bộ lọc đầu vào:** bộ lọc theo luật có thể bị lách bằng cách diễn đạt khác; cần một nhóm người thử tấn công và bổ sung luật.",
              "**Chấm tóm tắt và phân tích tình huống:** cần bộ tình huống do nhóm soạn; tìm kiếm theo lời kể còn yếu (tình huống bị tấn công làm gián đoạn dịch vụ chưa tìm ra quy định về báo cáo sự cố).",
-             "**Vận hành:** chạy kiểm thử hồi quy prompt có LM Studio trên máy nhóm mỗi khi đổi lời nhắc (CI hiện chỉ chạy phần không cần mô hình).",
+             "**Vận hành:** kiểm thử hồi quy với Qwen thật đang chạy tay trên máy nhóm (`experiments/regression.py`); có thể gắn vào CI bằng runner tự host trên một máy có LM Studio.",
              "**Dữ liệu:** đối chiếu Thông tư 77/2025 với bản gốc và theo dõi văn bản thay thế Thông tư 09/2020."))
 
 # ---- 5. Kết luận

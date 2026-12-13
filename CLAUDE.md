@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PTIT course project: a Vietnamese legal QA assistant (GraphRAG) for cybersecurity law in banking. Scope, experiments and acceptance targets are in `LegalRAG_Requirement.md`. The `Project_*` files are the lecturer's templates; do not edit them. See Office files below.
 
-Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`) with a version comparison tab (`src/legalrag/compare.py`), experiments TN1 to TN4 (`experiments/`, results in `experiments/README.md`), an input filter (`src/legalrag/guard.py`), summary and case analysis tabs (`src/legalrag/summary.py`, `src/legalrag/case.py`), a Docker image with CI, and MLflow tracking of experiments (`src/legalrag/tracking.py`). Planned and not yet present: the team's 15 to 20 scored cases, running the 100-question test set (tools are ready, questions are not), prompt regression tests with LM Studio in CI. The LLM runs locally in LM Studio; see Local LLM below.
+Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`) with a version comparison tab (`src/legalrag/compare.py`), experiments TN1 to TN4 (`experiments/`, results in `experiments/README.md`), an input filter (`src/legalrag/guard.py`), summary and case analysis tabs (`src/legalrag/summary.py`, `src/legalrag/case.py`), a Docker image with CI, MLflow tracking of experiments (`src/legalrag/tracking.py`), and a per-question regression check against real Qwen (`experiments/regression.py`, run by hand; GitHub runners have no model). Planned and not yet present: the team's 15 to 20 scored cases, running the 100-question test set (tools are ready, questions are not). The LLM runs locally in LM Studio; see Local LLM below.
 
 ## Working rules
 
@@ -67,6 +67,11 @@ docker compose up --build
 
 # Score question answering end to end (about 10 minutes, needs LM Studio; overwrites experiments\results\qa_dev.csv)
 .venv\Scripts\python.exe experiments\qa_dev.py
+
+# Regression check after changing prompts, checks or retrieval (needs LM Studio; exit 1 if any dev question got worse)
+.venv\Scripts\python.exe experiments\regression.py chay               # full dev set vs qa_dev.csv; --so-cau 12 for a quick spread
+.venv\Scripts\python.exe experiments\regression.py so-sanh A.csv B.csv  # compare two result files, no LM Studio
+.venv\Scripts\python.exe experiments\regression.py chap-nhan          # make the last full run the new qa_dev.csv
 ```
 
 No linter is configured. `tracking.record(name)` turns `experiments/results/<name>.csv` into MLflow runs (one per configuration; TN3 and qa_dev are aggregated from per-question rows) and skips a CSV it has already recorded (tag `csv_sha`). The CSVs stay the source of truth in Git; MLflow is optional and experiments still run without it. `.github/workflows/ci.yml` runs pytest on every push (tests use fake chat functions, no LM Studio), then builds the Docker image and checks the page answers inside the container. `LEGALRAG_LLM_URL` overrides `base_url` from `config/llm.json`; Docker sets it to `host.docker.internal`.
@@ -138,7 +143,7 @@ Keep that check in code: it is what the 100% citation target rests on. It proves
 
 TN4 found no significant difference between answering with source numbers only, quoting without the document/article heading, and the current quote-with-heading prompt; results on 40 questions flip between variants mostly by chance. Numbers-only cannot be verified against the text, so the current prompt stays. Do not switch prompts on differences of a few dev questions.
 
-Score changes with `experiments/qa_dev.py` and read the answers, since its content grading is only a regex. Prompt and checks were tuned on these questions, so the scores are optimistic. Record results in `experiments/README.md`.
+Score changes with `experiments/regression.py chay` (it reruns `qa_dev.run()` into git-ignored `hoi_quy.csv` and lists each question that got worse or better than `qa_dev.csv`; `regression.compare()` holds the logic) and read the answers, since its content grading is only a regex. Prompt and checks were tuned on these questions, so the scores are optimistic. Record results in `experiments/README.md`.
 
 The law text is shown first and the model's answer below it, labelled as an AI summary. `passages()` picks the lines to show; a shown line always comes with its parent lines (`_excerpt`), because "(ii) tối đa 02 phút" without its "d) Thẻ ma trận OTP" misleads the reader. Model quotes only locate lines and are never displayed.
 
