@@ -8,6 +8,8 @@ PTIT course project: a Vietnamese legal QA assistant (GraphRAG) for cybersecurit
 
 Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`) with a version comparison tab (`src/legalrag/compare.py`), experiments TN1 to TN4 (`experiments/`, results in `experiments/README.md`), an input filter (`src/legalrag/guard.py`), summary and case analysis tabs (`src/legalrag/summary.py`, `src/legalrag/case.py`), a Docker image with CI, MLflow tracking of experiments (`src/legalrag/tracking.py`), and a per-question regression check against real Qwen (`experiments/regression.py`, run by hand; GitHub runners have no model). Planned and not yet present: the team's 15 to 20 scored cases, running the 100-question test set (tools are ready, questions are not). The LLM runs locally in LM Studio; see Local LLM below.
 
+`TIEN_DO.md` (Vietnamese, for the team) holds current status, metrics, next tasks with owners, settled decisions and setup. Read it first when resuming; update it in the same commit when a task there is done or a decision is made.
+
 ## Working rules
 
 - Reply to the user in Vietnamese; code comments, warnings and test names are in Vietnamese too.
