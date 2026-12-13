@@ -82,7 +82,8 @@ $env:HF_HOME = "$PWD\models"
 3. Kiểm tra bằng `.venv\Scripts\python.exe tools\check_llm.py`.
 
 **Chạy:**
-- Web: `.venv\Scripts\python.exe -m legalrag.web`, mở http://127.0.0.1:8000.
+- Cách nhanh nhất: `powershell -ExecutionPolicy Bypass -File .\runlegalrag.ps1`. Script bật server LM Studio, nạp Qwen nếu chưa nạp (kiểm tra RAM trống trước), bật web và tự mở trình duyệt. Thêm `-NoEmbedding` để chỉ tìm theo từ khóa; script tự chuyển sang chế độ này khi RAM trống dưới 1,5 GB. Tắt bằng Ctrl+C.
+- Bật web bằng tay: `.venv\Scripts\python.exe -m legalrag.web`, mở http://127.0.0.1:8000.
 - Hỏi trên dòng lệnh: `.venv\Scripts\python.exe -m legalrag.ask "câu hỏi"`.
 - Nạp kết quả cũ vào MLflow: `experiments\mlflow_import.py`.
 
