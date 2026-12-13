@@ -42,7 +42,6 @@ Bộ dev 55 câu do Claude viết, chưa ai duyệt, và đã được dùng đ�
 |---|---|---|---|
 | 1 | **Soạn bộ 100 câu kiểm tra** (quan trọng nhất) | Tự, cả nhóm góp | `tools\test_template.py` tạo `data/eval/test.xlsx`; điền câu hỏi, đáp án, điều khoản bằng chữ. Không dùng AI viết. Xong thì chạy `qa_test.py kiem-tra`, rồi `chay` **đúng một lần**, hai người chấm, rồi `tong-hop` |
 | 2 | Soạn 15 đến 20 tình huống có đáp án | Tự | Để chấm tab Phân tích tình huống và Tóm tắt |
-| 3 | So toàn văn TT 77/2025 với bản chính thức | Minh | Lấy PDF từ Công báo hoặc vbpl.vn, so 12 điều và 3 phụ lục, chú ý con số và bảng. Ghi chỗ sai, sửa trong `data/raw`, chạy lại ingest và kiểm thử |
 | 4 | Chạy thử Docker trên máy có Docker và LM Studio | Minh | `docker compose up --build`, mở http://127.0.0.1:8000 |
 | 5 | Thử phá bộ lọc đầu vào | Tự | Ghi các câu lách được, thêm luật vào `guard.py` |
 | 6 | Điền ô trống trong báo cáo | Hiếu | Tên nhóm, ngày nộp, ảnh, nhận xét từng người. Xem mục 6 trước khi sửa |
@@ -61,7 +60,7 @@ Phân vai: Hiếu (trưởng nhóm, kiến trúc, kiểm chứng trích dẫn), 
 - **Web là HTML thuần**, không dùng React (máy không có Node, ít RAM).
 - **Phân tích tình huống:** mô hình không được xem lời kể của người dùng, vì khi được xem nó gán nghĩa vụ sai người.
 - **Điểm c khoản 5 Điều 11 TT 50/2024** (bản sửa của TT 77) áp dụng từ 01/07/2026, nhóm chốt ngày 13/12/2026.
-- **TT 77:** đã sửa 4 lỗi chính tả rõ ràng (chù, đom, dich, tể). Toàn văn chưa được so với bản chính thức.
+- **TT 77:** đã sửa 4 lỗi chính tả (chù, đom, dich, tể); nhóm đã so toàn văn với bản chính thức ngày 13/12/2026, không còn lỗi.
 
 ## 5. Cài đặt trên máy mới
 
@@ -106,4 +105,4 @@ Máy hết bộ nhớ thì lúc nạp embedding báo lỗi OS 1455. Khi đó đ�
 |---|---|
 | 11/12/2026 | Kế hoạch, dữ liệu 6 văn bản, bộ đọc luật; cấu hình Qwen qua LM Studio |
 | 12/12/2026 | Tìm kiếm kết hợp, hỏi đáp có trích dẫn, TN1 đến TN4, web, đồ thị dẫn chiếu, so sánh phiên bản, bộ lọc đầu vào, tóm tắt, phân tích tình huống, Docker và CI, báo cáo và hướng dẫn bảo vệ, phân vai 5 thành viên |
-| 13/12/2026 | MLflow, kiểm thử hồi quy với Qwen, chốt ngày áp dụng điểm c khoản 5 Điều 11 TT 50, sửa 4 lỗi chính tả TT 77 |
+| 13/12/2026 | MLflow, kiểm thử hồi quy với Qwen, chốt ngày áp dụng điểm c khoản 5 Điều 11 TT 50, sửa 4 lỗi chính tả TT 77, nhóm so xong toàn văn TT 77 |

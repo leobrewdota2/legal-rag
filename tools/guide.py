@@ -239,7 +239,7 @@ pic("kien_truc.png", 13, "Kiến trúc hệ thống: giao diện, máy chủ Fas
 step("Bước 1. Chọn dữ liệu",
      "Thu thập 6 văn bản, tổng 221 điều, đặt trong `data/raw`. Ngày hiệu lực khai báo tay.",
      "Phạm vi hẹp giúp kiểm soát chất lượng. Có cả bản cũ và bản mới để thử tra cứu theo thời điểm.",
-     "Luật 116/2025 (45 điều), Luật 24/2018 (43), Nghị định 331/2026 (40), Thông tư 09/2020 (57), Thông tư 50/2024 (24), Thông tư 77/2025 (12). File Word của Thông tư 77 có lỗi chính tả kiểu quét chữ; nhóm đã sửa 4 lỗi rõ ràng (chù/đom/dich/tể), chưa đối chiếu toàn văn với bản gốc.",
+     "Luật 116/2025 (45 điều), Luật 24/2018 (43), Nghị định 331/2026 (40), Thông tư 09/2020 (57), Thông tư 50/2024 (24), Thông tư 77/2025 (12). File Word của Thông tư 77 có lỗi chính tả kiểu quét chữ; nhóm đã sửa 4 lỗi (chù/đom/dich/tể) và đối chiếu toàn văn với bản chính thức.",
      "`config/documents.json`", "Sáu văn bản, 221 điều, đều về an ninh mạng và ngân hàng.")
 step("Bước 2. Tách văn bản thành cây điều khoản",
      "Đọc file Word rồi tách thành Chương, Mục, Điều, Khoản, Điểm, Tiết. Mỗi mục có một mã riêng, ví dụ `luat-116-2025/d19/k3` là Khoản 3 Điều 19 Luật 116/2025.",
