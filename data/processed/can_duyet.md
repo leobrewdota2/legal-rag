@@ -41,7 +41,7 @@ File này do `python -m legalrag.ingest` tạo ra, đừng sửa tay.
 - Đoạn không đánh số, đã gộp vào tt-50-2024/d11/k3/đ: Soft OTP phải đáp ứng yêu cầu:
 - [bản sửa tt-77-2025/d3] Đoạn không đánh số, đã gộp vào tt-50-2024/d3/k3/a: Trường hợp khách hàng cá nhân, khách hàng tổ chức mới thay đổi thông tin giấy tờ tùy thân 
 - [bản sửa tt-77-2025/d4/k2] Đoạn không đánh số, đã gộp vào tt-50-2024/d7/k6/g: Trường hợp khách hàng là hộ kinh doanh hoặc doanh nghiệp siêu nhỏ áp dụng chế độ kế toán đ
-- Chưa từng có hiệu lực (bị sửa trước ngày áp dụng): tt-50-2024/d11/k5/c, dự kiến 2026-07-01, bị thay 2026-03-01
+- Chưa từng có hiệu lực (bị sửa trước ngày áp dụng): tt-50-2024/d11/k5/c, dự kiến 2026-07-01, bị thay 2026-07-01
 
 ## Thông tư 77/2025/TT-NHNN
 
@@ -59,19 +59,10 @@ File này do `python -m legalrag.ingest` tạo ra, đừng sửa tay.
 - Nghi lỗi quét chữ: **chèn** (tiếng không có trong văn bản khác) — b) Phần mềm ứng dụng bị chèn mã bên ngoài ứng dụng khi đang chạy, thực hiện các hành vi như theo dõi các hàm đ
 - Nghi lỗi quét chữ: **hàm** (tiếng không có trong văn bản khác) — b) Phần mềm ứng dụng bị chèn mã bên ngoài ứng dụng khi đang chạy, thực hiện các hành vi như theo dõi các hàm đ
 - Nghi lỗi quét chữ: **gói** (tiếng không có trong văn bản khác) — b) Phần mềm ứng dụng bị chèn mã bên ngoài ứng dụng khi đang chạy, thực hiện các hành vi như theo dõi các hàm đ
-- Nghi lỗi quét chữ: **chù động** (có thể là: chủ động) — “d) Đối với các giao dịch mà đơn vị chủ động trích Nợ tài khoản thanh toán, chủ động trích Nợ ví điện tử, chù 
-- Nghi lỗi quét chữ: **chù** (tiếng không có trong văn bản khác) — “d) Đối với các giao dịch mà đơn vị chủ động trích Nợ tài khoản thanh toán, chủ động trích Nợ ví điện tử, chù 
-- Nghi lỗi quét chữ: **đom** (tiếng không có trong văn bản khác) — “2. Đối với giao dịch đăng ký tự động trích Nợ tài khoản thanh toán, tự động trích Nợ ví điện tử, tự động tríc
 - Nghi lỗi quét chữ: **cặp** (tiếng không có trong văn bản khác) — “8. Hình thức xác nhận PGP (Pretty Good Privacy) là hình thức xác nhận theo tiêu chuẩn về bảo mật và xác thực 
 - Nghi lỗi quét chữ: **bỏ của** (có thể là: bộ của) — c) Có thỏa thuận về trách nhiệm pháp lý của đơn vị và khách hàng liên quan đến tính xác thực, tính toàn vẹn và
 - Nghi lỗi quét chữ: **ký theo** (có thể là: kỳ theo) — c) Có thỏa thuận về trách nhiệm pháp lý của đơn vị và khách hàng liên quan đến tính xác thực, tính toàn vẹn và
 - Nghi lỗi quét chữ: **cho cả** (có thể là: cho cá) — 2. Đối với các đơn vị cung cấp dịch vụ thanh toán trực tuyến cho cả khách hàng cá nhân và tổ chức, thời gian á
 - Nghi lỗi quét chữ: **chính ví** (có thể là: chính vi) — Tksth:Tổng giá trị các giao dịch loại A, loại B và loại C2 (đối với khách hàng tổ chức mới) của từng nhóm loại
-- Nghi lỗi quét chữ: **giao dich** (có thể là: giao dịch) — | STT | Giao dịch | Hình thức xác nhận giao dich thanh toán trực tuyến tối thiểu |
-| STT | Giao dịch | Khách h
-- Nghi lỗi quét chữ: **dich thanh** (có thể là: dịch thanh) — | STT | Giao dịch | Hình thức xác nhận giao dich thanh toán trực tuyến tối thiểu |
-| STT | Giao dịch | Khách h
-- Nghi lỗi quét chữ: **d d** (có thể là: d đ) — | STT | Giao dịch | Hình thức xác nhận giao dich thanh toán trực tuyến tối thiểu |
-| STT | Giao dịch | Khách h
-- Nghi lỗi quét chữ: **tể** (tiếng không có trong văn bản khác) — | STT | Giao dịch | Hình thức xác nhận giao dich thanh toán trực tuyến tối thiểu |
+- Nghi lỗi quét chữ: **d d** (có thể là: d đ) — | STT | Giao dịch | Hình thức xác nhận giao dịch thanh toán trực tuyến tối thiểu |
 | STT | Giao dịch | Khách h

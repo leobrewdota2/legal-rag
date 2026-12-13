@@ -77,6 +77,13 @@ def test_so_lenh_sua_doi():
     assert DOCS["tt-77-2025"].applied == 21
 
 
+def test_diem_c_khoan_5_dieu_11_tt50_ap_dung_tu_01_07_2026():
+    """Nhóm quyết định 13/12/2026: bản sửa của TT 77 áp dụng theo lộ trình của TT 50, không từ 01/03/2026."""
+    live = lambda d: [n.id for n in T50 if n.id.startswith("tt-50-2024/d11/k5/c") and in_force(n, d)]
+    assert live("2026-03-01") == live("2026-06-30") == []
+    assert live("2026-07-01") == ["tt-50-2024/d11/k5/c@2026-07-01"]
+
+
 def test_tra_loi_theo_thoi_diem():
     old, new = render(T50, "tt-50-2024/d8", "2026-02-28"), render(T50, "tt-50-2024/d8", "2026-03-01")
     assert "1a. Kiểm soát phiên bản" not in old and "1a. Kiểm soát phiên bản" in new

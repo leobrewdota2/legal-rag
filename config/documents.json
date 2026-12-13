@@ -48,6 +48,7 @@
     "ocr": true,
     "amends": "tt-50-2024",
     "overrides": {
+      "d7/k1": {"valid_from": "2026-07-01", "note": "Áp dụng từ 01/07/2026, theo lộ trình của điểm c khoản 5 Điều 11 Thông tư 50/2024"},
       "d3": {"valid_from": "2026-07-01", "note": "Áp dụng từ 01/10/2026 với đơn vị chỉ cung cấp dịch vụ thanh toán trực tuyến cho khách hàng tổ chức (Điều 12 khoản 3 Thông tư 77/2025)"},
       "d10": {"valid_from": "2026-07-01", "note": "Áp dụng từ 01/10/2026 với đơn vị chỉ cung cấp dịch vụ thanh toán trực tuyến cho khách hàng tổ chức (Điều 12 khoản 3 Thông tư 77/2025)"}
     },

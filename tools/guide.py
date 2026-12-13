@@ -239,7 +239,7 @@ pic("kien_truc.png", 13, "Kiến trúc hệ thống: giao diện, máy chủ Fas
 step("Bước 1. Chọn dữ liệu",
      "Thu thập 6 văn bản, tổng 221 điều, đặt trong `data/raw`. Ngày hiệu lực khai báo tay.",
      "Phạm vi hẹp giúp kiểm soát chất lượng. Có cả bản cũ và bản mới để thử tra cứu theo thời điểm.",
-     "Luật 116/2025 (45 điều), Luật 24/2018 (43), Nghị định 331/2026 (40), Thông tư 09/2020 (57), Thông tư 50/2024 (24), Thông tư 77/2025 (12). Bản Thông tư 77 là bản quét chữ, nhóm chưa đối chiếu với bản gốc.",
+     "Luật 116/2025 (45 điều), Luật 24/2018 (43), Nghị định 331/2026 (40), Thông tư 09/2020 (57), Thông tư 50/2024 (24), Thông tư 77/2025 (12). File Word của Thông tư 77 có lỗi chính tả kiểu quét chữ; nhóm đã sửa 4 lỗi rõ ràng (chù/đom/dich/tể), chưa đối chiếu toàn văn với bản gốc.",
      "`config/documents.json`", "Sáu văn bản, 221 điều, đều về an ninh mạng và ngân hàng.")
 step("Bước 2. Tách văn bản thành cây điều khoản",
      "Đọc file Word rồi tách thành Chương, Mục, Điều, Khoản, Điểm, Tiết. Mỗi mục có một mã riêng, ví dụ `luat-116-2025/d19/k3` là Khoản 3 Điều 19 Luật 116/2025.",
@@ -282,9 +282,9 @@ step("Bước 9. Giao diện web",
      "Chạy tại `http://127.0.0.1:8000`. Thông tư 50/2024 có 23 chỗ khác nhau giữa 28/02/2026 và 01/07/2026.",
      "`src/legalrag/web.py`, `compare.py`, `summary.py`, `case.py`, `static/index.html`", "Luật hiện trước, AI hiện sau; so sánh văn bản không cần AI; AI không tự kết luận tình huống.")
 step("Bước 10. Kiểm thử và đánh giá",
-     "170 kiểm thử tự động cho mã nguồn; 40 câu có căn cứ và 15 câu không có căn cứ để chấm hỏi đáp.",
+     "171 kiểm thử tự động cho mã nguồn; 40 câu có căn cứ và 15 câu không có căn cứ để chấm hỏi đáp.",
      "Kiểm thử cho biết mã chạy đúng thiết kế. Bộ câu hỏi cho biết hệ thống trả lời tốt đến đâu. Hai việc này khác nhau.",
-     "164/170 kiểm thử đạt. Số liệu hỏi đáp ở phần 4.",
+     "164/171 kiểm thử đạt. Số liệu hỏi đáp ở phần 4.",
      "`tests/`, `experiments/qa_dev.py`, `data/eval/`", "Kiểm thử đạt hết không có nghĩa là trả lời đúng hết.")
 
 h1("4. Số liệu và cách giải thích")
@@ -371,7 +371,7 @@ qa("Vậy hệ thống có thật sự là GraphRAG không?", "Nói thẳng: nh�
 qa("Các văn bản có được nối với nhau không?", "Chưa. Đồ thị hiện chỉ nối các khoản trong cùng một văn bản. Đây là hạn chế.")
 qa("Xử lý tiếng Việt có gì khó?", "Nhiều từ tiếng Việt gồm hai tiếng trở lên, ví dụ “mật khẩu”. Nhóm dùng thư viện pyvi để ghép từ. BM25 dùng cả từ ghép lẫn từng tiếng, nên hai cách ghép khác nhau vẫn khớp.")
 qa("Văn bản sửa đổi được xử lý ra sao?", "Thông tư 77 ghi nội dung mới trong dấu ngoặc kép. Hệ thống tách phần đó, tạo phiên bản mới cho khoản tương ứng của Thông tư 50, và đóng phiên bản cũ đúng ngày.")
-qa("Ngày hiệu lực lấy từ đâu?", "Từ điều khoản thi hành của văn bản, nhập tay vào `config/documents.json`. Máy tự đọc dễ sai, mà sai ngày là sai luật. Còn một trường hợp chưa chắc là điểm c khoản 5 Điều 11 Thông tư 50, đã ghi lại để hỏi người am hiểu luật.")
+qa("Ngày hiệu lực lấy từ đâu?", "Từ điều khoản thi hành của văn bản, nhập tay vào `config/documents.json`. Máy tự đọc dễ sai, mà sai ngày là sai luật. Trường hợp khó nhất là điểm c khoản 5 Điều 11 Thông tư 50: Thông tư 50 hẹn áp dụng từ 01/07/2026, nhưng Thông tư 77 (hiệu lực 01/03/2026) đã sửa nó trước ngày đó. Nhóm chốt bản sửa áp dụng từ 01/07/2026, theo lộ trình của Thông tư 50; có kiểm thử giữ quyết định này.")
 qa("Thêm một luật mới thì làm thế nào?", "Đặt file Word vào `data/raw`, khai báo trong `config/documents.json`, chạy lại bước đọc luật, rồi duyệt `can_duyet.md`. Không phải huấn luyện lại.")
 h2("Về chất lượng")
 qa("Thí nghiệm 4 kết luận gì?", "Ba cách dùng Qwen cho kết quả ngang nhau trên 40 câu: nội dung đúng 28 đến 30 câu, chênh lệch nằm trong mức ngẫu nhiên. Cách chỉ ghi số nguồn không cho kiểm tra câu trích, và đã có câu trả lời sai mà vẫn qua kiểm tra. Nên nhóm giữ cách bắt buộc trích nguyên văn. Muốn tăng độ chính xác phải sửa chỗ khác, không chỉ đổi lời nhắc.")
@@ -444,7 +444,7 @@ h2("Chạy theo đúng thứ tự")
 p("Mỗi lệnh viết sau `.venv\\Scripts\\python.exe`.")
 table([27, 45, 28], ("Việc", "Lệnh", "Dấu hiệu thành công"),
       ("Đọc luật (bước 1 đến 3)", "`-m legalrag.ingest`", "Có file trong `data/processed`"),
-      ("Kiểm thử (bước 10)", "`-m pytest -q`", "170 passed"),
+      ("Kiểm thử (bước 10)", "`-m pytest -q`", "171 passed"),
       ("Kiểm tra mô hình AI", "`tools\\check_llm.py`", "Mô hình trả lời được"),
       ("Thí nghiệm 1 (bước 4)", "`experiments\\tn1_chunking.py`", "Bảng Recall; lần đầu khoảng 8 phút"),
       ("Thí nghiệm 2 (bước 5)", "`experiments\\tn2_embedding.py`", "Cách kết hợp đạt 0,95"),

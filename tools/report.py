@@ -373,7 +373,7 @@ fill(106,
      caption("Hình 7. Phân tích tình huống: nguyên văn luật, nghĩa vụ do AI tóm tắt và điều kiện cần làm rõ"),
      picture("web_tinh_huong.png", 10, 0.42, "Trang phân tích tình huống ứng dụng Mobile Banking bị chèn mã độc"))
 fill(108,
-     para("**Kiểm thử phần mềm.** Có 170 kiểm thử tự động, đều đạt, bao gồm tách luật, hiệu lực theo ngày, tìm kiếm, kiểm chứng trích dẫn, bộ lọc đầu vào, đồ thị, so sánh phiên bản, tóm tắt, phân tích tình huống, đọc bộ câu hỏi test và API. GitHub Actions chạy lại toàn bộ kiểm thử mỗi lần đẩy mã, rồi dựng ảnh Docker và mở thử trang web trong container."),
+     para("**Kiểm thử phần mềm.** Có 171 kiểm thử tự động, đều đạt, bao gồm tách luật, hiệu lực theo ngày, tìm kiếm, kiểm chứng trích dẫn, bộ lọc đầu vào, đồ thị, so sánh phiên bản, tóm tắt, phân tích tình huống, đọc bộ câu hỏi test và API. GitHub Actions chạy lại toàn bộ kiểm thử mỗi lần đẩy mã, rồi dựng ảnh Docker và mở thử trang web trong container."),
      para("**Đánh giá hỏi đáp** với Qwen3.5-2B, trên 40 câu có căn cứ và 15 câu không có căn cứ:", after=4, keep=True),
      table([2700, 1500, 1500, 1500, 1300], [
          ["Chỉ số", "Bản 1: ghi số nguồn", "Bản 2: trích nguyên văn", "Bản hiện tại", "Mục tiêu"],
