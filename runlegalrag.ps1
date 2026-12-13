@@ -30,6 +30,10 @@ if (-not (Test-Path $py)) {
 $cfg = Get-Content -Raw -Encoding UTF8 'config\llm.json' | ConvertFrom-Json
 $baseUrl = if ($env:LEGALRAG_LLM_URL) { $env:LEGALRAG_LLM_URL } else { $cfg.base_url }
 $model = $cfg.model
+# Thiết lập nạp lấy từ config/llm.json: context, số lớp đưa lên GPU (lms nhận tỉ lệ, không nhận số lớp)
+$ctx = [int]$cfg.context_length
+$ctxShown = [math]::Ceiling($ctx / 256) * 256     # llama.cpp làm tròn context lên bội số 256: 3011 thành 3072
+$gpu = [string]::Format([Globalization.CultureInfo]::InvariantCulture, '{0:0.00}', $cfg.gpu_layers / $cfg.model_layers)
 if (Test-Url "http://127.0.0.1:$Port/api/status") {
     Write-Host "Trang web đã chạy sẵn ở cổng $Port." -ForegroundColor Yellow
     if (-not $NoBrowser) { Start-Process "http://127.0.0.1:$Port" }
@@ -50,20 +54,23 @@ if (Test-Url "$baseUrl/models") {
     Write-Host 'Đã bật máy chủ LM Studio.'
 }
 
-$loaded = (& $lms ps) -join "`n"
-if ($loaded -match [regex]::Escape($model)) {
-    Write-Host "Model $model đã được nạp."
+$loaded = @(& $lms ps) | Where-Object { $_ -match "^\s*$([regex]::Escape($model))\s" }
+if ($loaded -and ($loaded -join ' ') -match "\s$ctxShown\s") {
+    Write-Host "Model $model đã được nạp (context $ctx)."
 } else {
+    if ($loaded) {
+        Write-Host "Model $model đang nạp với thiết lập khác: gỡ ra để nạp lại." -ForegroundColor Yellow
+        & $lms unload $model
+    }
     $free = Get-FreeGB
-    Write-Host "Bộ nhớ trống: $free GB. Model cần khoảng 2 GB."
+    Write-Host "Bộ nhớ trống: $free GB. Model cần khoảng 1,4 GB."
     if ($free -lt 2) {
         Stop-Run 'Không đủ bộ nhớ để nạp model. Hãy đóng bớt ứng dụng (trình duyệt, Zalo, ...) rồi chạy lại.'
     }
-    Write-Host "Đang nạp $model (context 3072), có thể mất 1 phút..."
-    & $lms load $model --context-length 3072
+    Write-Host "Đang nạp $model (context $ctx, $($cfg.gpu_layers)/$($cfg.model_layers) lớp lên GPU), có thể mất 1 phút..."
+    & $lms load $model --context-length $ctx --gpu $gpu --yes
     if ($LASTEXITCODE -ne 0) { Stop-Run "Nạp model $model không thành công. Xem thông báo của LM Studio ở trên." }
 }
-
 # ---- 3. Trang web
 Write-Step 'Bật trang web'
 $env:HF_HOME = Join-Path $PSScriptRoot 'models'

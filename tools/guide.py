@@ -308,7 +308,7 @@ table([24, 76], ("Thuật ngữ", "Nói bằng lời đơn giản"),
       ("RAG", "Tìm tài liệu liên quan trước, rồi mới cho AI trả lời dựa trên tài liệu đó."),
       ("LLM", "Mô hình ngôn ngữ lớn, loại AI sinh ra văn bản. Ở đây là Qwen3.5-2B."),
       ("2B, Q4_K_M", "2 tỉ tham số; nén xuống khoảng 4 bit mỗi tham số để file chỉ còn 1,28 GB."),
-      ("Token", "Mảnh chữ mà mô hình đọc. Mô hình được nạp để xử lý 3072 token mỗi lần, gồm cả câu trả lời."),
+      ("Token", "Mảnh chữ mà mô hình đọc. Mô hình được nạp để xử lý khoảng 3000 token mỗi lần (đặt 3011, LM Studio làm tròn thành 3072), gồm cả câu trả lời."),
       ("Embedding, vector", "Dãy số biểu diễn ý nghĩa của câu. Hai câu gần nghĩa có vector gần nhau."),
       ("BM25", "Chấm điểm theo từ trùng. Từ càng hiếm trong kho thì điểm càng cao; đoạn dài bị giảm điểm."),
       ("Recall@5", "Tỉ lệ câu hỏi có đáp án nằm trong 5 đoạn đầu. 95% là 38 trên 40 câu."),
@@ -327,7 +327,7 @@ code('''# 1. Bật máy chủ AI, xem mô hình đã nạp chưa
 & "$env:USERPROFILE\\.lmstudio\\bin\\lms.exe" ps
 
 # 2. Chỉ chạy nếu lệnh trên không liệt kê qwen3.5-2b
-& "$env:USERPROFILE\\.lmstudio\\bin\\lms.exe" load qwen3.5-2b --context-length 3072
+& "$env:USERPROFILE\\.lmstudio\\bin\\lms.exe" load qwen3.5-2b --context-length 3011 --gpu 0.42
 
 # 3. Mở trang web, giữ nguyên cửa sổ này
 .\\.venv\\Scripts\\python.exe -m legalrag.web''')
@@ -438,8 +438,8 @@ py -3.12 -m venv .venv
 # Tải mô hình embedding vào thư mục models
 $env:HF_HOME = "$PWD\\models"
 .\\.venv\\Scripts\\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download('bkai-foundation-models/vietnamese-bi-encoder')"''')
-ul("Trong LM Studio: tải `unsloth/Qwen3.5-2B-GGUF`, bản **Q4_K_M**; nạp với context 3072; bật máy chủ ở cổng 1234.",
-   "Kiểm tra tên mô hình trong LM Studio trùng với `model` trong `config/llm.json`. Số `context_length` trong file này chỉ để ghi chú.")
+ul("Trong LM Studio: tải `unsloth/Qwen3.5-2B-GGUF`, bản **Q4_K_M**; nạp với context 3011 và GPU Offload 10 lớp (máy GPU 3 GB); bật máy chủ ở cổng 1234. Cách nhanh hơn: chạy `runlegalrag.ps1`, script tự nạp đúng thiết lập.",
+   "Kiểm tra tên mô hình trong LM Studio trùng với `model` trong `config/llm.json`. Script `runlegalrag.ps1` đọc `context_length` và `gpu_layers` trong file này để nạp mô hình.")
 h2("Chạy theo đúng thứ tự")
 p("Mỗi lệnh viết sau `.\\.venv\\Scripts\\python.exe`.")
 table([27, 45, 28], ("Việc", "Lệnh", "Dấu hiệu thành công"),

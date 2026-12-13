@@ -85,11 +85,11 @@ No linter is configured. `tracking.record(name)` turns `experiments/results/<nam
 
 ## Local LLM
 
-LM Studio serves `qwen3.5-2b` (`unsloth/Qwen3.5-2B-GGUF`, Q4_K_M) at `http://localhost:1234/v1`. All settings live in `config/llm.json`; read them from there rather than hardcoding. If nothing answers on port 1234, run `& "$env:USERPROFILE\.lmstudio\bin\lms.exe" server start --port 1234` (`lms ps` shows whether the model is loaded; if not, `lms load qwen3.5-2b --context-length 3072`).
+LM Studio serves `qwen3.5-2b` (`unsloth/Qwen3.5-2B-GGUF`, Q4_K_M) at `http://localhost:1234/v1`. All settings live in `config/llm.json`; read them from there rather than hardcoding. If nothing answers on port 1234, run `& "$env:USERPROFILE\.lmstudio\bin\lms.exe" server start --port 1234` (`lms ps` shows whether the model is loaded; if not, `lms load qwen3.5-2b --context-length 3011 --gpu 0.42`).
 
 - The team keeps Qwen3.5-2B because of hardware limits (decided 12/12/2026). Improve retrieval, prompting and checks in code instead of proposing a larger model.
 - Send `"reasoning_effort": "none"` (in `extra_body`) with every request. Otherwise the model spends the whole token budget on reasoning and returns an empty answer.
-- `context_length` in the file only records a setting made in LM Studio; changing it has no effect. The model is actually loaded with 3072 tokens, so everything sent to it must fit: `qa.Index.search()` enforces `MAX_CONTEXT_WORDS`.
+- `runlegalrag.ps1` loads the model with `context_length` (3011) and `gpu_layers`/`model_layers` (10 of 24 layers on the GPU; `lms load --gpu` takes a ratio) from the file; the Python code does not read them. llama.cpp rounds the context up to a multiple of 256, so the model actually holds 3072 tokens and everything sent to it must fit: `qa.Index.search()` enforces `MAX_CONTEXT_WORDS`.
 - The model finds the right facts but gets citations wrong (e.g. "khoản 11, mục d" for khoản 11). Build citations in code from node IDs with `versions.citation()`, never from model output.
 - The machine has 8 GB RAM and a GTX 1050 3 GB, and often runs out of memory. Check free commit memory before loading the LLM or the embedding model, and ask the user to close apps rather than closing them yourself. Embedding load failure shows as OS error 1455.
 

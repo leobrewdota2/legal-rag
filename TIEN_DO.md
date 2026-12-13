@@ -78,7 +78,7 @@ $env:HF_HOME = "$PWD\models"
 
 **LM Studio:**
 1. Tải mô hình `unsloth/Qwen3.5-2B-GGUF`, bản Q4_K_M.
-2. Nạp với context 3072 và bật server ở cổng 1234. Bằng dòng lệnh (`lms` nằm ở `%USERPROFILE%\.lmstudio\bin`): `lms server start --port 1234`, rồi `lms load qwen3.5-2b --context-length 3072`.
+2. Nạp với context 3011 và 10/24 lớp lên GPU (thiết lập ghi trong `config/llm.json`; `runlegalrag.ps1` tự làm), rồi bật server ở cổng 1234. Bằng dòng lệnh (`lms` nằm ở `%USERPROFILE%\.lmstudio\bin`): `lms server start --port 1234`, rồi `lms load qwen3.5-2b --context-length 3011 --gpu 0.42`.
 3. Kiểm tra bằng `.\.venv\Scripts\python.exe tools\check_llm.py`.
 
 **Chạy:**

@@ -14,7 +14,7 @@ Script tự làm lần lượt:
 
 1. Kiểm tra `.venv`. Nếu trang web đã chạy sẵn thì chỉ mở trình duyệt.
 2. Bật máy chủ LM Studio ở cổng 1234 nếu chưa bật.
-3. Nạp `qwen3.5-2b` (context 3072) nếu chưa nạp. Trước khi nạp, script kiểm tra RAM trống; dưới 2 GB thì dừng và nhắc đóng bớt ứng dụng.
+3. Nạp `qwen3.5-2b` nếu chưa nạp, với context 3011 và 10/24 lớp lên GPU (đổi trong `config/llm.json`). Nếu model đang nạp với context khác thì gỡ ra nạp lại. Trước khi nạp, script kiểm tra RAM trống; dưới 2 GB thì dừng và nhắc đóng bớt ứng dụng.
 4. Bật trang web, tự mở http://127.0.0.1:8000 khi sẵn sàng (thường 30 đến 90 giây). RAM trống dưới 1,5 GB thì tự chuyển sang chế độ chỉ tìm theo từ khóa và báo trên màn hình.
 
 Giữ cửa sổ PowerShell mở trong lúc dùng. Bấm **Ctrl+C** để tắt trang.
@@ -50,10 +50,10 @@ Sau Ctrl+C, Qwen vẫn nằm trong LM Studio. Muốn trả lại RAM:
 Nếu `ps` không có `qwen3.5-2b`:
 
 ```powershell
-& "$env:USERPROFILE\.lmstudio\bin\lms.exe" load qwen3.5-2b --context-length 3072
+& "$env:USERPROFILE\.lmstudio\bin\lms.exe" load qwen3.5-2b --context-length 3011 --gpu 0.42
 ```
 
-Hoặc trong cửa sổ LM Studio: tab Developer, bật Start Server, chọn model qwen3.5-2b với context 3072.
+Hoặc trong cửa sổ LM Studio: tab Developer, bật Start Server, chọn model qwen3.5-2b, tab Load: Context Length 3011, GPU Offload 10.
 
 **Bước 2: Trang web**
 
