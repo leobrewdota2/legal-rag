@@ -191,21 +191,16 @@ def create_app(library=None, chat=None) -> FastAPI:
                 "lines": versions.render(doc.nodes, n.id, day).split("\n")}
 
     @app.get("/api/compare")
-    def compare_versions(doc: str, old: datetime.date, new: datetime.date):
-        """Điều, khoản, phụ lục của một văn bản khác nhau giữa hai ngày."""
-        if doc not in lib.cfg:
+    def compare_documents(a: str, b: str):
+        """So sánh hai văn bản trong kho: trước và sau sửa đổi, hoặc ghép điều tương ứng."""
+        if a not in lib.cfg or b not in lib.cfg:
             raise HTTPException(404, "Không có văn bản này trong kho.")
         try:
-            changes = compare.diff(lib.cfg, lib.docs, doc, old.isoformat(), new.isoformat())
+            r = compare.between(lib.cfg, lib.docs, a, b, _today())
         except ValueError as e:
             raise HTTPException(400, str(e)) from e
-        return {"name": lib.cfg[doc]["name"], "old": old.isoformat(), "new": new.isoformat(), "changes": changes}
-
-    @app.get("/api/pairs")
-    def article_pairs(old: str, new: str):
-        """Điều tương ứng giữa hai văn bản khác nhau, ghép theo tên điều."""
-        if old not in lib.cfg or new not in lib.cfg or old == new:
-            raise HTTPException(404, "Cần hai văn bản khác nhau trong kho.")
+        if r["mode"] == "sua_doi":
+            return {**r, "base_name": lib.cfg[r["base"]]["name"], "amender_name": lib.cfg[r["amender"]]["name"]}
 
         def cite(side):
             if not side:
@@ -213,8 +208,9 @@ def create_app(library=None, chat=None) -> FastAPI:
             key = side["node"].split("/")[0]
             node = next(n for n in lib.docs[key].nodes if n.id == side["node"])
             return {**side, "citation": versions.citation(lib.docs[key].nodes, node, lib.cfg[key]["name"])}
-        return {"old": lib.cfg[old]["name"], "new": lib.cfg[new]["name"],
-                "pairs": [{**p, "old": cite(p["old"]), "new": cite(p["new"])} for p in compare.pairs(lib.cfg, lib.docs, old, new)]}
+        return {**r, "old": lib.cfg[r["old_key"]]["name"], "new": lib.cfg[r["new_key"]]["name"],
+                "pairs": [{**p, "old": cite(p["old"]), "new": cite(p["new"])} for p in r["pairs"]],
+                "unmatched": [cite(u) for u in r["unmatched"]]}
 
     return app
 

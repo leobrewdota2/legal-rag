@@ -15,12 +15,12 @@ Cập nhật: 13/12/2026, commit `d5a4a0b`. Ai làm xong một việc trong mụ
 | Đồ thị dẫn chiếu giữa các khoản (GraphRAG) | Xong | `src/legalrag/retrieval/graph.py` |
 | Hỏi đáp có trích dẫn, kiểm tra trích dẫn bằng code | Xong, chất lượng chưa đạt mục tiêu | `src/legalrag/qa.py` |
 | Bộ lọc đầu vào (che số cá nhân, chặn câu điều khiển AI) | Xong | `src/legalrag/guard.py` |
-| Web 4 tab: hỏi đáp, phân tích tình huống, tóm tắt, so sánh văn bản | Xong | `src/legalrag/web.py`, `src/legalrag/static/index.html` |
+| Web 4 tab: hỏi đáp, phân tích tình huống, tóm tắt, so sánh hai văn bản bất kỳ trong kho | Xong | `src/legalrag/web.py`, `src/legalrag/static/index.html` |
 | Thí nghiệm TN1 đến TN4 | Xong | `experiments/` |
 | Docker, CI trên GitHub Actions | Xong, CI xanh | `Dockerfile`, `.github/workflows/ci.yml` |
 | MLflow ghi kết quả thí nghiệm | Xong | `src/legalrag/tracking.py` |
 | Kiểm thử hồi quy với Qwen thật | Xong, chạy tay | `experiments/regression.py` |
-| 174 kiểm thử tự động | Đạt | `tests/` |
+| 176 kiểm thử tự động | Đạt | `tests/` |
 | Kế hoạch, WBS, báo cáo, hướng dẫn bảo vệ | Có bản nháp, còn ô trống | 4 file `LegalRAG_*` ở thư mục gốc |
 
 ## 2. Số liệu hiện tại (bộ dev, chưa phải số chính thức)
@@ -73,7 +73,7 @@ py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r tools\requirements.txt -e ".[dev,mlflow]"
 $env:HF_HOME = "$PWD\models"
 .venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download('bkai-foundation-models/vietnamese-bi-encoder')"
-.venv\Scripts\python.exe -m pytest -q          # phải ra "174 passed"
+.venv\Scripts\python.exe -m pytest -q          # phải ra "176 passed"
 ```
 
 **LM Studio:**
@@ -105,4 +105,4 @@ Máy hết bộ nhớ thì lúc nạp embedding báo lỗi OS 1455. Khi đó đ�
 |---|---|
 | 11/12/2026 | Kế hoạch, dữ liệu 6 văn bản, bộ đọc luật; cấu hình Qwen qua LM Studio |
 | 12/12/2026 | Tìm kiếm kết hợp, hỏi đáp có trích dẫn, TN1 đến TN4, web, đồ thị dẫn chiếu, so sánh phiên bản, bộ lọc đầu vào, tóm tắt, phân tích tình huống, Docker và CI, báo cáo và hướng dẫn bảo vệ, phân vai 5 thành viên |
-| 13/12/2026 | MLflow, kiểm thử hồi quy với Qwen, chốt ngày áp dụng điểm c khoản 5 Điều 11 TT 50, sửa 4 lỗi chính tả TT 77, nhóm so xong toàn văn TT 77, mẫu và công cụ chấm bộ tình huống |
+| 13/12/2026 | MLflow, kiểm thử hồi quy với Qwen, chốt ngày áp dụng điểm c khoản 5 Điều 11 TT 50, sửa 4 lỗi chính tả TT 77, nhóm so xong toàn văn TT 77, mẫu và công cụ chấm bộ tình huống, so sánh hai văn bản bất kỳ trong kho |

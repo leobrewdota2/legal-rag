@@ -1,4 +1,5 @@
-"""So sánh hai phiên bản của một văn bản theo ngày, và ghép điều tương ứng giữa hai luật khác nhau.
+"""So sánh hai văn bản bất kỳ trong kho (between): văn bản gốc trước và sau văn bản sửa đổi nó, hoặc ghép điều tương ứng
+giữa hai văn bản khác nhau.
 
 Không dùng AI: phiên bản cũ và mới của từng khoản đã có sẵn trong cây điều khoản (versions.amend), nên chỉ cần đối chiếu.
 """
@@ -101,16 +102,25 @@ def diff(cfg, docs, key: str, old: str, new: str) -> list[dict]:
     return [c for c in out if not any(c["node"].startswith(w + "/") and c["kind"] != CHANGED for w in whole)]
 
 
-def _last_day(cfg_doc) -> str:
-    if cfg_doc.get("valid_to"):
+def _day(cfg_doc, today: str) -> str:
+    """Ngày đại diện cho một văn bản: hôm nay nếu đang có hiệu lực, ngày cuối nếu đã hết, ngày đầu nếu chưa tới."""
+    if cfg_doc["valid_from"] > today:
+        return cfg_doc["valid_from"]
+    if cfg_doc.get("valid_to") and cfg_doc["valid_to"] <= today:
         return (datetime.date.fromisoformat(cfg_doc["valid_to"]) - datetime.timedelta(days=1)).isoformat()
-    return datetime.date.today().isoformat()
+    return today
 
 
-def pairs(cfg, docs, old_key: str, new_key: str) -> list[dict]:
-    """Ghép mỗi điều của văn bản mới với điều cùng chủ đề của văn bản cũ, theo tên điều. Chỉ là gợi ý: hai luật khác nhau
+def _body(nodes, node, day: str) -> list[str]:
+    """Nguyên văn một điều tại một ngày, bỏ dòng tên điều (số điều của hai văn bản thường khác nhau)."""
+    return versions.render(nodes, node.id, day).split("\n")[1:]
+
+
+def pairs(cfg, docs, old_key: str, new_key: str, today: str | None = None) -> list[dict]:
+    """Ghép mỗi điều của văn bản mới với điều cùng chủ đề của văn bản cũ, theo tên điều. Chỉ là gợi ý: hai văn bản khác nhau
     có thể tách, gộp hoặc đổi nội dung điều dù tên giống nhau."""
-    old_day, new_day = _last_day(cfg[old_key]), cfg[new_key]["valid_from"]
+    today = today or datetime.date.today().isoformat()
+    old_day, new_day = _day(cfg[old_key], today), _day(cfg[new_key], today)
 
     def articles(key, day):
         return [n for n in docs[key].nodes if n.type == "dieu" and versions.in_force(n, day)]
@@ -124,8 +134,49 @@ def pairs(cfg, docs, old_key: str, new_key: str) -> list[dict]:
             return 1.0 if a.startswith(b) or b.startswith(a) else difflib.SequenceMatcher(None, a, b).ratio()
         scored = [(score(o), o) for o in old if o.title.lower().split()[:2] == head]
         score, match = max(scored, key=lambda x: x[0], default=(0, None))
+        if not match or score < MIN_TITLE_MATCH:
+            match = None
+        ta = _body(docs[old_key].nodes, match, old_day) if match else []
+        tb = _body(docs[new_key].nodes, n, new_day)
         out.append({"new": {"node": n.id, "number": n.number, "title": n.title, "date": new_day},
-                    "old": {"node": match.id, "number": match.number, "title": match.title, "date": old_day}
-                    if match and score >= MIN_TITLE_MATCH else None,
-                    "score": round(score, 2)})
+                    "old": {"node": match.id, "number": match.number, "title": match.title, "date": old_day} if match else None,
+                    "score": round(score, 2), "same": bool(match) and ta == tb,
+                    "diff": word_diff("\n".join(ta), "\n".join(tb)) if match else []})
     return out
+
+
+def unmatched(cfg, docs, old_key: str, pairs_: list[dict], today: str | None = None) -> list[dict]:
+    """Các điều của văn bản cũ không được ghép với điều nào của văn bản mới."""
+    day = _day(cfg[old_key], today or datetime.date.today().isoformat())
+    used = {p["old"]["node"] for p in pairs_ if p["old"]}
+    return [{"node": n.id, "number": n.number, "title": n.title, "date": day} for n in docs[old_key].nodes
+            if n.type == "dieu" and versions.in_force(n, day) and n.id not in used]
+
+
+def amendment(cfg, docs, amender: str) -> dict:
+    """Văn bản gốc trước và sau văn bản sửa đổi: chỉ các thay đổi do văn bản sửa đổi gây ra, từ ngày trước khi nó có hiệu lực
+    đến ngày phần cuối cùng của nó bắt đầu áp dụng."""
+    base, name = cfg[amender]["amends"], cfg[amender]["name"]
+    start = cfg[amender]["valid_from"]
+    old = (datetime.date.fromisoformat(start) - datetime.timedelta(days=1)).isoformat()
+    new = max(n.valid_from for n in docs[amender].nodes if n.valid_from)
+    changes = diff(cfg, docs, base, old, new)
+    own = [c for c in changes if name in c["by"]]
+    return {"base": base, "amender": amender, "old": old, "new": new, "changes": own, "other": len(changes) - len(own)}
+
+
+def between(cfg, docs, a: str, b: str, today: str | None = None) -> dict:
+    """So sánh hai văn bản bất kỳ trong kho. Nếu một văn bản sửa đổi văn bản kia thì so văn bản gốc trước và sau khi sửa;
+    nếu không thì ghép điều tương ứng theo tên, văn bản có hiệu lực trước là văn bản cũ."""
+    if a == b:
+        raise ValueError("Hãy chọn hai văn bản khác nhau.")
+    for x, y in ((a, b), (b, a)):
+        if cfg[x].get("amends") == y:
+            return {"mode": "sua_doi", **amendment(cfg, docs, x)}
+    for x, y in ((a, b), (b, a)):
+        if cfg[x].get("amends"):
+            raise ValueError(f"{cfg[x]['name']} là văn bản sửa đổi {cfg[cfg[x]['amends']]['name']}: "
+                             f"chỉ so sánh được với văn bản đó.")
+    old, new = sorted((a, b), key=lambda k: cfg[k]["valid_from"])
+    p = pairs(cfg, docs, old, new, today)
+    return {"mode": "ghep", "old_key": old, "new_key": new, "pairs": p, "unmatched": unmatched(cfg, docs, old, p, today)}
