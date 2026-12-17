@@ -17,7 +17,15 @@ Cập nhật: 17/12/2026, sau khi chấm bộ 100 câu. Ai làm xong một việ
 
 Chi tiết và lý do thấp hơn bộ dev: `experiments/README.md`. **Không chỉnh hệ thống theo bộ này.**
 
-**Bộ tình huống:** `data/eval/tinh_huong.xlsx` có 20 mô tả nhưng chưa điền Loại, Điều khoản áp dụng, Nghĩa vụ chính, người soạn. Điền xong thì chạy `experiments\case_test.py kiem-tra`, rồi `chay` một lần (cần LM Studio và ít nhất 2 GB RAM trống: tắt Zalo, Chrome trước).
+**Bộ tình huống:** 20 tình huống của nhóm đã chạy **một lần** ngày 17/12, kết quả ở `experiments/results/case_test.xlsx`. **Không chạy lại.** Số máy tự tính, chưa chấm nội dung:
+
+| Chỉ số | Kết quả |
+|---|---|
+| Tìm đủ mọi căn cứ trong 5 khoản | 7/20 (một điều khoản 7/14, nhiều điều khoản 0/6) |
+| Tìm thấy ít nhất một căn cứ | 12/20 |
+| 95% tình huống trong | 27 giây (lâu nhất 45 giây) |
+
+Còn: chấm 12 tình huống (cột Nghĩa vụ và Làm rõ, ô nền vàng), tốt nhất là hai người chấm riêng; rồi chạy `experiments\case_test.py tong-hop` và đưa số vào `experiments/README.md`, báo cáo, hướng dẫn bảo vệ.
 
 **Dự án:** trợ lý hỏi đáp luật an ninh mạng ngành ngân hàng. Câu trả lời luôn kèm điều khoản trích nguyên văn. Mô hình Qwen3.5-2B chạy trên máy qua LM Studio.
 
@@ -58,7 +66,7 @@ Bộ dev 55 câu do Claude viết, chưa ai duyệt, và đã được dùng đ�
 | # | Việc | Ai | Cách làm |
 |---|---|---|---|
 | 1 | **Đọc duyệt báo cáo và hướng dẫn bảo vệ có số liệu bộ 100 câu** (quan trọng nhất) | Hiếu, cả nhóm | Hai file Word ở thư mục gốc. Chỗ nào sai thì sửa trong `tools/report.py`, `tools/guide.py` rồi dựng lại |
-| 2 | Soạn 15 đến 20 tình huống có đáp án | Tự | Điền `data/eval/tinh_huong.xlsx` (đọc trang Hướng dẫn trong file). Không dùng AI. Xong thì chạy `experiments\case_test.py kiem-tra`, rồi `chay` **đúng một lần**, hai người chấm, rồi `tong-hop` |
+| 2 | Chấm 20 tình huống đã chạy | Hai người chấm | Mở `experiments/results/case_test.xlsx`, đọc trang "Cách chấm", chấm 12 tình huống có ô nền vàng. Xong thì chạy `experiments\case_test.py tong-hop` |
 | 4 | Chạy thử Docker trên máy có Docker và LM Studio | Minh | `docker compose up --build`, mở http://127.0.0.1:8000 |
 | 5 | Thử phá bộ lọc đầu vào | Tự | Ghi các câu lách được, thêm luật vào `guard.py` |
 | 6 | Điền ô trống trong báo cáo | Hiếu | Tên nhóm, ngày nộp, ảnh, nhận xét từng người. Xem mục 6 trước khi sửa |
@@ -124,4 +132,4 @@ Máy hết bộ nhớ thì lúc nạp embedding báo lỗi OS 1455. Khi đó đ�
 | 11/12/2026 | Kế hoạch, dữ liệu 6 văn bản, bộ đọc luật; cấu hình Qwen qua LM Studio |
 | 12/12/2026 | Tìm kiếm kết hợp, hỏi đáp có trích dẫn, TN1 đến TN4, web, đồ thị dẫn chiếu, so sánh phiên bản, bộ lọc đầu vào, tóm tắt, phân tích tình huống, Docker và CI, báo cáo và hướng dẫn bảo vệ, phân vai 5 thành viên |
 | 13/12/2026 | MLflow, kiểm thử hồi quy với Qwen, chốt ngày áp dụng điểm c khoản 5 Điều 11 TT 50, sửa 4 lỗi chính tả TT 77, nhóm so xong toàn văn TT 77, mẫu và công cụ chấm bộ tình huống, so sánh hai văn bản bất kỳ trong kho, nhóm soạn xong bộ 100 câu kiểm tra và chạy một lần (chờ chấm), giao việc soạn bộ tình huống |
-| 17/12/2026 | Chấm xong bộ 100 câu (cả nhóm cùng chấm), ghi số liệu chính thức |
+| 17/12/2026 | Chấm xong bộ 100 câu (cả nhóm cùng chấm), ghi số liệu chính thức, đưa vào báo cáo và hướng dẫn bảo vệ; nhóm soạn xong 20 tình huống và chạy một lần (chờ chấm) |
