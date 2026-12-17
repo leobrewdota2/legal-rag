@@ -57,7 +57,7 @@ Bộ dev 55 câu do Claude viết, chưa ai duyệt, và đã được dùng đ�
 
 | # | Việc | Ai | Cách làm |
 |---|---|---|---|
-| 1 | **Đọc duyệt báo cáo và hướng dẫn bảo vệ có số liệu bộ 100 câu** (quan trọng nhất) | Hiếu, cả nhóm | Hai file Word ở thư mục gốc. Chỗ nào sai thì sửa trong 	ools/report.py, 	ools/guide.py rồi dựng lại |
+| 1 | **Đọc duyệt báo cáo và hướng dẫn bảo vệ có số liệu bộ 100 câu** (quan trọng nhất) | Hiếu, cả nhóm | Hai file Word ở thư mục gốc. Chỗ nào sai thì sửa trong `tools/report.py`, `tools/guide.py` rồi dựng lại |
 | 2 | Soạn 15 đến 20 tình huống có đáp án | Tự | Điền `data/eval/tinh_huong.xlsx` (đọc trang Hướng dẫn trong file). Không dùng AI. Xong thì chạy `experiments\case_test.py kiem-tra`, rồi `chay` **đúng một lần**, hai người chấm, rồi `tong-hop` |
 | 4 | Chạy thử Docker trên máy có Docker và LM Studio | Minh | `docker compose up --build`, mở http://127.0.0.1:8000 |
 | 5 | Thử phá bộ lọc đầu vào | Tự | Ghi các câu lách được, thêm luật vào `guard.py` |
