@@ -93,7 +93,7 @@ Cột v4 là bản hiện tại, chạy lại toàn bộ với model (`results/q
 
 ## Bộ 100 câu kiểm tra của nhóm (chạy 13/12/2026, chấm 17/12/2026)
 
-100 câu do nhóm soạn, không dùng để chỉnh hệ thống: 54 câu một điều khoản, 16 câu nhiều điều khoản, 30 câu không có căn cứ. Chạy **một lần** bằng `qa_test.py chay`, kết quả ở `results/qa_test.xlsx`. Đây là số liệu chính thức.
+100 câu hỏi sưu tầm từ trang pháp luật, mục hỏi đáp của ngân hàng, MoMo và báo chí, không dùng để chỉnh hệ thống. Căn cứ và đáp án do Claude tra, sau đó cả nhóm đối chiếu với văn bản luật. Gồm 54 câu một điều khoản, 16 câu nhiều điều khoản, 30 câu không có căn cứ. Chạy **một lần** bằng `qa_test.py chay`, kết quả ở `results/qa_test.xlsx`. Đây là số liệu chính thức.
 
 | Chỉ số | Kết quả | Mục tiêu | Đạt? |
 |---|---|---|---|
@@ -107,7 +107,7 @@ Cột v4 là bản hiện tại, chạy lại toàn bộ với model (`results/q
 - 70 câu có căn cứ gồm: 11 đúng, 19 đúng một phần, 15 sai, 23 từ chối nhầm, 2 lỗi do câu trả lời bị cắt vì vượt `max_tokens`.
 - Dẫn đúng căn cứ nhóm ghi: 23/45 câu đã trả lời.
 - Tìm đủ căn cứ: 41/54 câu một điều khoản, 5/16 câu nhiều điều khoản. Trong 46 câu đã tìm đủ căn cứ vẫn chỉ có 9 câu trả lời đúng, nên phần đọc và trả lời của model 2B cũng yếu, không chỉ phần tìm kiếm.
-- 18 câu có căn cứ do người chưa đọc luật đặt: tìm đủ 6/18, trả lời đúng 1/18.
+- 18 câu có căn cứ lấy từ hỏi đáp của ngân hàng, MoMo và báo chí (cột "Người đặt đã đọc luật?" ghi "Không"): tìm đủ 6/18, trả lời đúng 1/18.
 - **Cách chấm:** cả nhóm cùng ngồi chấm và thống nhất một kết quả. Không có hai lượt chấm độc lập như dự định ban đầu, nên không có tỉ lệ đồng thuận.
 - Thấp hơn nhiều so với bộ dev (nội dung đúng 28/40, tìm thấy 39/40). Câu dev do AI soạn sau khi đọc luật và hệ thống đã được chỉnh trên chính bộ đó. Hai bộ còn chấm khác cách: dev chấm bằng biểu thức chính quy, bộ này do người chấm.
 

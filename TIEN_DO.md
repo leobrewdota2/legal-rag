@@ -1,6 +1,6 @@
 # Tiến độ dự án LegalRAG
 
-Cập nhật: 17/12/2026, sau khi chấm bộ 100 câu. Ai làm xong một việc trong mục 3 thì sửa file này trong cùng commit.
+Cập nhật: 17/12/2026, sau khi nhận góp ý của giảng viên. Ai làm xong một việc trong mục 3 thì sửa file này trong cùng commit.
 
 **Đang dừng ở đâu (17/12/2026):** bộ 100 câu đã chạy một lần (13/12) và đã chấm xong (17/12, cả nhóm cùng chấm và thống nhất). **Không chạy lại.** Số liệu đã có trong báo cáo và hướng dẫn bảo vệ ở thư mục gốc.
 
@@ -16,6 +16,8 @@ Cập nhật: 17/12/2026, sau khi chấm bộ 100 câu. Ai làm xong một việ
 | 95% câu trả lời trong | 34 giây | ≤ 30 giây | Chưa |
 
 Chi tiết và lý do thấp hơn bộ dev: `experiments/README.md`. **Không chỉnh hệ thống theo bộ này.**
+
+**Nguồn gốc bộ 100 câu** (theo `data/eval/test.xlsx`): câu hỏi sưu tầm từ trang pháp luật, mục hỏi đáp của ngân hàng, MoMo và báo chí; căn cứ và đáp án do Claude tra, sau đó cả nhóm đối chiếu với văn bản luật. Không được nói là "nhóm tự soạn, không dùng AI".
 
 **Bộ tình huống:** 20 tình huống đã chạy một lần và chấm xong ngày 17/12 (cả nhóm cùng chấm). **Không chạy lại.**
 
@@ -65,13 +67,16 @@ Bộ dev 55 câu do Claude viết, chưa ai duyệt, và đã được dùng đ�
 
 | # | Việc | Ai | Cách làm |
 |---|---|---|---|
-| 1 | **Đọc duyệt báo cáo và hướng dẫn bảo vệ có số liệu bộ 100 câu** (quan trọng nhất) | Hiếu, cả nhóm | Hai file Word ở thư mục gốc. Chỗ nào sai thì sửa trong `tools/report.py`, `tools/guide.py` rồi dựng lại |
+| 2 | Xử lý 36 ghi chú "CẦN DUYỆT" trong `data/eval/test.xlsx` | Thoa | Kết luận từng câu rồi sửa ghi chú. Có đáp án phải sửa thì tính lại điểm, không chạy lại hệ thống |
+| 3 | Đọc duyệt báo cáo và hướng dẫn bảo vệ | Hiếu, cả nhóm | Hai file Word ở thư mục gốc. Chỗ nào sai thì sửa trong `tools/report.py`, `tools/guide.py` rồi dựng lại |
 | 4 | Chạy thử Docker trên máy có Docker và LM Studio | Minh | `docker compose up --build`, mở http://127.0.0.1:8000 |
 | 5 | Thử phá bộ lọc đầu vào | Tự | Ghi các câu lách được, thêm luật vào `guard.py` |
 | 6 | Điền ô trống trong báo cáo | Hiếu | Tên nhóm, ngày nộp, ảnh, nhận xét từng người. Xem mục 6 trước khi sửa |
-| 7 | Hỏi quy định của môn về dùng AI | Hiếu | Ghi vào báo cáo phần nào AI hỗ trợ |
+| 7 | Hỏi quy định của môn về dùng AI | Hiếu | Ghi vào báo cáo phần AI làm và phần từng thành viên làm |
 | 8 | Cải thiện tìm kiếm khi người dùng kể tình huống dài | Thoa | Ví dụ "bị tấn công gián đoạn dịch vụ" chưa ra quy định báo cáo sự cố. Sau khi sửa chạy `regression.py chay` |
 | 9 | Nâng nội dung đúng và giảm từ chối nhầm | Hiếu, Thoa | Không đổi sang mô hình lớn hơn (xem mục 4). Mỗi lần sửa chạy `regression.py chay` |
+| 10 | Làm slide theo bảy phần giảng viên góp ý | Tự, cả nhóm | Phần 2 của hướng dẫn bảo vệ: mỗi slide một thông điệp, số liệu kèm mẫu số |
+| 11 | Tập demo hai lần, quay video dự phòng | Lương | Phần 6 của hướng dẫn bảo vệ; có câu đổi ngày và câu bị từ chối |
 
 Phân vai: Hiếu (trưởng nhóm, kiến trúc, kiểm chứng trích dẫn), Minh (dữ liệu, đồ thị, LM Studio, Docker/CI), Thoa (tìm kiếm, thí nghiệm), Lương (API, web, kiểm thử tích hợp), Tự (câu hỏi đánh giá, tình huống, thử tấn công, slide và demo).
 
@@ -88,7 +93,7 @@ Phân vai: Hiếu (trưởng nhóm, kiến trúc, kiểm chứng trích dẫn), 
 
 ## 5. Cài đặt trên máy mới
 
-Windows, PowerShell. Cần Python 3.12 và Git; LM Studio chỉ cần khi hỏi mô hình. Kho GitHub là riêng tư: chủ kho phải mời thành viên vào (Settings > Collaborators) thì mới clone được.
+Windows, PowerShell. Cần Python 3.12 và Git; LM Studio chỉ cần khi hỏi mô hình. Kho GitHub đang công khai (nhóm quyết ngày 17/12/2026); muốn đẩy mã lên thì chủ kho phải mời vào ở Settings > Collaborators.
 
 ```powershell
 git clone https://github.com/leobrewdota2/legal-rag.git; cd legal-rag
@@ -130,5 +135,5 @@ Máy hết bộ nhớ thì lúc nạp embedding báo lỗi OS 1455. Khi đó đ�
 |---|---|
 | 11/12/2026 | Kế hoạch, dữ liệu 6 văn bản, bộ đọc luật; cấu hình Qwen qua LM Studio |
 | 12/12/2026 | Tìm kiếm kết hợp, hỏi đáp có trích dẫn, TN1 đến TN4, web, đồ thị dẫn chiếu, so sánh phiên bản, bộ lọc đầu vào, tóm tắt, phân tích tình huống, Docker và CI, báo cáo và hướng dẫn bảo vệ, phân vai 5 thành viên |
-| 13/12/2026 | MLflow, kiểm thử hồi quy với Qwen, chốt ngày áp dụng điểm c khoản 5 Điều 11 TT 50, sửa 4 lỗi chính tả TT 77, nhóm so xong toàn văn TT 77, mẫu và công cụ chấm bộ tình huống, so sánh hai văn bản bất kỳ trong kho, nhóm soạn xong bộ 100 câu kiểm tra và chạy một lần (chờ chấm), giao việc soạn bộ tình huống |
-| 17/12/2026 | Chấm xong bộ 100 câu (cả nhóm cùng chấm), ghi số liệu chính thức, đưa vào báo cáo và hướng dẫn bảo vệ; nhóm soạn xong 20 tình huống và chạy một lần, chấm xong |
+| 13/12/2026 | MLflow, kiểm thử hồi quy với Qwen, chốt ngày áp dụng điểm c khoản 5 Điều 11 TT 50, sửa 4 lỗi chính tả TT 77, nhóm so xong toàn văn TT 77, mẫu và công cụ chấm bộ tình huống, so sánh hai văn bản bất kỳ trong kho, có bộ 100 câu kiểm tra và chạy một lần (chờ chấm), giao việc soạn bộ tình huống |
+| 17/12/2026 | Chấm xong bộ 100 câu (cả nhóm cùng chấm), ghi số liệu chính thức, đưa vào báo cáo và hướng dẫn bảo vệ; nhóm soạn xong 20 tình huống và chạy một lần, chấm xong; giảng viên góp ý cách trình bày, viết lại hướng dẫn bảo vệ theo góp ý |
