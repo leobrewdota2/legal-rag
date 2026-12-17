@@ -242,7 +242,7 @@ for i, t in ((81, "1.1. Thông tin cơ bản"), (83, "1.2. Động lực và M�
 fill(82,
      para("Dự án xây dựng một trợ lý tiếng Việt để tra cứu quy định về an ninh mạng trong ngân hàng. Người dùng đặt câu hỏi bằng ngôn ngữ tự nhiên; hệ thống hiển thị nguyên văn điều, khoản liên quan kèm phần tóm tắt ngắn do AI viết."),
      para("Hệ thống dùng kỹ thuật RAG (Retrieval-Augmented Generation): tìm các khoản luật liên quan trước, rồi mới đưa cho mô hình ngôn ngữ trả lời. Mô hình chạy ngay trên máy nên câu hỏi không bị gửi ra ngoài."),
-     para("Báo cáo phản ánh kết quả đến ngày 12/12/2026. Những phần chưa làm được ghi rõ ở mục 1.4 và 4.2."))
+     para("Báo cáo phản ánh kết quả đến ngày 17/12/2026. Những phần chưa làm được ghi rõ ở mục 1.4 và 4.2."))
 fill(84,
      para("**Động lực.** Mô hình ngôn ngữ thường bịa số điều luật hoặc dẫn văn bản đã hết hiệu lực. Với pháp luật, một trích dẫn sai có thể khiến ngân hàng làm sai quy định."),
      para("Lĩnh vực này còn thay đổi nhanh: Luật An ninh mạng 2025 thay luật năm 2018 từ 01/07/2026, và Thông tư 77/2025 sửa Thông tư 50/2024. Cùng một câu hỏi có thể có đáp án khác nhau tùy thời điểm."),
@@ -260,11 +260,11 @@ fill(86, table([2100, 6400], [
 fill(88,
      para("Kế hoạch gồm 20 ngày làm việc, từ 14/12/2026 đến 11/01/2027. Nhóm bắt đầu sớm nên một số việc đã xong trước hạn."),
      table([2350, 3650, 2500], [
-         ["Mốc", "Công việc", "Tình trạng 12/12/2026"],
+         ["Mốc", "Công việc", "Tình trạng 17/12/2026"],
          ["Tuần 1: 14/12–18/12", "Phạm vi, thiết kế, thu thập văn bản, RAG cơ sở và API", "Xong, kể cả Docker và CI"],
-         ["Tuần 2: 21/12–25/12", "Chuẩn hóa dữ liệu, đồ thị, TN1 và TN2, màn hỏi đáp, bộ câu hỏi", "Còn bộ câu hỏi 150 câu, PhoBERT và luồng agent"],
+         ["Tuần 2: 21/12–25/12", "Chuẩn hóa dữ liệu, đồ thị, TN1 và TN2, màn hỏi đáp, bộ câu hỏi", "Đã có bộ 100 câu test; còn PhoBERT và luồng agent"],
          ["Tuần 3: 28/12–04/01", "TN3 và TN4, guardrails, các màn còn lại", "Xong TN3, TN4, bộ lọc đầu vào, các màn so sánh văn bản, tóm tắt và phân tích tình huống"],
-         ["Tuần 4: 05/01–11/01", "Đánh giá trên 100 câu test, triển khai, báo cáo", "Đã có mẫu soạn câu hỏi và công cụ chấm; nhóm chưa soạn câu hỏi"]]))
+         ["Tuần 4: 05/01–11/01", "Đánh giá trên 100 câu test, triển khai, báo cáo", "Đã chạy và chấm xong 100 câu test; còn bộ tình huống và hoàn thiện báo cáo"]]))
 
 # ---- 2. Triển khai
 fill(91,
@@ -278,7 +278,9 @@ fill(91,
          ["Thông tư 50/2024/TT-NHNN", "24", "Từ 01/01/2025"],
          ["Thông tư 77/2025/TT-NHNN (sửa Thông tư 50/2024)", "12", "Từ 01/03/2026"]]),
      para("Luật năm 2018 được giữ lại để trả lời câu hỏi về thời điểm trước 01/07/2026."),
-     para("**Câu hỏi đánh giá.** Có 40 câu cần một điều khoản, 18 câu cần hai điều khoản và 15 câu không có căn cứ trong kho. Đây là bản nháp được soạn với sự hỗ trợ của công cụ AI, nhóm chưa duyệt, nên chỉ dùng trong quá trình phát triển."))
+     para("**Câu hỏi đánh giá.** Nhóm dùng hai bộ tách biệt:", after=3, keep=True),
+     bullets("**Bộ phát triển:** 40 câu cần một điều khoản, 18 câu cần hai điều khoản và 15 câu không có căn cứ trong kho. Đây là bản nháp được soạn với sự hỗ trợ của công cụ AI, nhóm chưa duyệt, dùng để chọn cấu hình và chỉnh hệ thống.",
+             "**Bộ kiểm tra:** 100 câu do nhóm soạn, gồm 54 câu cần một điều khoản, 16 câu cần nhiều điều khoản và 30 câu không có căn cứ; 29 câu do người chưa đọc luật đặt. Bộ này chỉ chạy một lần, không dùng để chỉnh hệ thống."))
 fill(93,
      para("**Nhóm không huấn luyện mô hình mới.** Nhóm dùng mô hình có sẵn và chọn cấu hình bằng thực nghiệm, vì dữ liệu ít, máy chỉ có 8 GB RAM và card GTX 1050 3 GB, và luật thay đổi thường xuyên: với RAG chỉ cần cập nhật kho văn bản, không phải huấn luyện lại."),
      table([2100, 3000, 3400], [
@@ -374,7 +376,20 @@ fill(106,
      picture("web_tinh_huong.png", 10, 0.42, "Trang phân tích tình huống ứng dụng Mobile Banking bị chèn mã độc"))
 fill(108,
      para("**Kiểm thử phần mềm.** Có 176 kiểm thử tự động, đều đạt, bao gồm tách luật, hiệu lực theo ngày, tìm kiếm, kiểm chứng trích dẫn, bộ lọc đầu vào, đồ thị, so sánh phiên bản, tóm tắt, phân tích tình huống, đọc bộ câu hỏi test và API. GitHub Actions chạy lại toàn bộ kiểm thử mỗi lần đẩy mã, rồi dựng ảnh Docker và mở thử trang web trong container."),
-     para("**Đánh giá hỏi đáp** với Qwen3.5-2B, trên 40 câu có căn cứ và 15 câu không có căn cứ:", after=4, keep=True),
+     para("**Kết quả trên bộ kiểm tra 100 câu** (70 câu có căn cứ, 30 câu không có căn cứ), chạy một lần ngày 13/12/2026:", after=4, keep=True),
+     table([4000, 1900, 1400, 1200], [
+         ["Chỉ số", "Kết quả", "Mục tiêu", "Đạt?"],
+         ["Trích dẫn có thật, còn hiệu lực, khớp nguyên văn", "55/55 (100%)", "100%", "Đạt"],
+         ["Nội dung trả lời đúng", "11/70 (16%)", "≥ 85%", "Chưa"],
+         ["Tìm thấy đủ căn cứ trong 5 nguồn", "46/70 (66%)", "≥ 85%", "Chưa"],
+         ["Từ chối đúng câu không có căn cứ", "20/30 (67%)", "≥ 95%", "Chưa"],
+         ["Từ chối nhầm câu có căn cứ", "23/70 (33%)", "≤ 10%", "Chưa"],
+         ["95% câu trả lời trong", "34 giây", "≤ 30 giây", "Chưa"]]),
+     para("**Hệ thống mới đạt mục tiêu về trích dẫn.** Trong 70 câu có căn cứ, ngoài 11 câu đúng còn có 19 câu đúng một phần, 15 câu sai, 23 câu bị từ chối nhầm và 2 câu lỗi do câu trả lời quá dài. Phần nội dung do cả nhóm cùng chấm và thống nhất một kết quả, không phải hai người chấm độc lập."),
+     para("**Hai điểm yếu chính:**", after=3, keep=True),
+     bullets("**Tìm kiếm với câu khó:** tìm đủ căn cứ ở 41/54 câu cần một điều khoản nhưng chỉ 5/16 câu cần nhiều điều khoản. Với 18 câu có căn cứ do người chưa đọc luật đặt, chỉ tìm đủ 6 câu.",
+             "**Mô hình nhỏ đọc hiểu kém:** trong 46 câu đã tìm đủ căn cứ, chỉ 9 câu được trả lời đúng."),
+     para("**Kết quả trên bộ phát triển** với Qwen3.5-2B, 40 câu có căn cứ và 15 câu không có căn cứ, dùng để so các phiên bản hệ thống:", after=4, keep=True),
      table([2700, 1500, 1500, 1500, 1300], [
          ["Chỉ số", "Bản 1: ghi số nguồn", "Bản 2: trích nguyên văn", "Bản hiện tại", "Mục tiêu"],
          ["Nội dung đúng", "Chưa đo", "23/40", "28/40 (70%)", "≥ 85%"],
@@ -382,12 +397,12 @@ fill(108,
          ["Từ chối đúng", "12/15", "14/15", "14/15 (93%)", "≥ 95%"],
          ["Từ chối nhầm", "1/40", "8/40", "6/40 (15%)", "≤ 10%"],
          ["95% câu trả lời trong", "20,4 giây", "17,2 giây", "18,1 giây", "≤ 30 giây"]]),
-     para("**Trong bảng này, hệ thống mới đạt mục tiêu về thời gian.** Số câu \"nội dung đúng\" được chấm tự động nên chỉ là ước lượng. Các số này có thể cao hơn thực tế vì hệ thống được chỉnh trên chính bộ câu hỏi đó."),
+     para("Số liệu trên bộ phát triển cao hơn nhiều so với bộ kiểm tra. Bộ phát triển do AI soạn sau khi đọc luật và hệ thống được chỉnh trên chính bộ đó. Cách chấm cũng khác: bộ phát triển chấm tự động bằng mẫu chữ, bộ kiểm tra do người chấm. Vì vậy chất lượng của hệ thống phải lấy theo bộ kiểm tra."),
      para("**Các cải tiến đã làm:**", after=3, keep=True),
      bullets("**Bắt buộc trích nguyên văn** (bản 2): số câu trả lời bịa khi không có căn cứ giảm từ 3 xuống 1, nhưng từ chối nhầm tăng từ 1 lên 8.",
              "**Sửa bộ đọc câu trả lời và đưa kèm dòng cha** (bản hiện tại): từ chối nhầm còn 6, nội dung đúng tăng từ 23 lên 28. Ví dụ, dòng \"tối đa 02 phút\" luôn đi kèm dòng cho biết đó là loại OTP nào.",
              "**Đã thử và bỏ:** cho mô hình trích nhiều câu; dẫn đúng giảm còn 26/40."),
-     para("**Lỗi còn lại** chủ yếu do mô hình nhỏ đọc sai, vì 39 trong 40 câu đã tìm ra đúng điều luật. Ví dụ, hệ thống trả lời SMS OTP có hiệu lực 02 phút (đúng là 05 phút), do lấy nhầm quy định của Soft OTP."))
+     para("**Ví dụ lỗi đọc sai** trên bộ phát triển: hệ thống trả lời SMS OTP có hiệu lực 02 phút (đúng là 05 phút), do lấy nhầm quy định của Soft OTP."))
 
 # ---- 4. Tác động
 fill(112,
@@ -399,20 +414,20 @@ fill(112,
              "Đóng gói bằng Docker; CI trên GitHub Actions chạy kiểm thử và dựng thử ảnh Docker mỗi lần đẩy mã.",
              "Mọi lần chạy thí nghiệm TN1 đến TN4 và chấm hỏi đáp được ghi vào MLflow để so sánh các cấu hình; mỗi lần sửa lời nhắc có kiểm thử hồi quy với Qwen thật, báo từng câu tốt lên hay xấu đi.",
              "Đủ năm chức năng theo yêu cầu: hỏi đáp, tra điều luật, so sánh, tóm tắt và phân tích tình huống.",
-             "Recall@5 đạt 95% trên bộ câu hỏi phát triển, vượt mục tiêu 85%."),
+             "Có bộ 100 câu kiểm tra tách biệt với bộ dùng để chỉnh hệ thống, cho biết chất lượng thật và chỗ cần sửa: 55/55 câu trả lời có trích dẫn khớp nguyên văn, nhưng nội dung mới đúng 11/70 câu."),
      para("**Lợi ích.** Bộ phận CNTT, an toàn thông tin và tuân thủ tìm được quy định bằng câu hỏi thông thường và tự kiểm tra được căn cứ. Câu hỏi được xử lý trên máy, không gửi ra ngoài. Hệ thống chỉ hỗ trợ tra cứu, không thay thế tư vấn của luật sư."))
 fill(114,
-     bullets("**Đánh giá lại khách quan:** nhờ người chưa đọc luật đặt câu hỏi, rồi đo trên bộ 100 câu test riêng. Mẫu soạn câu hỏi và công cụ chấm đã có. Đây là việc quan trọng nhất.",
+     bullets("**Cải thiện tìm kiếm cho câu cần nhiều điều khoản:** bộ kiểm tra mới tìm đủ 5/16 câu. Có thể thử đưa khoản được dẫn chiếu từ đồ thị vào nguồn (TN3 cho thấy có ích với loại câu này). Sau khi sửa cần một bộ kiểm tra mới, do hai người chấm độc lập.",
              "**Nâng độ chính xác của câu trả lời:** TN4 cho thấy đổi lời nhắc không đủ; cần giảm từ chối nhầm và giúp mô hình chọn đúng dòng trong nguồn.",
              "**Thử phá bộ lọc đầu vào:** bộ lọc theo luật có thể bị lách bằng cách diễn đạt khác; cần một nhóm người thử tấn công và bổ sung luật.",
              "**Chấm tóm tắt và phân tích tình huống:** cần bộ tình huống do nhóm soạn; tìm kiếm theo lời kể còn yếu (tình huống bị tấn công làm gián đoạn dịch vụ chưa tìm ra quy định về báo cáo sự cố).",
              "**Vận hành:** kiểm thử hồi quy với Qwen thật đang chạy tay trên máy nhóm (`experiments/regression.py`); có thể gắn vào CI bằng runner tự host trên một máy có LM Studio.",
-             "**Dữ liệu:** đối chiếu Thông tư 77/2025 với bản gốc và theo dõi văn bản thay thế Thông tư 09/2020."))
+             "**Dữ liệu:** theo dõi văn bản thay thế Thông tư 09/2020."))
 
 # ---- 5. Kết luận
 fill(116,
      para("Dự án cho thấy có thể xây dựng trợ lý tra cứu luật trên máy cấu hình thấp mà vẫn kiểm soát được trích dẫn. Cách làm hiệu quả nhất là giao cho mã lệnh những việc cần chính xác (tìm kiếm, hiệu lực, trích dẫn), còn mô hình ngôn ngữ chỉ tóm tắt."),
-     para("Hạn chế lớn nhất là mô hình nhỏ vẫn có thể hiểu sai điều luật dù dẫn đúng. Vì vậy hệ thống luôn đưa nguyên văn luật lên trước để người dùng tự đối chiếu."),
+     para("Hạn chế lớn nhất là phần trả lời: trên 100 câu kiểm tra, mọi trích dẫn đều có thật nhưng chỉ 11/70 câu có căn cứ được trả lời đúng hoàn toàn. Hệ thống hiện phù hợp để tra cứu, chưa đủ tin cậy để trả lời thay người đọc luật. Vì vậy hệ thống luôn đưa nguyên văn luật lên trước để người dùng tự đối chiếu."),
      gap())
 rows = [r for r in body[119].iter(qn("w:tr"))]
 for tr, n in zip(rows[1:6], MEMBERS):

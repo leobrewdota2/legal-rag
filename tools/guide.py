@@ -208,8 +208,8 @@ box("“Nhân viên ngân hàng muốn biết một quy định về an ninh m�
     "Nếu hỏi AI thông thường, AI có thể bịa ra điều luật.\n"
     "Nhóm em xây một trợ lý tra cứu chạy hoàn toàn trên máy cá nhân. Người dùng hỏi bằng tiếng Việt và chọn ngày áp dụng. Hệ thống tìm các khoản luật còn hiệu lực ngày đó, "
     "cho AI tóm tắt, rồi dùng mã lệnh kiểm tra câu AI trích có thật trong luật hay không. Không đạt thì hệ thống từ chối trả lời.\n"
-    "Trên bộ câu thử, phần tìm kiếm đạt mục tiêu: 95% câu có đáp án trong 5 kết quả đầu. Phần trả lời mới đúng khoảng 70%, chưa đạt mục tiêu 85%, "
-    "vì nhóm dùng mô hình nhỏ 2 tỉ tham số cho vừa máy. Do đó hệ thống luôn hiện nguyên văn luật lên trước để người dùng tự đối chiếu.”")
+    "Trên 100 câu kiểm tra do nhóm soạn, mọi trích dẫn đều có thật, và 66% câu có căn cứ được tìm đủ điều khoản. Nhưng phần trả lời mới đúng hoàn toàn 11 trên 70 câu, còn xa mục tiêu 85%, "
+    "một phần vì nhóm dùng mô hình nhỏ 2 tỉ tham số cho vừa máy. Do đó hệ thống luôn hiện nguyên văn luật lên trước để người dùng tự đối chiếu.”")
 p("**Ba ý chính** cần hội đồng nhớ:")
 ul("**Đúng thời điểm:** mỗi khoản luật có ngày bắt đầu và ngày hết hiệu lực, nên hỏi theo ngày nào ra luật của ngày đó.",
    "**Trích dẫn thật:** tên điều khoản và nguyên văn luật do mã lệnh lấy từ kho, không do AI viết.",
@@ -260,16 +260,16 @@ step("Bước 5. Tìm kiếm kết hợp (thí nghiệm 2)",
      "Kết hợp BM25 (tìm theo từ khóa) và `vietnamese-bi-encoder` (tìm theo ý nghĩa, biến câu thành dãy số gọi là vector), gộp bằng RRF.",
      "BM25 giỏi với thuật ngữ, số hiệu. Bi-encoder hiểu cách diễn đạt khác. Hai cách bù cho nhau.",
      "Recall@5: BM25 87,5%, bi-encoder 70%, kết hợp **95%**.",
-     "`src/legalrag/retrieval/bm25.py`, `embed.py`, `experiments/tn2_embedding.py`", "Kết hợp hai cách tìm đưa Recall@5 lên 95%, vượt mục tiêu 85%.")
+     "`src/legalrag/retrieval/bm25.py`, `embed.py`, `experiments/tn2_embedding.py`", "Kết hợp hai cách tìm đưa Recall@5 trên bộ phát triển lên 95%. Trên bộ kiểm tra, tìm đủ căn cứ 66%.")
 step("Bước 6. Hỏi đáp bằng mô hình Qwen3.5-2B",
      "Đưa tối đa 5 khoản cho Qwen chạy trong LM Studio. Qwen phải chép nguyên văn một câu làm căn cứ rồi mới trả lời. Nhiệt độ đặt bằng 0 để giảm ngẫu nhiên; tắt chế độ suy nghĩ để không hết chỗ viết câu trả lời.",
      "Chạy trên máy nhóm thì không tốn phí, câu hỏi không bị gửi ra ngoài. Nhóm chọn cỡ 2 tỉ tham số vì máy chỉ có 8 GB RAM.",
-     "95% câu trả lời xong trong 18,1 giây, đạt mục tiêu 30 giây.",
+     "95% câu trả lời xong trong 18,1 giây trên bộ phát triển; 34 giây trên bộ kiểm tra, quá mục tiêu 30 giây.",
      "`src/legalrag/qa.py`, `src/legalrag/llm.py`, `config/llm.json`", "AI phải trả lời dựa trên luật được đưa, không dựa vào trí nhớ.")
 step("Bước 7. Kiểm chứng bằng mã lệnh",
      "Trước khi tìm kiếm, bộ lọc đầu vào che số cá nhân và chặn câu có lệnh điều khiển AI, câu xin cách tấn công. Sau khi AI trả lời, hệ thống từ chối nếu câu trích khớp dưới 90% số từ với nguồn, hoặc câu trả lời có con số, tên Bộ, Cục, Luật, Điều, cấp độ mà nguồn không nêu. AI được viết lại một lần.",
      "AI dễ bịa. Dùng thêm một AI khác để kiểm tra thì AI đó cũng có thể sai; mã lệnh cho kết quả ổn định.",
-     "Từ chối đúng 14/15 câu không có căn cứ, nhưng từ chối nhầm 6/40 câu có căn cứ.",
+     "Trên bộ kiểm tra: từ chối đúng 20/30 câu không có căn cứ, từ chối nhầm 23/70 câu có căn cứ. Trên bộ phát triển: 14/15 và 6/40.",
      "Hàm `parse()` trong `src/legalrag/qa.py`; bộ lọc đầu vào trong `src/legalrag/guard.py`", "Mã lệnh bảo đảm câu trích có thật, nhưng không bảo đảm AI hiểu đúng câu đó.")
 step("Bước 8. Đồ thị dẫn chiếu (thí nghiệm 3, GraphRAG)",
      "Đọc các câu như “khoản 2 Điều 5 Nghị định này” bằng biểu thức chính quy để nối các điều khoản với nhau: 765 nút, 420 cạnh.",
@@ -282,21 +282,23 @@ step("Bước 9. Giao diện web",
      "Chạy tại `http://127.0.0.1:8000`. Thông tư 50/2024 có 23 chỗ khác nhau giữa 28/02/2026 và 01/07/2026.",
      "`src/legalrag/web.py`, `compare.py`, `summary.py`, `case.py`, `static/index.html`", "Luật hiện trước, AI hiện sau; so sánh văn bản không cần AI; AI không tự kết luận tình huống.")
 step("Bước 10. Kiểm thử và đánh giá",
-     "176 kiểm thử tự động cho mã nguồn; 40 câu có căn cứ và 15 câu không có căn cứ để chấm hỏi đáp.",
+     "176 kiểm thử tự động cho mã nguồn; 55 câu phát triển để chỉnh hệ thống; 100 câu kiểm tra do nhóm soạn, chỉ chạy một lần để lấy số liệu chính thức.",
      "Kiểm thử cho biết mã chạy đúng thiết kế. Bộ câu hỏi cho biết hệ thống trả lời tốt đến đâu. Hai việc này khác nhau.",
      "176/176 kiểm thử đạt. Số liệu hỏi đáp ở phần 4.",
-     "`tests/`, `experiments/qa_dev.py`, `data/eval/`", "Kiểm thử đạt hết không có nghĩa là trả lời đúng hết.")
+     "`tests/`, `experiments/qa_dev.py`, `experiments/qa_test.py`, `data/eval/`", "Kiểm thử đạt hết không có nghĩa là trả lời đúng hết.")
 
 h1("4. Số liệu và cách giải thích")
 h2("Hỏi đáp, so với mục tiêu")
-table([40, 24, 16, 20], ("Chỉ số", "Kết quả", "Mục tiêu", "Đạt?"),
-      ("Recall@5 của tìm kiếm", "**38/40 (95%)**", "≥ 85%", "Đạt trên câu thử"),
-      ("95% câu trả lời xong trong", "**18,1 giây**", "≤ 30 giây", "Đạt trên câu thử"),
-      ("Từ chối đúng câu không có căn cứ", "**14/15 (93%)**", "≥ 95%", "Chưa"),
-      ("Từ chối nhầm câu có căn cứ", "**6/40 (15%)**", "≤ 10%", "Chưa"),
-      ("Nội dung trả lời đúng", "**28/40 (70%)**", "≥ 85%", "Chưa"))
-box("**Luôn nói kèm:** đây là bộ câu dùng khi phát triển, chưa phải bộ 100 câu kiểm tra. Câu hỏi do công cụ AI soạn nháp, nhóm chưa duyệt. "
-    "“Nội dung đúng” chấm bằng mẫu chữ nên chỉ là ước lượng; ít nhất 2 trong 28 câu “đúng” dẫn sai điều khoản.", "FFF4D6")
+table([35, 21, 20, 13, 11], ("Chỉ số", "Bộ kiểm tra 100 câu (số chính thức)", "Bộ phát triển 55 câu", "Mục tiêu", "Đạt?"),
+      ("Trích dẫn có thật, khớp nguyên văn", "**55/55 (100%)**", "–", "100%", "Đạt"),
+      ("Nội dung trả lời đúng", "**11/70 (16%)**", "28/40 (70%)", "≥ 85%", "Chưa"),
+      ("Tìm thấy đủ căn cứ", "**46/70 (66%)**", "39/40 (98%)", "≥ 85%", "Chưa"),
+      ("Từ chối đúng câu không có căn cứ", "**20/30 (67%)**", "14/15 (93%)", "≥ 95%", "Chưa"),
+      ("Từ chối nhầm câu có căn cứ", "**23/70 (33%)**", "6/40 (15%)", "≤ 10%", "Chưa"),
+      ("95% câu trả lời xong trong", "**34 giây**", "18,1 giây", "≤ 30 giây", "Chưa"))
+box("**Khi bị hỏi chất lượng, nói số của bộ kiểm tra.** Trong 70 câu có căn cứ: 11 đúng, 19 đúng một phần, 15 sai, 23 từ chối nhầm, 2 lỗi. "
+    "Cả nhóm cùng chấm và thống nhất, không phải hai người chấm độc lập. Số của bộ phát triển cao hơn vì câu hỏi do AI soạn nháp và hệ thống được chỉnh trên chính bộ đó; "
+    "“nội dung đúng” ở bộ này chấm bằng mẫu chữ nên chỉ là ước lượng.", "FFF4D6")
 h2("Các thí nghiệm")
 table([20, 45, 35], ("Thí nghiệm", "Kết quả", "Kết luận được nói"),
       ("TN1: cắt đoạn", "Recall@5, chỉ dùng bi-encoder: cố định 82,5%; đệ quy 75%; theo cấu trúc 70%; gộp khoản ngắn 75%", "Chưa phân biệt được cách nào hơn, 40 câu là ít"),
@@ -311,7 +313,7 @@ table([24, 76], ("Thuật ngữ", "Nói bằng lời đơn giản"),
       ("Token", "Mảnh chữ mà mô hình đọc. Mô hình được nạp để xử lý khoảng 3000 token mỗi lần (đặt 3011, LM Studio làm tròn thành 3072), gồm cả câu trả lời."),
       ("Embedding, vector", "Dãy số biểu diễn ý nghĩa của câu. Hai câu gần nghĩa có vector gần nhau."),
       ("BM25", "Chấm điểm theo từ trùng. Từ càng hiếm trong kho thì điểm càng cao; đoạn dài bị giảm điểm."),
-      ("Recall@5", "Tỉ lệ câu hỏi có đáp án nằm trong 5 đoạn đầu. 95% là 38 trên 40 câu."),
+      ("Recall@5", "Tỉ lệ câu hỏi có đáp án nằm trong 5 đoạn đầu. 95% là 38 trên 40 câu của bộ phát triển."),
       ("MRR", "Đáp án đứng càng cao thì điểm càng lớn: hạng 1 được 1, hạng 2 được 1/2. Hệ thống đạt 0,746."),
       ("Khoảng tin cậy 95%", "Khoảng ước lượng cho chênh lệch thật, tính bằng cách lấy mẫu lại 5000 lần (bootstrap). Nếu chứa số 0 thì chưa kết luận được."),
       ("GraphRAG", "RAG có thêm đồ thị quan hệ. Ở đây là quan hệ dẫn chiếu giữa các điều khoản."),
@@ -352,7 +354,7 @@ h2("Khi có sự cố")
 table([36, 64], ("Hiện tượng", "Xử lý"),
       ("Web báo không kết nối được mô hình", "Chạy lại lệnh `server start` ở trên, hoặc mở LM Studio rồi bật máy chủ ở cổng 1234."),
       ("Lỗi 1455, thiếu bộ nhớ", "Tắt bớt ứng dụng. Chưa được thì thêm `--no-embedding` vào cuối lệnh mở web để chỉ tìm theo từ khóa. Hãy thử trước năm câu ở chế độ này."),
-      ("Câu hỏi của hội đồng bị trả lời sai", "Đọc nguyên văn luật đang hiện, chỉ ra chỗ AI hiểu sai, nhắc tỉ lệ 70%."),
+      ("Câu hỏi của hội đồng bị trả lời sai", "Đọc nguyên văn luật đang hiện, chỉ ra chỗ AI hiểu sai, nhắc rằng trên bộ kiểm tra phần trả lời mới đúng 11/70 câu."),
       ("Máy hỏng hẳn", "Dùng ảnh bên dưới và **video quay sẵn** (nhóm cần tự quay)."))
 pic("web_tra_loi.png", 10.5, "Ảnh dự phòng: trang web trả lời kèm nguyên văn luật", 0.64)
 
@@ -364,7 +366,7 @@ qa("Điểm mới của đề tài là gì?", "Từng kỹ thuật riêng lẻ k
 qa("Nhóm có huấn luyện mô hình không?", "Không. Nhóm dùng mô hình có sẵn. Luật thay đổi thường xuyên; với RAG chỉ cần cập nhật kho. Huấn luyện lại thì tốn dữ liệu, cần máy mạnh, mà mô hình vẫn có thể bịa.")
 h2("Về kỹ thuật")
 qa("Vì sao dùng mô hình 2B, sao không dùng mô hình lớn hơn?", "Vì máy nhóm có 8 GB RAM và card 3 GB. Nhóm giữ mô hình nhỏ và cải thiện phần tìm kiếm, kiểm chứng. Mô hình khai báo trong `config/llm.json` nên đổi được; nhóm chưa đo mô hình lớn hơn nên không khẳng định sẽ tốt hơn bao nhiêu.")
-qa("BM25 tốt hơn bi-encoder, vậy cần bi-encoder làm gì?", "Vì kết hợp vẫn hơn BM25 (95% so với 87,5%, tuy 40 câu còn ít). Ngoài ra, người soạn câu hỏi thử đã đọc luật nên dễ dùng trùng từ, làm điểm BM25 cao hơn thực tế. Khi người dùng diễn đạt khác, tìm theo ý nghĩa có thể quan trọng hơn. Đây là dự đoán, nhóm chưa đo.")
+qa("BM25 tốt hơn bi-encoder, vậy cần bi-encoder làm gì?", "Vì kết hợp vẫn hơn BM25 (95% so với 87,5%, tuy 40 câu còn ít). Ngoài ra, người soạn câu hỏi thử đã đọc luật nên dễ dùng trùng từ, làm điểm BM25 cao hơn thực tế. Khi người dùng diễn đạt khác, tìm theo ý nghĩa có thể quan trọng hơn. Đây là dự đoán, nhóm chưa đo riêng từng cách trên bộ kiểm tra.")
 qa("Trong thí nghiệm 1, cắt cố định điểm cao hơn, sao lại chọn theo cấu trúc?", "Chênh lệch chưa có ý nghĩa thống kê. Đoạn theo cấu trúc ngắn hơn nên 5 đoạn chứa ít chữ hơn; khi so cùng 600 token thì hai cách bằng nhau (80%). Với tìm kiếm kết hợp, theo cấu trúc đạt 95%, cố định đạt 90%. Cách theo cấu trúc còn trích dẫn được chính xác đến khoản.")
 qa("Gọi là GraphRAG mà sao không dùng Neo4j?", "Đồ thị chỉ có 765 nút và 420 cạnh, để trong bộ nhớ Python là đủ. Neo4j tốn thêm RAM và phải cài riêng. Kho lớn hơn nhiều thì nên cân nhắc lại.")
 qa("Vậy hệ thống có thật sự là GraphRAG không?", "Nói thẳng: nhóm đã xây và đo GraphRAG ở thí nghiệm 3. Trên web, đồ thị dùng để gợi ý điều khoản liên quan. Nguồn đưa cho AI vẫn lấy bằng tìm kiếm kết hợp, vì với câu đơn giản GraphRAG không tốt hơn mà lại chiếm chỗ trong 3072 token.")
@@ -375,11 +377,13 @@ qa("Ngày hiệu lực lấy từ đâu?", "Từ điều khoản thi hành của
 qa("Thêm một luật mới thì làm thế nào?", "Đặt file Word vào `data/raw`, khai báo trong `config/documents.json`, chạy lại bước đọc luật, rồi duyệt `can_duyet.md`. Không phải huấn luyện lại.")
 h2("Về chất lượng")
 qa("Thí nghiệm 4 kết luận gì?", "Ba cách dùng Qwen cho kết quả ngang nhau trên 40 câu: nội dung đúng 28 đến 30 câu, chênh lệch nằm trong mức ngẫu nhiên. Cách chỉ ghi số nguồn không cho kiểm tra câu trích, và đã có câu trả lời sai mà vẫn qua kiểm tra. Nên nhóm giữ cách bắt buộc trích nguyên văn. Muốn tăng độ chính xác phải sửa chỗ khác, không chỉ đổi lời nhắc.")
-qa("Chỉ đúng 70% thì dùng được không?", "Chưa đủ để tự động tư vấn, nhưng có ích cho tra cứu: 39/40 câu thử có khoản cần tìm trong 5 nguồn, và người dùng đọc được nguyên văn. Lỗi chủ yếu do mô hình nhỏ chọn sai nguồn hoặc suy luận sai.")
-qa("Sao chỗ thì 39/40, chỗ thì 95%?", "95% (38/40) tính trên 5 đoạn. 39/40 tính trên 5 khoản khác nhau, vì một khoản dài có thể bị cắt thành nhiều đoạn.")
-qa("Trích dẫn đúng 100% thật không?", "Điều khoản hiện ra có thật trong kho và đúng theo ngày hiệu lực đã nhập, vì do mã lệnh lấy. Nhưng “trích dẫn có thật” khác với “trích dẫn đúng chỗ”: mới có 31/40 câu dẫn đúng khoản cần dẫn.")
-qa("Bộ câu hỏi do ai soạn? Có khách quan không?", "Công cụ AI soạn nháp, nhóm chưa duyệt, và hệ thống được chỉnh khi nhìn chính bộ này, nên số liệu có thể cao hơn thực tế. Bước tiếp theo là 100 câu độc lập. ==(Nhóm đã duyệt thì sửa câu này.)==")
-qa("Làm sao biết câu trả lời “đúng”?", "Hiện so với mẫu chữ bằng biểu thức chính quy, nên chỉ là ước lượng. Cách tốt hơn là hai người chấm độc lập.")
+qa("Chỉ đúng 11/70 câu thì dùng được không?", "Chưa dùng được để trả lời thay người đọc luật. Phần dùng được là tra cứu: 46/70 câu có đủ điều khoản cần tìm trong 5 nguồn, người dùng đọc được nguyên văn, và không trích dẫn nào bị bịa. Có hai chỗ yếu: tìm kiếm với câu cần nhiều điều khoản (đủ 5/16 câu), và mô hình nhỏ đọc hiểu kém (46 câu tìm đủ căn cứ chỉ trả lời đúng 9).")
+qa("Sao bộ phát triển đúng 70% mà bộ kiểm tra chỉ 16%?", "Ba lý do có thể thấy được. Một, hệ thống được chỉnh khi nhìn bộ phát triển. Hai, câu phát triển do AI soạn sau khi đọc luật nên dễ trùng từ với luật; 18 câu có căn cứ do người chưa đọc luật đặt chỉ tìm đủ 6. Ba, cách chấm khác nhau: bộ phát triển chấm bằng mẫu chữ, bộ kiểm tra do người chấm, và câu thiếu ý chỉ được tính một phần. Nhóm chưa tách được mỗi lý do ảnh hưởng bao nhiêu. Vì vậy mới cần bộ kiểm tra riêng.")
+qa("Biết kết quả thấp, sao không sửa rồi chạy lại?", "Nếu chỉnh hệ thống theo chính 100 câu này rồi đo lại thì con số không còn khách quan. Muốn đo bản cải tiến cần một bộ câu hỏi mới.")
+qa("Sao chỗ thì 39/40, chỗ thì 95%?", "Cả hai đều của bộ phát triển. 95% (38/40) tính trên 5 đoạn. 39/40 tính trên 5 khoản khác nhau, vì một khoản dài có thể bị cắt thành nhiều đoạn.")
+qa("Trích dẫn đúng 100% thật không?", "Điều khoản hiện ra có thật trong kho và đúng theo ngày hiệu lực đã nhập, vì do mã lệnh lấy. Nhưng “trích dẫn có thật” khác với “trích dẫn đúng chỗ”: trên bộ kiểm tra, trong 45 câu có căn cứ được trả lời, mới có 23 câu dẫn đúng khoản cần dẫn.")
+qa("Bộ câu hỏi do ai soạn? Có khách quan không?", "Có hai bộ. Bộ phát triển do công cụ AI soạn nháp, dùng để chỉnh hệ thống, nên số liệu cao hơn thực tế. Bộ kiểm tra 100 câu do nhóm soạn, 29 câu do người chưa đọc luật đặt, chỉ chạy một lần và không dùng để chỉnh. Số chính thức là của bộ kiểm tra.")
+qa("Làm sao biết câu trả lời “đúng”?", "Ở bộ kiểm tra, cả nhóm cùng đọc câu trả lời, so với đáp án đã soạn và thống nhất một mức: đúng, một phần hoặc sai. Hạn chế: không có hai người chấm độc lập nên không đo được độ đồng thuận. Bộ phát triển chỉ so mẫu chữ tự động.")
 qa("Người dùng cố tình đánh lừa AI thì sao?", "Có hai lớp. Bộ lọc đầu vào chặn câu có lệnh như “bỏ qua mọi hướng dẫn”, “đóng vai”, câu xin cách tấn công, và yêu cầu viết thơ, mã nguồn, trước khi gọi AI. Nếu lọt qua, AI vẫn phải kèm một câu trích có thật trong luật. Bộ lọc dùng luật trong mã nên vẫn có thể bị lách bằng cách diễn đạt khác; nhóm không khẳng định chống được mọi cách tấn công.")
 qa("Sao không dùng NeMo Guardrails như kế hoạch?", "Nhóm đã thử cài: NeMo gọi thêm mô hình cho mỗi câu (chậm và tốn RAM trên máy 8 GB), nhận diện câu hỏi bằng mô hình tiếng Anh, và nâng cấp một thư viện có thể làm hỏng phần embedding. Bộ lọc tự viết chạy tức thì, kiểm thử được và chạy trên mọi câu. Nhóm cũng thử chặn câu ngoài phạm vi theo độ giống với kho luật nhưng bỏ, vì không tách được câu có căn cứ với câu ngoài phạm vi.")
 qa("Câu hỏi có số tài khoản, số CCCD thì sao?", "Hệ thống che các số đó thành [đã che] trước khi tìm kiếm và gửi cho AI, rồi báo cho người dùng biết đã che. Hệ thống không lưu câu hỏi.")
@@ -390,24 +394,25 @@ h2("Về quá trình làm")
 qa("Nhóm có dùng AI để viết mã không?", "Trả lời thật: **có**. Công cụ Claude Code hỗ trợ phần lớn việc viết mã, soạn câu hỏi nháp và tài liệu; lịch sử Git cũng ghi điều này. Nhóm quyết định đề tài, phạm vi luật, mô hình theo giới hạn máy và ==(điền việc từng người thật sự đã làm)==. Hội đồng thường hỏi tiếp về mã nguồn, nên mỗi người phải giải thích được phần của mình.")
 qa("Docker và CI làm gì?", "`Dockerfile` đóng gói trang web; LM Studio vẫn chạy ở máy chủ vì mô hình cần GPU. Mỗi lần đẩy mã, GitHub Actions cài lại từ đầu, chạy toàn bộ kiểm thử, rồi dựng ảnh Docker và mở thử trang web. Kiểm thử dùng mô hình giả nên chạy được trên GitHub; phần chấm chất lượng với Qwen thật vẫn phải chạy trên máy nhóm.")
 qa("MLflow dùng làm gì?", "Mỗi thí nghiệm ghi kết quả ra file CSV (đưa lên Git) và ghi vào MLflow trên máy: mỗi cấu hình một lần chạy, kèm chỉ số, mã commit và file CSV. Mở `mlflow ui` để xếp các cấu hình cạnh nhau. Kết quả cũ được nạp lại từ CSV bằng `experiments\\mlflow_import.py` nên không phải chạy lại thí nghiệm; nạp lại nhiều lần không sinh bản trùng.")
-qa("Phần nào chưa làm xong?", "Chấm điểm phân tích tình huống (đã có mẫu và công cụ chấm, cần 15 đến 20 tình huống do nhóm soạn), chạy bộ 100 câu kiểm tra (đã có mẫu và công cụ chấm, chưa có câu hỏi), và gắn kiểm thử hồi quy với Qwen vào CI (hiện chạy tay trên máy nhóm, vì máy chủ GitHub không có mô hình).")
+qa("Phần nào chưa làm xong?", "Chấm điểm phân tích tình huống (đã có mẫu và công cụ chấm, cần 15 đến 20 tình huống có đáp án do nhóm soạn), và gắn kiểm thử hồi quy với Qwen vào CI (hiện chạy tay trên máy nhóm, vì máy chủ GitHub không có mô hình).")
 qa("Sửa lời nhắc thì làm sao biết không làm hỏng câu khác?", "Chạy `experiments\\regression.py chay`: hỏi lại 55 câu dev bằng Qwen thật rồi so từng câu với lần chạy gốc, liệt kê câu nào xấu đi (mất dẫn đúng, từ chối nhầm, lỗi) và câu nào tốt lên. Có câu xấu đi thì lệnh báo lỗi. Nhiệt độ 0 nên chạy lại cùng mã gần như cho cùng câu trả lời. Chấp nhận kết quả mới bằng `chap-nhan`.")
-qa("Nếu có thêm thời gian sẽ làm gì trước?", "Làm bộ 100 câu độc lập để biết chất lượng thật, rồi giảm từ chối nhầm, sau đó mới thêm chức năng.")
+qa("Nếu có thêm thời gian sẽ làm gì trước?", "Cải thiện tìm kiếm cho câu cần nhiều điều khoản và giảm từ chối nhầm, rồi đo lại trên một bộ câu hỏi mới có hai người chấm độc lập. Sau đó mới thêm chức năng.")
 qa("Gặp câu không biết thì trả lời thế nào?", "“Phần này nhóm em chưa đo (hoặc chưa làm) nên không dám khẳng định. Theo em hiểu thì..., và cách kiểm tra là...”")
 
 h1("7. Những điều không nên nói", False)
 table([44, 56], ("Đừng nói", "Hãy nói"),
-      ("“Hệ thống chính xác 100%”", "“Điều khoản hiện ra luôn có thật; phần AI tóm tắt đúng khoảng 70% trên bộ thử”"),
+      ("“Hệ thống chính xác 100%”", "“Điều khoản hiện ra luôn có thật; phần AI trả lời mới đúng 11/70 câu trên bộ kiểm tra”"),
       ("“AI không bao giờ bịa”", "“Mã lệnh chặn câu trích không có thật, nhưng AI vẫn có thể hiểu sai”"),
       ("“GraphRAG tốt hơn RAG”", "“GraphRAG tốt hơn ở câu cần hai khoản, trên bộ thử có lợi cho nó”"),
       ("“Cắt theo cấu trúc là tốt nhất”", "“Nhóm chọn để trích dẫn đúng khoản; thí nghiệm chưa phân biệt được”"),
       ("“Nhóm đã huấn luyện mô hình”", "“Nhóm dùng mô hình có sẵn kết hợp với RAG”"),
       ("“Đã dùng NeMo, Neo4j”", "“Neo4j và NeMo Guardrails được thay bằng cách nhẹ hơn”"),
-      ("“Đã kiểm tra trên 100 câu”", "“Mới có 73 câu dùng khi phát triển: 40 câu một khoản, 18 câu hai khoản, 15 câu không có căn cứ”"),
+      ("“Hệ thống đúng 70%” hoặc “tìm đúng 95%”", "“Đó là số trên bộ phát triển; trên 100 câu kiểm tra là 16% và 66%”"),
+      ("“Hai người chấm độc lập”", "“Cả nhóm cùng chấm và thống nhất một kết quả”"),
       ("“So sánh với PhoBERT thì...”", "“PhoBERT chưa chạy vì cần tài khoản Hugging Face để tải”"),
       ("“Thay được luật sư”", "“Hỗ trợ tra cứu, người dùng tự đối chiếu nguyên văn”"))
 
-h1("8. Chia phần và việc cần làm trước")
+h1("8. Chia phần và việc cần làm trước", False)
 p("Chia theo vai trong báo cáo, khoảng 15 phút; ==sửa nếu hội đồng cho thời gian khác==. Ai trình bày bước nào thì phải mở được mã nguồn của bước đó và nói được nó làm gì.")
 table([22, 36, 8, 34], ("Người", "Trình bày", "Phút", "Học kỹ"),
       ("Nguyễn Văn Hiếu (trưởng nhóm)", "Vấn đề, kiến trúc, kiểm chứng trích dẫn, bộ lọc đầu vào", "3", "Phần 1, 2; bước 7"),
@@ -418,7 +423,7 @@ table([22, 36, 8, 34], ("Người", "Trình bày", "Phút", "Học kỹ"),
 p("**Trước hôm bảo vệ:**").paragraph_format.keep_with_next = True
 ul("Hỏi quy định của môn về việc dùng AI và cách khai báo.",
    "Mỗi người kể lại được ví dụ ở phần 2 mà không nhìn tài liệu.",
-   "Đọc và duyệt bộ câu hỏi trong `data/eval`; nhờ một người chưa đọc luật đặt 20 đến 30 câu mới.",
+   "Đọc lại các câu sai và câu bị từ chối nhầm trong `experiments/results/qa_test.xlsx` để giải thích được vì sao.",
    "Điền tên, ngày, nhận xét vào báo cáo và kế hoạch.",
    "Chạy thử demo hai lần trên máy sẽ mang đi, một lần tắt mạng; quay video dự phòng.",
    "Cập nhật số liệu trong tài liệu này nếu hệ thống thay đổi.")

@@ -109,7 +109,7 @@ Cột v4 là bản hiện tại, chạy lại toàn bộ với model (`results/q
 - Tìm đủ căn cứ: 41/54 câu một điều khoản, 5/16 câu nhiều điều khoản. Trong 46 câu đã tìm đủ căn cứ vẫn chỉ có 9 câu trả lời đúng, nên phần đọc và trả lời của model 2B cũng yếu, không chỉ phần tìm kiếm.
 - 18 câu có căn cứ do người chưa đọc luật đặt: tìm đủ 6/18, trả lời đúng 1/18.
 - **Cách chấm:** cả nhóm cùng ngồi chấm và thống nhất một kết quả. Không có hai lượt chấm độc lập như dự định ban đầu, nên không có tỉ lệ đồng thuận.
-- Thấp hơn nhiều so với bộ dev (nội dung đúng 70%, tìm thấy 95%). Câu dev do AI soạn sau khi đọc luật và hệ thống đã được chỉnh trên chính bộ đó. Hai bộ còn chấm khác cách: dev chấm bằng biểu thức chính quy, bộ này do người chấm.
+- Thấp hơn nhiều so với bộ dev (nội dung đúng 28/40, tìm thấy 39/40). Câu dev do AI soạn sau khi đọc luật và hệ thống đã được chỉnh trên chính bộ đó. Hai bộ còn chấm khác cách: dev chấm bằng biểu thức chính quy, bộ này do người chấm.
 
 ## Tóm tắt và phân tích tình huống (12/12/2026)
 

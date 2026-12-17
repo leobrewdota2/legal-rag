@@ -2,7 +2,7 @@
 
 Cập nhật: 17/12/2026, sau khi chấm bộ 100 câu. Ai làm xong một việc trong mục 3 thì sửa file này trong cùng commit.
 
-**Đang dừng ở đâu (17/12/2026):** bộ 100 câu đã chạy một lần (13/12) và đã chấm xong (17/12, cả nhóm cùng chấm và thống nhất). **Không chạy lại.** Việc tiếp theo: đưa số liệu này vào báo cáo (`tools/report.py`) và hướng dẫn bảo vệ (`tools/guide.py`), hiện vẫn ghi số của bộ dev.
+**Đang dừng ở đâu (17/12/2026):** bộ 100 câu đã chạy một lần (13/12) và đã chấm xong (17/12, cả nhóm cùng chấm và thống nhất). **Không chạy lại.** Số liệu đã đưa vào `tools/report.py` và `tools/guide.py`; nhóm cần đọc bản nháp trong `tools/build` rồi mới chép đè hai file Word ở thư mục gốc (hiện vẫn ghi số của bộ dev).
 
 ### Số liệu chính thức (bộ 100 câu của nhóm)
 
@@ -57,7 +57,7 @@ Bộ dev 55 câu do Claude viết, chưa ai duyệt, và đã được dùng đ�
 
 | # | Việc | Ai | Cách làm |
 |---|---|---|---|
-| 1 | **Đưa số liệu bộ 100 câu vào báo cáo và hướng dẫn bảo vệ** (quan trọng nhất) | Hiếu | Số ở đầu file này. Sửa `tools/report.py`, `tools/guide.py`, dựng lại, cả nhóm đọc trước khi chép đè |
+| 1 | **Đọc duyệt bản nháp báo cáo và hướng dẫn bảo vệ có số liệu bộ 100 câu** (quan trọng nhất) | Hiếu, cả nhóm | Dựng bằng `tools/report.py` và `tools/guide.py` vào `tools/build`; duyệt xong thì chép đè hai file Word ở thư mục gốc |
 | 2 | Soạn 15 đến 20 tình huống có đáp án | Tự | Điền `data/eval/tinh_huong.xlsx` (đọc trang Hướng dẫn trong file). Không dùng AI. Xong thì chạy `experiments\case_test.py kiem-tra`, rồi `chay` **đúng một lần**, hai người chấm, rồi `tong-hop` |
 | 4 | Chạy thử Docker trên máy có Docker và LM Studio | Minh | `docker compose up --build`, mở http://127.0.0.1:8000 |
 | 5 | Thử phá bộ lọc đầu vào | Tự | Ghi các câu lách được, thêm luật vào `guard.py` |
