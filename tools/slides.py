@@ -1,6 +1,6 @@
 """Tạo bản nháp slide bảo vệ: python tools/slides.py <kết quả.pptx>
 
-Khung bảy phần, 15 phút, theo góp ý của giảng viên (phần 2 của hướng dẫn bảo vệ).
+Khung bảy phần, 15 phút (phần 2 của hướng dẫn bảo vệ).
 Số liệu gõ tay: sửa ở đây khi experiments/README.md thay đổi.
 """
 import re

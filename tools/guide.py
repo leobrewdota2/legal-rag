@@ -190,7 +190,7 @@ for kind in ("begin", None, "end"):
 
 # ------------------------------------------------------------------ nội dung
 d.add_paragraph("Hướng dẫn bảo vệ đề tài", style="Title")
-p("Trợ lý pháp lý về an ninh mạng trong ngân hàng. Tài liệu nội bộ cho các thành viên nhóm, cập nhật ngày 17/12/2026 theo góp ý của giảng viên hướng dẫn.")
+p("Trợ lý pháp lý về an ninh mạng trong ngân hàng. Tài liệu nội bộ cho các thành viên nhóm, cập nhật ngày 17/12/2026.")
 
 table([8, 46, 46], ("Phần", "Nội dung", "Dùng khi nào"),
       ("1", "Đề tài trong một phút", "Ai cũng phải thuộc"),
@@ -199,7 +199,7 @@ table([8, 46, 46], ("Phần", "Nội dung", "Dùng khi nào"),
       ("4", "Cách làm, từng bước", "Mỗi người học kỹ bước mình phụ trách"),
       ("5", "Số liệu và cách giải thích", "Học trước hôm bảo vệ"),
       ("6", "Kịch bản demo", "Tập ít nhất hai lần trên đúng máy sẽ mang đi"),
-      ("7", "Cách làm với AI", "Phần giảng viên khuyên nhấn mạnh; cả nhóm đọc"),
+      ("7", "Cách làm với AI", "Hội đồng rất dễ hỏi; cả nhóm đọc"),
       ("8", "Câu hỏi hội đồng có thể hỏi", "Hỏi đáp chéo trong nhóm"),
       ("9", "Những điều không nên nói", "Đọc ngay trước khi vào phòng"),
       ("10", "Dựng lại hệ thống từ đầu", "Khi đổi máy hoặc bị hỏi cách cài"))
@@ -216,7 +216,7 @@ ul("**Đúng thời điểm:** mỗi khoản luật có ngày bắt đầu và n
    "**Biết mình yếu ở đâu:** nhóm chạy bộ kiểm tra đúng một lần, không chỉnh theo nó, và báo cáo cả số không đạt.")
 
 h1("2. Bài nói 15 phút")
-p("Khung bảy phần theo góp ý của giảng viên. Mỗi phần chốt một thông điệp. Cột người nói là đề xuất theo vai trong báo cáo; ==cả nhóm thống nhất lại, và sửa số phút nếu hội đồng cho thời gian khác==.")
+p("Bài nói chia bảy phần. Mỗi phần chốt một thông điệp. Cột người nói là đề xuất theo vai trong báo cáo; ==cả nhóm thống nhất lại, và sửa số phút nếu hội đồng cho thời gian khác==.")
 table([18, 34, 27, 7, 14], ("Phần", "Thông điệp", "Cho xem", "Phút", "Người nói"),
       ("1. Vấn đề", "AI hay bịa điều luật và dẫn văn bản hết hiệu lực; với ngân hàng, dẫn sai là làm sai quy định.", "Giới thiệu nhóm (tối đa 20 giây). Một câu hỏi có kết quả đổi theo ngày", "2", "Hiếu"),
       ("2. Người dùng và mục tiêu", "Cán bộ tuân thủ và an toàn thông tin cần tra nhanh và tự kiểm được căn cứ.", "Sáu tiêu chí nghiệm thu", "1", "Tự"),
