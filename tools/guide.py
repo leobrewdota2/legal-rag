@@ -387,7 +387,7 @@ p("Một câu trả lời, một câu hỏi ở hai ngày, một câu bị từ 
 table([5, 35, 27, 33], ("", "Câu hỏi và ngày", "Kết quả mong đợi", "Nói gì"),
       ("1", "Phát hiện dấu hiệu khủng bố mạng thì phải báo cho ai?\n**Ngày 12/12/2026**", "Lực lượng bảo vệ an ninh mạng. Khoản 3 Điều 19 Luật ANM 2025", "Luật ở trên, AI ở dưới. Tên điều khoản do mã lệnh ghi."),
       ("2", "Ngân hàng phải đánh giá an toàn các phiên bản app Mobile Banking bao lâu một lần?\n**Ngày 12/12/2026, rồi đổi sang 28/02/2026**",
-       "Lần đầu: tối thiểu 03 tháng một lần, Khoản 1a Điều 8 TT 50/2024.\nLần sau: từ chối", "Quy định này có từ 01/03/2026 do Thông tư 77. Trước đó chưa có nên từ chối là đúng. **Đây là điểm nhấn của demo.**"),
+       "Lần đầu: tối thiểu 03 tháng một lần, Khoản 1a Điều 8 TT 50/2024.\nLần sau: từ chối", "Thời hạn 03 tháng có từ 01/03/2026 do Thông tư 77. Trước đó, Thông tư 50 yêu cầu kiểm tra mã nguồn định kỳ nhưng không nêu bao lâu một lần, nên từ chối là đúng. **Đây là điểm nhấn của demo.**"),
       ("3", "Thuế thu nhập cá nhân tính thế nào?\n**Ngày 12/12/2026**", "Từ chối", "Ngoài kho luật thì không đoán."))
 h2("Để dành cho phần hỏi đáp")
 p("Chỉ mở khi hội đồng hỏi tới. Câu hỏi ở cả hai bảng đã chạy thử với mô hình thật ngày 12/12/2026, riêng câu 5 ngày 17/12/2026.")

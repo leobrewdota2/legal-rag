@@ -102,6 +102,7 @@ The four `LegalRAG_*` Office files are generated from scripts, and rerunning ove
 | `LegalRAG_Action Plan.docx`, `LegalRAG_Work Breakdown Structure.xlsx` | `tools/plan.py`, `tools/wbs.py` |
 | `LegalRAG_Final Report.docx` (built on the lecturer's template) | `tools/report.py` |
 | `LegalRAG_Huong dan bao ve.docx` (the team's defense guide) | `tools/guide.py` |
+| Defense slides, draft only, in `tools/build` (not in the root) | `tools/slides.py` |
 
 ```powershell
 # Plan drafts into tools\build (needs Word and Excel); -Publish overwrites the two files in the root
