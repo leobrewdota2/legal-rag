@@ -299,6 +299,13 @@ table([35, 21, 20, 13, 11], ("Chỉ số", "Bộ kiểm tra 100 câu (số chín
 box("**Khi bị hỏi chất lượng, nói số của bộ kiểm tra.** Trong 70 câu có căn cứ: 11 đúng, 19 đúng một phần, 15 sai, 23 từ chối nhầm, 2 lỗi. "
     "Cả nhóm cùng chấm và thống nhất, không phải hai người chấm độc lập. Số của bộ phát triển cao hơn vì câu hỏi do AI soạn nháp và hệ thống được chỉnh trên chính bộ đó; "
     "“nội dung đúng” ở bộ này chấm bằng mẫu chữ nên chỉ là ước lượng.", "FFF4D6")
+h2("Phân tích tình huống")
+table([55, 45], ("Chỉ số, trên 20 tình huống do nhóm soạn", "Kết quả"),
+      ("Tìm đủ mọi căn cứ trong 5 khoản", "**7/20** (một điều khoản 7/14, nhiều điều khoản 0/6)"),
+      ("Tìm thấy ít nhất một căn cứ", "**12/20**"),
+      ("Nghĩa vụ tóm tắt đúng", "**2/20**, thêm 7 đúng một phần"),
+      ("Chỉ ra đúng điểm cần làm rõ", "**1/20**, thêm 7 đúng một phần"),
+      ("95% tình huống xong trong", "**27 giây**"))
 h2("Các thí nghiệm")
 table([20, 45, 35], ("Thí nghiệm", "Kết quả", "Kết luận được nói"),
       ("TN1: cắt đoạn", "Recall@5, chỉ dùng bi-encoder: cố định 82,5%; đệ quy 75%; theo cấu trúc 70%; gộp khoản ngắn 75%", "Chưa phân biệt được cách nào hơn, 40 câu là ít"),
@@ -388,13 +395,14 @@ qa("Người dùng cố tình đánh lừa AI thì sao?", "Có hai lớp. Bộ l
 qa("Sao không dùng NeMo Guardrails như kế hoạch?", "Nhóm đã thử cài: NeMo gọi thêm mô hình cho mỗi câu (chậm và tốn RAM trên máy 8 GB), nhận diện câu hỏi bằng mô hình tiếng Anh, và nâng cấp một thư viện có thể làm hỏng phần embedding. Bộ lọc tự viết chạy tức thì, kiểm thử được và chạy trên mọi câu. Nhóm cũng thử chặn câu ngoài phạm vi theo độ giống với kho luật nhưng bỏ, vì không tách được câu có căn cứ với câu ngoài phạm vi.")
 qa("Câu hỏi có số tài khoản, số CCCD thì sao?", "Hệ thống che các số đó thành [đã che] trước khi tìm kiếm và gửi cho AI, rồi báo cho người dùng biết đã che. Hệ thống không lưu câu hỏi.")
 qa("Sao phân tích tình huống không để AI kết luận luôn?", "Nhóm đã thử. Khi được xem lời kể, Qwen3.5-2B gần như luôn nói quy định có áp dụng và gán nghĩa vụ cho nhầm người, ví dụ “khách hàng phải đăng ký số điện thoại mới”, mất tới 75 giây. Nên AI chỉ tóm tắt từng khoản, có kèm câu dẫn của điều để biết ai phải làm; điều kiện cần làm rõ là nguyên văn luật do mã lệnh lấy. Người dùng tự quyết định quy định nào áp dụng.")
+qa("Phân tích tình huống chính xác đến đâu?", "Còn yếu. Trên 20 tình huống, chỉ 12 tình huống tìm được ít nhất một căn cứ, 7 tình huống tìm đủ, và 2 tình huống có nghĩa vụ đúng hoàn toàn. Lời kể dài và dùng từ đời thường nên khó khớp với câu chữ của luật. Hướng sửa là tách lời kể thành vài câu hỏi ngắn rồi tìm riêng từng câu; nhóm chưa thử.")
 qa("Tóm tắt có bị AI bịa không?", "Mỗi câu chỉ được chứa số, thời hạn, tên cơ quan có trong chính khoản đó, và phải giống khoản của nó hơn các khoản khác; không đạt thì hiện nguyên văn đầu khoản. Mã lệnh không kiểm được nghĩa: vẫn có câu đoán sai chủ thể, nên nút xem nguyên văn luôn ở ngay dưới.")
 qa("AI trả lời sai luật thì sao?", "Hệ thống ghi rõ chỉ để tra cứu, không thay thế tư vấn của luật sư, và luôn hiện nguyên văn để người dùng kiểm tra trước khi áp dụng.")
 h2("Về quá trình làm")
 qa("Nhóm có dùng AI để viết mã không?", "Trả lời thật: **có**. Công cụ Claude Code hỗ trợ phần lớn việc viết mã, soạn câu hỏi nháp và tài liệu; lịch sử Git cũng ghi điều này. Nhóm quyết định đề tài, phạm vi luật, mô hình theo giới hạn máy và ==(điền việc từng người thật sự đã làm)==. Hội đồng thường hỏi tiếp về mã nguồn, nên mỗi người phải giải thích được phần của mình.")
 qa("Docker và CI làm gì?", "`Dockerfile` đóng gói trang web; LM Studio vẫn chạy ở máy chủ vì mô hình cần GPU. Mỗi lần đẩy mã, GitHub Actions cài lại từ đầu, chạy toàn bộ kiểm thử, rồi dựng ảnh Docker và mở thử trang web. Kiểm thử dùng mô hình giả nên chạy được trên GitHub; phần chấm chất lượng với Qwen thật vẫn phải chạy trên máy nhóm.")
 qa("MLflow dùng làm gì?", "Mỗi thí nghiệm ghi kết quả ra file CSV (đưa lên Git) và ghi vào MLflow trên máy: mỗi cấu hình một lần chạy, kèm chỉ số, mã commit và file CSV. Mở `mlflow ui` để xếp các cấu hình cạnh nhau. Kết quả cũ được nạp lại từ CSV bằng `experiments\\mlflow_import.py` nên không phải chạy lại thí nghiệm; nạp lại nhiều lần không sinh bản trùng.")
-qa("Phần nào chưa làm xong?", "Chấm điểm phân tích tình huống (đã có mẫu và công cụ chấm, cần 15 đến 20 tình huống có đáp án do nhóm soạn), và gắn kiểm thử hồi quy với Qwen vào CI (hiện chạy tay trên máy nhóm, vì máy chủ GitHub không có mô hình).")
+qa("Phần nào chưa làm xong?", "Chấm điểm trang Tóm tắt, và gắn kiểm thử hồi quy với Qwen vào CI (hiện chạy tay trên máy nhóm, vì máy chủ GitHub không có mô hình).")
 qa("Sửa lời nhắc thì làm sao biết không làm hỏng câu khác?", "Chạy `experiments\\regression.py chay`: hỏi lại 55 câu dev bằng Qwen thật rồi so từng câu với lần chạy gốc, liệt kê câu nào xấu đi (mất dẫn đúng, từ chối nhầm, lỗi) và câu nào tốt lên. Có câu xấu đi thì lệnh báo lỗi. Nhiệt độ 0 nên chạy lại cùng mã gần như cho cùng câu trả lời. Chấp nhận kết quả mới bằng `chap-nhan`.")
 qa("Nếu có thêm thời gian sẽ làm gì trước?", "Cải thiện tìm kiếm cho câu cần nhiều điều khoản và giảm từ chối nhầm, rồi đo lại trên một bộ câu hỏi mới có hai người chấm độc lập. Sau đó mới thêm chức năng.")
 qa("Gặp câu không biết thì trả lời thế nào?", "“Phần này nhóm em chưa đo (hoặc chưa làm) nên không dám khẳng định. Theo em hiểu thì..., và cách kiểm tra là...”")

@@ -264,7 +264,7 @@ fill(88,
          ["Tuần 1: 14/12–18/12", "Phạm vi, thiết kế, thu thập văn bản, RAG cơ sở và API", "Xong, kể cả Docker và CI"],
          ["Tuần 2: 21/12–25/12", "Chuẩn hóa dữ liệu, đồ thị, TN1 và TN2, màn hỏi đáp, bộ câu hỏi", "Đã có bộ 100 câu test; còn PhoBERT và luồng agent"],
          ["Tuần 3: 28/12–04/01", "TN3 và TN4, guardrails, các màn còn lại", "Xong TN3, TN4, bộ lọc đầu vào, các màn so sánh văn bản, tóm tắt và phân tích tình huống"],
-         ["Tuần 4: 05/01–11/01", "Đánh giá trên 100 câu test, triển khai, báo cáo", "Đã chạy và chấm xong 100 câu test; còn bộ tình huống và hoàn thiện báo cáo"]]))
+         ["Tuần 4: 05/01–11/01", "Đánh giá trên 100 câu test, triển khai, báo cáo", "Đã chạy và chấm xong 100 câu test và 20 tình huống; còn hoàn thiện báo cáo"]]))
 
 # ---- 2. Triển khai
 fill(91,
@@ -278,9 +278,10 @@ fill(91,
          ["Thông tư 50/2024/TT-NHNN", "24", "Từ 01/01/2025"],
          ["Thông tư 77/2025/TT-NHNN (sửa Thông tư 50/2024)", "12", "Từ 01/03/2026"]]),
      para("Luật năm 2018 được giữ lại để trả lời câu hỏi về thời điểm trước 01/07/2026."),
-     para("**Câu hỏi đánh giá.** Nhóm dùng hai bộ tách biệt:", after=3, keep=True),
+     para("**Câu hỏi đánh giá.** Nhóm dùng ba bộ tách biệt:", after=3, keep=True),
      bullets("**Bộ phát triển:** 40 câu cần một điều khoản, 18 câu cần hai điều khoản và 15 câu không có căn cứ trong kho. Đây là bản nháp được soạn với sự hỗ trợ của công cụ AI, nhóm chưa duyệt, dùng để chọn cấu hình và chỉnh hệ thống.",
-             "**Bộ kiểm tra:** 100 câu do nhóm soạn, gồm 54 câu cần một điều khoản, 16 câu cần nhiều điều khoản và 30 câu không có căn cứ; 29 câu do người chưa đọc luật đặt. Bộ này chỉ chạy một lần, không dùng để chỉnh hệ thống."))
+             "**Bộ kiểm tra:** 100 câu do nhóm soạn, gồm 54 câu cần một điều khoản, 16 câu cần nhiều điều khoản và 30 câu không có căn cứ; 29 câu do người chưa đọc luật đặt. Bộ này chỉ chạy một lần, không dùng để chỉnh hệ thống.",
+             "**Bộ tình huống:** 20 lời kể sự việc do nhóm soạn kèm điều khoản áp dụng và nghĩa vụ, gồm 14 tình huống cần một điều khoản và 6 tình huống cần nhiều điều khoản. Cũng chỉ chạy một lần."))
 fill(93,
      para("**Nhóm không huấn luyện mô hình mới.** Nhóm dùng mô hình có sẵn và chọn cấu hình bằng thực nghiệm, vì dữ liệu ít, máy chỉ có 8 GB RAM và card GTX 1050 3 GB, và luật thay đổi thường xuyên: với RAG chỉ cần cập nhật kho văn bản, không phải huấn luyện lại."),
      table([2100, 3000, 3400], [
@@ -365,7 +366,7 @@ fill(106,
      para("Trang web đưa nguyên văn luật lên trước, tô màu phần làm căn cứ; phần AI viết nằm dưới và ghi rõ là có thể sai. Người dùng chọn được ngày áp dụng luật, mở toàn văn một điều và xem các quy định được dẫn chiếu."),
      para("Trang **So sánh văn bản** không dùng AI: chọn hai văn bản bất kỳ trong kho. Nếu một văn bản sửa đổi văn bản kia, hệ thống liệt kê điều, khoản của văn bản gốc được thêm, sửa hoặc bỏ, đánh dấu chữ thay đổi và ghi điều khoản đã sửa; ví dụ Thông tư 77/2025 sửa 21 chỗ của Thông tư 50/2024. Nếu không, trang ghép các điều cùng tên, cho đối chiếu chữ khác nhau từng cặp và liệt kê điều không có điều tương ứng; ví dụ Luật An ninh mạng 2025 có 28/45 điều cùng tên trong luật 2018. Việc ghép chỉ là gợi ý."),
      para("Trang **Tóm tắt** cho mục lục văn bản (do mã lệnh dựng) kèm một đoạn tổng quan, hoặc tóm tắt một điều thành mỗi khoản một câu. Mỗi câu được kiểm tra như câu trả lời: số, thời hạn, tên cơ quan phải có trong chính khoản đó. Mô hình nhỏ hay đánh lệch số mục (viết câu của khoản 6 vào khoản 5), nên mã lệnh còn bỏ câu giống một khoản khác hơn khoản của nó. Câu không đạt được thay bằng phần đầu nguyên văn."),
-     para("Trang **Phân tích tình huống** nhận lời kể sự việc, tìm 5 khoản gần nhất, cho AI tóm tắt nghĩa vụ trong từng khoản và lấy nguyên văn các điều kiện (\"Trường hợp...\", \"Đối với...\", \"khi...\") mà lời kể chưa nêu để người dùng làm rõ. Nhóm đã thử cho AI tự áp quy định vào tình huống, nhưng Qwen3.5-2B gán nghĩa vụ cho nhầm người (ví dụ \"khách hàng phải đăng ký số điện thoại mới\") và mất tới 75 giây. Vì vậy AI không được xem lời kể, và hệ thống không tự kết luận quy định nào áp dụng. Hai trang này mất 10 đến 40 giây và chưa được chấm điểm: cần bộ 15 đến 20 tình huống do nhóm soạn."),
+     para("Trang **Phân tích tình huống** nhận lời kể sự việc, tìm 5 khoản gần nhất, cho AI tóm tắt nghĩa vụ trong từng khoản và lấy nguyên văn các điều kiện (\"Trường hợp...\", \"Đối với...\", \"khi...\") mà lời kể chưa nêu để người dùng làm rõ. Nhóm đã thử cho AI tự áp quy định vào tình huống, nhưng Qwen3.5-2B gán nghĩa vụ cho nhầm người (ví dụ \"khách hàng phải đăng ký số điện thoại mới\") và mất tới 75 giây. Vì vậy AI không được xem lời kể, và hệ thống không tự kết luận quy định nào áp dụng. Kết quả chấm trang này ở mục 3.5; trang Tóm tắt chưa được chấm điểm."),
      caption("Hình 4. Trả lời một câu hỏi có căn cứ"),
      picture("web_tra_loi.png", 11.5, 0.64, "Giao diện web hiển thị nguyên văn luật và phần tóm tắt của AI"),
      caption("Hình 5. Từ chối câu hỏi ngoài phạm vi"),
@@ -389,6 +390,15 @@ fill(108,
      para("**Hai điểm yếu chính:**", after=3, keep=True),
      bullets("**Tìm kiếm với câu khó:** tìm đủ căn cứ ở 41/54 câu cần một điều khoản nhưng chỉ 5/16 câu cần nhiều điều khoản. Với 18 câu có căn cứ do người chưa đọc luật đặt, chỉ tìm đủ 6 câu.",
              "**Mô hình nhỏ đọc hiểu kém:** trong 46 câu đã tìm đủ căn cứ, chỉ 9 câu được trả lời đúng."),
+     para("**Kết quả trên 20 tình huống** của trang Phân tích tình huống, chạy một lần ngày 17/12/2026:", after=4, keep=True),
+     table([5900, 2600], [
+         ["Chỉ số", "Kết quả"],
+         ["Tìm đủ mọi căn cứ trong 5 khoản", "7/20 (35%)"],
+         ["Tìm thấy ít nhất một căn cứ", "12/20 (60%)"],
+         ["Nghĩa vụ tóm tắt đúng", "2/20 đúng, 7/20 một phần"],
+         ["Chỉ ra đúng điểm cần làm rõ", "1/20 đúng, 7/20 một phần"],
+         ["95% tình huống trong", "27 giây"]]),
+     para("Trang này chưa dùng được để phân tích tình huống thật. Tìm kiếm là điểm nghẽn: 8 tình huống không tìm ra căn cứ nào nên tính là sai, và không tình huống nào cần nhiều điều khoản được tìm đủ (0/6). Phần nội dung cũng do cả nhóm cùng chấm."),
      para("**Kết quả trên bộ phát triển** với Qwen3.5-2B, 40 câu có căn cứ và 15 câu không có căn cứ, dùng để so các phiên bản hệ thống:", after=4, keep=True),
      table([2700, 1500, 1500, 1500, 1300], [
          ["Chỉ số", "Bản 1: ghi số nguồn", "Bản 2: trích nguyên văn", "Bản hiện tại", "Mục tiêu"],
@@ -420,8 +430,8 @@ fill(114,
      bullets("**Cải thiện tìm kiếm cho câu cần nhiều điều khoản:** bộ kiểm tra mới tìm đủ 5/16 câu. Có thể thử đưa khoản được dẫn chiếu từ đồ thị vào nguồn (TN3 cho thấy có ích với loại câu này). Sau khi sửa cần một bộ kiểm tra mới, do hai người chấm độc lập.",
              "**Nâng độ chính xác của câu trả lời:** TN4 cho thấy đổi lời nhắc không đủ; cần giảm từ chối nhầm và giúp mô hình chọn đúng dòng trong nguồn.",
              "**Thử phá bộ lọc đầu vào:** bộ lọc theo luật có thể bị lách bằng cách diễn đạt khác; cần một nhóm người thử tấn công và bổ sung luật.",
-             "**Chấm tóm tắt và phân tích tình huống:** cần bộ tình huống do nhóm soạn; tìm kiếm theo lời kể còn yếu (tình huống bị tấn công làm gián đoạn dịch vụ chưa tìm ra quy định về báo cáo sự cố).",
-             "**Vận hành:** kiểm thử hồi quy với Qwen thật đang chạy tay trên máy nhóm (`experiments/regression.py`); có thể gắn vào CI bằng runner tự host trên một máy có LM Studio.",
+             "**Tìm kiếm theo lời kể:** 8/20 tình huống không tìm ra căn cứ nào. Có thể thử tách lời kể thành vài câu hỏi ngắn rồi tìm riêng từng câu. Trang Tóm tắt cũng cần được chấm điểm.",
+             "**Vận hành:** kiểm thử hồi quy với Qwen thật đang chạy tay trên máy nhóm (experiments/regression.py); có thể gắn vào CI bằng runner tự host trên một máy có LM Studio.",
              "**Dữ liệu:** theo dõi văn bản thay thế Thông tư 09/2020."))
 
 # ---- 5. Kết luận
@@ -435,7 +445,7 @@ for tr, n in zip(rows[1:6], MEMBERS):
         p = docx.text.paragraph.Paragraph(tc.find(qn("w:p")), d._body)
         run(p, text, 10, hl=text.startswith("(Thành"))
         p.alignment = 0 if text.startswith("(Thành") else 1
-for tr in body[122].iter(qn("w:tr")):
+for tr in [r for i in (117, 118, 122) for r in body[i].iter(qn("w:tr"))]:   # khung ảnh nhóm và ô nhận xét không tách trang
     tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
 
 d.core_properties.title = "Báo cáo dự án cuối khóa: Trợ lý pháp lý về an ninh mạng trong ngân hàng"

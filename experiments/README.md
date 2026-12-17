@@ -111,9 +111,25 @@ Cột v4 là bản hiện tại, chạy lại toàn bộ với model (`results/q
 - **Cách chấm:** cả nhóm cùng ngồi chấm và thống nhất một kết quả. Không có hai lượt chấm độc lập như dự định ban đầu, nên không có tỉ lệ đồng thuận.
 - Thấp hơn nhiều so với bộ dev (nội dung đúng 28/40, tìm thấy 39/40). Câu dev do AI soạn sau khi đọc luật và hệ thống đã được chỉnh trên chính bộ đó. Hai bộ còn chấm khác cách: dev chấm bằng biểu thức chính quy, bộ này do người chấm.
 
-## Tóm tắt và phân tích tình huống (12/12/2026)
+## Bộ 20 tình huống của nhóm (chạy và chấm 17/12/2026)
 
-Thử bằng tay với Qwen3.5-2B trên vài điều và ba tình huống tự đặt; chưa có bộ chấm điểm (nhóm cần soạn 15 đến 20 tình huống kèm điều khoản áp dụng).
+20 tình huống do nhóm soạn kèm căn cứ, nghĩa vụ và điểm cần làm rõ: 14 tình huống một điều khoản, 6 tình huống nhiều điều khoản. Chạy **một lần** bằng `case_test.py chay`, kết quả ở `results/case_test.xlsx`.
+
+| Chỉ số | Kết quả |
+|---|---|
+| Tìm đủ mọi căn cứ trong 5 khoản | 7/20 (35%): một điều khoản 7/14, nhiều điều khoản 0/6 |
+| Tìm thấy ít nhất một căn cứ | 12/20 (60%) |
+| Nghĩa vụ đúng | 2/20 (10%), một phần 7, sai 11 |
+| Làm rõ đúng | 1/20 (5%), một phần 7, sai 12 |
+| 95% tình huống trong | 27,2 giây (lâu nhất 45,3) |
+
+- 8 tình huống không tìm ra căn cứ nào nên máy tính là sai ở cả hai phần; 12 tình huống còn lại do người chấm (nghĩa vụ: 2 đúng, 7 một phần, 3 sai; làm rõ: 1 đúng, 7 một phần, 4 sai).
+- Điểm nghẽn đầu tiên là tìm kiếm theo lời kể. Chưa có mục tiêu nghiệm thu riêng cho trang này.
+- **Cách chấm:** cả nhóm cùng chấm và thống nhất một kết quả, không có tỉ lệ đồng thuận.
+
+## Tóm tắt và phân tích tình huống: thử trong lúc phát triển (12/12/2026)
+
+Thử bằng tay với Qwen3.5-2B trên vài điều và ba tình huống tự đặt; kết quả chấm phân tích tình huống ở mục trên.
 
 **Tóm tắt điều** (mỗi khoản một câu, code kiểm tra số, tên cơ quan, cấp độ với chính khoản đó):
 
