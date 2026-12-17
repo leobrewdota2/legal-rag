@@ -17,7 +17,7 @@ Cập nhật: 17/12/2026, sau khi nhận góp ý của giảng viên. Ai làm xo
 
 Chi tiết và lý do thấp hơn bộ dev: `experiments/README.md`. **Không chỉnh hệ thống theo bộ này.**
 
-**Nguồn gốc bộ 100 câu** (theo `data/eval/test.xlsx`): câu hỏi sưu tầm từ trang pháp luật, mục hỏi đáp của ngân hàng, MoMo và báo chí; căn cứ và đáp án do Claude tra, sau đó cả nhóm đối chiếu với văn bản luật. Không được nói là "nhóm tự soạn, không dùng AI".
+**Nguồn gốc bộ 100 câu** (theo `data/eval/test.xlsx`): câu hỏi sưu tầm từ trang pháp luật, mục hỏi đáp của ngân hàng, MoMo và báo chí; căn cứ và đáp án do Claude tra, sau đó cả nhóm đối chiếu với văn bản luật, không phải sửa câu nào (xong 17/12/2026). Không được nói là "nhóm tự soạn, không dùng AI".
 
 **Bộ tình huống:** 20 tình huống đã chạy một lần và chấm xong ngày 17/12 (cả nhóm cùng chấm). **Không chạy lại.**
 
@@ -67,7 +67,6 @@ Bộ dev 55 câu do Claude viết, chưa ai duyệt, và đã được dùng đ�
 
 | # | Việc | Ai | Cách làm |
 |---|---|---|---|
-| 2 | Xử lý 36 ghi chú "CẦN DUYỆT" trong `data/eval/test.xlsx` | Thoa | Kết luận từng câu rồi sửa ghi chú. Có đáp án phải sửa thì tính lại điểm, không chạy lại hệ thống |
 | 3 | Đọc duyệt báo cáo và hướng dẫn bảo vệ | Hiếu, cả nhóm | Hai file Word ở thư mục gốc. Chỗ nào sai thì sửa trong `tools/report.py`, `tools/guide.py` rồi dựng lại |
 | 4 | Chạy thử Docker trên máy có Docker và LM Studio | Minh | `docker compose up --build`, mở http://127.0.0.1:8000 |
 | 5 | Thử phá bộ lọc đầu vào | Tự | Ghi các câu lách được, thêm luật vào `guard.py` |
