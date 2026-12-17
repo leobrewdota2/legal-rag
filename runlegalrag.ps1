@@ -1,12 +1,10 @@
 ﻿# Bật toàn bộ hệ thống trên máy này: máy chủ LM Studio, model Qwen, rồi trang web, và mở trình duyệt.
 # Cách chạy (từ bất kỳ thư mục nào):
 #   powershell -ExecutionPolicy Bypass -File .\runlegalrag.ps1
-#   powershell -ExecutionPolicy Bypass -File .\runlegalrag.ps1 -NoEmbedding    # chỉ tìm theo từ khóa, nhẹ hơn khoảng 1 GB
 #   powershell -ExecutionPolicy Bypass -File .\runlegalrag.ps1 -NoBrowser      # không tự mở trình duyệt
 # Tắt: Ctrl+C trong cửa sổ này. Model vẫn nằm trong LM Studio; muốn giải phóng RAM thì chạy
 #   & "$env:USERPROFILE\.lmstudio\bin\lms.exe" unload --all
 param(
-    [switch]$NoEmbedding,
     [switch]$NoBrowser,
     [int]$Port = 8000
 )
@@ -76,12 +74,10 @@ Write-Step 'Bật trang web'
 $env:HF_HOME = Join-Path $PSScriptRoot 'models'
 $webArgs = @('-m', 'legalrag.web', '--port', $Port)
 $free = Get-FreeGB
-if (-not $NoEmbedding -and $free -lt 1.5) {
-    Write-Host "Bộ nhớ trống chỉ còn $free GB: chạy chế độ chỉ tìm theo từ khóa (-NoEmbedding)." -ForegroundColor Yellow
-    Write-Host 'Muốn tìm đầy đủ thì đóng bớt ứng dụng rồi chạy lại.' -ForegroundColor Yellow
-    $NoEmbedding = $true
+if ($free -lt 1.5) {
+    Write-Host "Bộ nhớ trống chỉ còn $free GB, mô hình tìm kiếm cần khoảng 1 GB: trang có thể chậm hoặc báo lỗi 1455." -ForegroundColor Yellow
+    Write-Host 'Nếu bị lỗi thì đóng bớt ứng dụng rồi chạy lại.' -ForegroundColor Yellow
 }
-if ($NoEmbedding) { $webArgs += '--no-embedding' }
 
 if (-not $NoBrowser) {
     # Chờ trang sẵn sàng ở nền rồi mở trình duyệt; nạp dữ liệu và mô hình tìm kiếm mất 30 đến 90 giây

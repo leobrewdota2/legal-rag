@@ -40,7 +40,7 @@ $env:HF_HOME = "$PWD\models"   # then download the embedding model once
 
 # Web page at http://127.0.0.1:8000 (needs LM Studio; same --no-embedding option)
 .\.venv\Scripts\python.exe -m legalrag.web
-# Or start everything (LM Studio server, load Qwen after a free-memory check, web, browser); -NoEmbedding, -NoBrowser, -Port
+# Or start everything (LM Studio server, load Qwen after a free-memory check, web, browser); -NoBrowser, -Port
 powershell -ExecutionPolicy Bypass -File .\runlegalrag.ps1
 
 # Same page in Docker (keyword search only unless models/ is mounted; LM Studio stays on the host, see docker-compose.yml)

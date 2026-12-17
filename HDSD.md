@@ -15,7 +15,7 @@ Script tự làm lần lượt:
 1. Kiểm tra `.venv`. Nếu trang web đã chạy sẵn thì chỉ mở trình duyệt.
 2. Bật máy chủ LM Studio ở cổng 1234 nếu chưa bật.
 3. Nạp `qwen3.5-2b` nếu chưa nạp, với context 3011 và 10/24 lớp lên GPU (đổi trong `config/llm.json`). Nếu model đang nạp với context khác thì gỡ ra nạp lại. Trước khi nạp, script kiểm tra RAM trống; dưới 2 GB thì dừng và nhắc đóng bớt ứng dụng.
-4. Bật trang web, tự mở http://127.0.0.1:8000 khi sẵn sàng (thường 30 đến 90 giây). RAM trống dưới 1,5 GB thì tự chuyển sang chế độ chỉ tìm theo từ khóa và báo trên màn hình.
+4. Bật trang web, tự mở http://127.0.0.1:8000 khi sẵn sàng (thường 30 đến 90 giây). RAM trống dưới 1,5 GB thì script cảnh báo nhưng vẫn chạy đầy đủ; nếu bị lỗi thì đóng bớt ứng dụng rồi chạy lại.
 
 Giữ cửa sổ PowerShell mở trong lúc dùng. Bấm **Ctrl+C** để tắt trang.
 
@@ -23,11 +23,10 @@ Tùy chọn thêm sau tên file:
 
 | Tùy chọn | Tác dụng |
 |---|---|
-| `-NoEmbedding` | Chỉ tìm theo từ khóa, nhẹ hơn khoảng 1 GB nhưng tìm kém hơn một chút |
 | `-NoBrowser` | Không tự mở trình duyệt |
 | `-Port 8001` | Chạy ở cổng khác khi cổng 8000 đang bận |
 
-Ví dụ: `powershell -ExecutionPolicy Bypass -File .\runlegalrag.ps1 -NoEmbedding`
+Ví dụ: `powershell -ExecutionPolicy Bypass -File .\runlegalrag.ps1 -Port 8001`
 
 ## Tắt hẳn để giải phóng RAM
 
@@ -69,7 +68,7 @@ Thêm `--no-embedding` nếu máy thiếu RAM. Đợi cửa sổ báo đang ch�
 | Dấu hiệu | Cách xử lý |
 |---|---|
 | Script báo "Chưa có .venv" | Đang đứng sai thư mục, hoặc máy chưa cài: xem mục 5 trong `TIEN_DO.md` |
-| Script báo không đủ bộ nhớ, hoặc lỗi OS error 1455 | Đóng bớt Chrome, Zalo... rồi chạy lại, hoặc thêm `-NoEmbedding` |
+| Script báo không đủ bộ nhớ, hoặc lỗi OS error 1455 | Đóng bớt Chrome, Zalo... rồi chạy lại |
 | Script báo không thấy `lms.exe` | Cài LM Studio và mở nó ít nhất một lần |
 | Góc phải trang báo AI chưa sẵn sàng, hỏi không có câu trả lời | LM Studio chưa bật hoặc chưa nạp model: chạy lại script hoặc làm bước 1 |
 | Vừa `git pull` hoặc sửa dữ liệu mà trang không đổi | Ctrl+C rồi chạy lại script |
