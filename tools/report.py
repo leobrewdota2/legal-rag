@@ -438,6 +438,22 @@ fill(114,
 fill(116,
      para("Dự án cho thấy có thể xây dựng trợ lý tra cứu luật trên máy cấu hình thấp mà vẫn kiểm soát được trích dẫn. Cách làm hiệu quả nhất là giao cho mã lệnh những việc cần chính xác (tìm kiếm, hiệu lực, trích dẫn), còn mô hình ngôn ngữ chỉ tóm tắt."),
      para("Hạn chế lớn nhất là phần trả lời: trên 100 câu kiểm tra, mọi trích dẫn đều có thật nhưng chỉ 11/70 câu có căn cứ được trả lời đúng hoàn toàn. Hệ thống hiện phù hợp để tra cứu, chưa đủ tin cậy để trả lời thay người đọc luật. Vì vậy hệ thống luôn đưa nguyên văn luật lên trước để người dùng tự đối chiếu."),
+     # Khai báo dùng AI: phần nhóm tự sửa tay để tô vàng, nhóm tự điền
+     para("**Khai báo sử dụng công cụ AI.** Nhóm phát triển dự án cùng Claude Code, công cụ lập trình bằng AI của Anthropic. Công cụ này khác với Qwen3.5-2B, mô hình chạy bên trong sản phẩm. Phân chia công việc như sau:", after=4, keep=True),
+     table([1800, 3400, 3300], [
+         ["Hạng mục", "Claude Code làm", "Nhóm làm"],
+         ["Mã nguồn và kiểm thử", "Viết phần lớn mã, 176 kiểm thử tự động, Docker và CI. 43/44 commit trong lịch sử Git ghi Claude là đồng tác giả",
+          "Đặt yêu cầu, phạm vi và ràng buộc (ghi trong CLAUDE.md), chọn giữa các phương án, chạy thử và nghiệm thu. ==Phần nhóm tự sửa tay: (nhóm điền)=="],
+         ["Dữ liệu luật", "Viết bộ tách luật, ghép văn bản sửa đổi; liệt kê chỗ nghi sai trong file nguồn",
+          "Chọn văn bản đưa vào kho; chốt ngày áp dụng điểm c khoản 5 Điều 11 Thông tư 50/2024; duyệt sửa 4 lỗi chính tả của Thông tư 77/2025 và đối chiếu toàn văn với bản chính thức"],
+         ["Câu hỏi đánh giá", "Soạn bộ phát triển; tra căn cứ và đáp án cho 100 câu kiểm tra",
+          "Sưu tầm 100 câu kiểm tra và đối chiếu đáp án với văn bản luật; soạn 20 tình huống; chấm 100 câu và 20 tình huống"],
+         ["Thí nghiệm", "Viết và chạy script TN1 đến TN4, tính khoảng tin cậy",
+          "Chọn cấu hình theo kết quả; quyết định giữ Qwen3.5-2B vì giới hạn phần cứng"],
+         ["Tài liệu", "Soạn bản nháp báo cáo, hướng dẫn bảo vệ và slide bằng script",
+          "Đọc duyệt và sửa nội dung. ==(nhóm điền phần đã sửa)== Nhận xét ở cuối mục này do từng thành viên tự viết"]]),
+     para("**Cách kiểm tra kết quả của AI.** Mã chỉ được nhận khi qua kiểm thử tự động; mỗi lần sửa lời nhắc, phần kiểm tra hoặc tìm kiếm phải chạy kiểm thử hồi quy trên bộ phát triển với Qwen thật. Trích dẫn hiển thị luôn do mã lệnh dựng từ kho dữ liệu. Số liệu trong báo cáo lấy từ các file kết quả trong kho mã. Bộ kiểm tra không do AI chấm và chỉ chạy một lần."),
+     para("Vì AI viết phần lớn mã, mỗi thành viên chịu trách nhiệm giải thích được phần ghi tên mình ở mục 1.3. Toàn bộ lịch sử thay đổi xem được tại github.com/leobrewdota2/legal‑rag."),
      gap())
 rows = [r for r in body[119].iter(qn("w:tr"))]
 for tr, n in zip(rows[1:6], MEMBERS):
@@ -447,6 +463,11 @@ for tr, n in zip(rows[1:6], MEMBERS):
         p.alignment = 0 if text.startswith("(Thành") else 1
 for tr in [r for i in (117, 118, 122) for r in body[i].iter(qn("w:tr"))]:   # khung ảnh nhóm và ô nhận xét không tách trang
     tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+last = set(rows[-1].iter(qn("w:p")))
+for i in (117, 118, 119):   # khung ảnh và bảng nhận xét nằm cùng một trang
+    for pe in body[i].iter(qn("w:p")):
+        if pe not in last:
+            docx.text.paragraph.Paragraph(pe, None).paragraph_format.keep_with_next = True
 
 d.core_properties.title = "Báo cáo dự án cuối khóa: Trợ lý pháp lý về an ninh mạng trong ngân hàng"
 d.save(sys.argv[2])

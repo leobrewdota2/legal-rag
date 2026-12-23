@@ -71,7 +71,7 @@ Bộ dev 55 câu do Claude viết, chưa ai duyệt, và đã được dùng đ�
 | 4 | Chạy thử Docker trên máy có Docker và LM Studio | Minh | `docker compose up --build`, mở http://127.0.0.1:8000 |
 | 5 | Thử phá bộ lọc đầu vào | Tự | Ghi các câu lách được, thêm luật vào `guard.py` |
 | 6 | Điền ô trống trong báo cáo | Hiếu | Tên nhóm, ngày nộp, ảnh, nhận xét từng người. Xem mục 6 trước khi sửa |
-| 7 | Hỏi quy định của môn về dùng AI | Hiếu | Ghi vào báo cáo phần AI làm và phần từng thành viên làm |
+| 7 | Hỏi quy định của môn về dùng AI | Hiếu | Báo cáo đã có mục khai báo dùng AI (cuối mục 5). Còn điền hai ô tô vàng (phần nhóm tự sửa) và chỉnh theo mẫu của môn nếu có |
 | 8 | Cải thiện tìm kiếm khi người dùng kể tình huống dài | Thoa | Ví dụ "bị tấn công gián đoạn dịch vụ" chưa ra quy định báo cáo sự cố. Sau khi sửa chạy `regression.py chay` |
 | 9 | Nâng nội dung đúng và giảm từ chối nhầm | Hiếu, Thoa | Không đổi sang mô hình lớn hơn (xem mục 4). Mỗi lần sửa chạy `regression.py chay` |
 | 10 | Làm slide theo bảy phần | Tự, cả nhóm | Phần 2 của hướng dẫn bảo vệ: mỗi slide một thông điệp, số liệu kèm mẫu số. Bản nháp dựng bằng `tools/slides.py`; nhóm sửa lại bằng lời của mình |
