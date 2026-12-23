@@ -108,6 +108,7 @@ Cột v4 là bản hiện tại, chạy lại toàn bộ với model (`results/q
 - Dẫn đúng căn cứ nhóm ghi: 23/45 câu đã trả lời.
 - Tìm đủ căn cứ: 41/54 câu một điều khoản, 5/16 câu nhiều điều khoản. Trong 46 câu đã tìm đủ căn cứ vẫn chỉ có 9 câu trả lời đúng, nên phần đọc và trả lời của model 2B cũng yếu, không chỉ phần tìm kiếm.
 - 18 câu có căn cứ lấy từ hỏi đáp của ngân hàng, MoMo và báo chí (cột "Người đặt đã đọc luật?" ghi "Không"): tìm đủ 6/18, trả lời đúng 1/18.
+- **Bốn câu xếp loại còn tranh cãi** (ghi chú trong `data/eval/test.xlsx` lúc duyệt): 11, 36, 91 đang là có căn cứ nhưng có thể coi là không; 13 thì ngược lại. Nhóm giữ nguyên loại đã ghi trước khi chạy (chốt 23/12/2026), vì đổi sau khi thấy kết quả là chỉnh bộ test theo kết quả. Nếu đổi cả bốn: từ chối đúng 21/32, từ chối nhầm 22/68; các mục tiêu đạt vẫn là 1/6.
 - **Cách chấm:** cả nhóm cùng ngồi chấm và thống nhất một kết quả. Không có hai lượt chấm độc lập như dự định ban đầu, nên không có tỉ lệ đồng thuận.
 - Thấp hơn nhiều so với bộ dev (nội dung đúng 28/40, tìm thấy 39/40). Câu dev do AI soạn sau khi đọc luật và hệ thống đã được chỉnh trên chính bộ đó. Hai bộ còn chấm khác cách: dev chấm bằng biểu thức chính quy, bộ này do người chấm.
 

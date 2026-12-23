@@ -90,6 +90,7 @@ Phân vai: Hiếu (trưởng nhóm, kiến trúc, kiểm chứng trích dẫn), 
 - **Web là HTML thuần**, không dùng React (máy không có Node, ít RAM).
 - **Phân tích tình huống:** mô hình không được xem lời kể của người dùng, vì khi được xem nó gán nghĩa vụ sai người.
 - **Điểm c khoản 5 Điều 11 TT 50/2024** (bản sửa của TT 77) áp dụng từ 01/07/2026, nhóm chốt ngày 13/12/2026.
+- **Bốn câu 11, 13, 36, 91 của bộ 100 câu giữ nguyên loại** (nhóm chốt 23/12/2026): loại ghi trước khi chạy, không đổi theo kết quả. Lý do và số liệu nếu đổi: `experiments/README.md`.
 - **TT 77:** đã sửa 4 lỗi chính tả (chù, đom, dich, tể); nhóm đã so toàn văn với bản chính thức ngày 13/12/2026, không còn lỗi.
 
 ## 5. Cài đặt trên máy mới
