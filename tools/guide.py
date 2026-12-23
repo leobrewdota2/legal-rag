@@ -243,7 +243,7 @@ ul("Hỏi quy định của môn về dùng AI. Ghi ra giấy phần AI làm và
    "Đọc lại các câu sai và câu bị từ chối nhầm trong `experiments/results/qa_test.xlsx` để giải thích được vì sao.",
    "Mỗi người kể lại được ví dụ ở phần 3 mà không nhìn tài liệu.",
    "Tập demo hai lần trên máy sẽ mang đi, một lần tắt mạng, có câu đổi ngày và câu bị từ chối; quay video dự phòng.",
-   "Điền tên nhóm, ngày nộp, ảnh và nhận xét vào báo cáo.")
+   "Điền tên nhóm vào báo cáo và kế hoạch, và các chỗ tô vàng trong bảng khai báo dùng AI của báo cáo.")
 
 h1("3. Một câu hỏi đi qua hệ thống")
 p("Hiểu ví dụ này là trả lời được phần lớn câu hỏi về cách hoạt động. Câu hỏi: **“Phát hiện dấu hiệu khủng bố mạng thì phải báo cho ai?”**, ngày 12/12/2026.")
@@ -536,7 +536,7 @@ table([27, 45, 28], ("Việc", "Lệnh", "Dấu hiệu thành công"),
       ("Mở web (bước 9)", "`-m legalrag.web`", "Mở được cổng 8000"),
       ("Nạp kết quả thí nghiệm vào MLflow", "`experiments\\mlflow_import.py`, rồi `.\\.venv\\Scripts\\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db`", "Mở được cổng 5000, thấy 6 thí nghiệm"),
       ("Mở web bằng Docker (không cần .venv)", "`docker compose up --build`", "Mở được cổng 8000; xem chú thích trong `docker-compose.yml`"))
-p("**Xem thêm:** số liệu đầy đủ ở `experiments/README.md`; phạm vi và mục tiêu ở `LegalRAG_Requirement.md`; báo cáo chính thức ở `LegalRAG_Final Report.docx`.")
+p("**Xem thêm:** số liệu đầy đủ ở `experiments/README.md`; phạm vi và mục tiêu ở `LegalRAG_Requirement.md`; báo cáo chính thức ở `LegalRAG_Báo cáo dự án.docx`, kế hoạch ở `LegalRAG_Kế hoạch dự án.docx`.")
 
 d.core_properties.title = "Hướng dẫn bảo vệ đề tài LegalRAG"
 d.core_properties.author = ""

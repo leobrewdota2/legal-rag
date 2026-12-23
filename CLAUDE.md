@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-PTIT course project: a Vietnamese legal QA assistant (GraphRAG) for cybersecurity law in banking. Scope, experiments and acceptance targets are in `LegalRAG_Requirement.md`. The `Project_*` files are the lecturer's templates; do not edit them. See Office files below.
+PTIT course project: a Vietnamese legal QA assistant (GraphRAG) for cybersecurity law in banking. Scope, experiments and acceptance targets are in `LegalRAG_Requirement.md`. `Kế hoạch dự án.docx` and `Báo cáo dự án.docx` are the lecturer's templates (replaced on 23/12/2026; no Excel WBS any more); do not edit them. See Office files below.
 
 Built so far: law ingestion (`src/legalrag/ingest`), hybrid retrieval (`src/legalrag/retrieval`), cited question answering on the command line (`src/legalrag/qa.py`; quality still below target, see `experiments/README.md`), a local web page (`src/legalrag/web.py`) with a version comparison tab (`src/legalrag/compare.py`), experiments TN1 to TN4 (`experiments/`, results in `experiments/README.md`), an input filter (`src/legalrag/guard.py`), summary and case analysis tabs (`src/legalrag/summary.py`, `src/legalrag/case.py`), a Docker image with CI, MLflow tracking of experiments (`src/legalrag/tracking.py`), and a per-question regression check against real Qwen (`experiments/regression.py`, run by hand; GitHub runners have no model). The team's 100-question test set ran once on 13/12/2026 and was graded on 17/12/2026 by the whole team together, not by two independent graders, so there is no agreement rate to report (`experiments/results/qa_test.xlsx`; official scores in `experiments/README.md`, far below the dev scores). Do not rerun it or tune on it. The team's 20 cases (`data/eval/tinh_huong.xlsx`) also ran once and were graded by the team together, on 17/12/2026 (`experiments/results/case_test.xlsx`, scores in `experiments/README.md`); the same rule applies: no rerun, no tuning on them. The LLM runs locally in LM Studio; see Local LLM below.
 
@@ -95,23 +95,22 @@ LM Studio serves `qwen3.5-2b` (`unsloth/Qwen3.5-2B-GGUF`, Q4_K_M) at `http://loc
 
 ## Office files
 
-The four `LegalRAG_*` Office files are generated from scripts, and rerunning overwrites whatever the team typed into them. Write to `tools/build` first and ask the user before replacing the copies in the root.
+The three `LegalRAG_*` Office files are generated from scripts, and rerunning overwrites whatever the team typed into them. Write to `tools/build` first and ask the user before replacing the copies in the root.
 
 | File | Script |
 |---|---|
-| `LegalRAG_Action Plan.docx`, `LegalRAG_Work Breakdown Structure.xlsx` | `tools/plan.py`, `tools/wbs.py` |
-| `LegalRAG_Final Report.docx` (built on the lecturer's template) | `tools/report.py` |
+| `LegalRAG_Kế hoạch dự án.docx` (plan, due 31/12/2026) | `tools/plan.py` |
+| `LegalRAG_Báo cáo dự án.docx` (final report, due 17/01/2027; the template has only cover and contents, the script builds the body) | `tools/report.py` |
 | `LegalRAG_Huong dan bao ve.docx` (the team's defense guide) | `tools/guide.py` |
 | Defense slides, draft only, in `tools/build` (not in the root) | `tools/slides.py` |
 
 ```powershell
-# Plan drafts into tools\build (needs Word and Excel); -Publish overwrites the two files in the root
-powershell -ExecutionPolicy Bypass -File .\tools\build.ps1
-.\.venv\Scripts\python.exe tools\report.py "Project_Final Report.docx" tools\build\report.docx
+.\.venv\Scripts\python.exe tools\plan.py "Kế hoạch dự án.docx" tools\build\ke_hoach.docx
+.\.venv\Scripts\python.exe tools\report.py "Báo cáo dự án.docx" tools\build\report.docx
 .\.venv\Scripts\python.exe tools\guide.py tools\build\guide.docx
 ```
 
-After a change, export to PDF and look at the pages. Numbers in the report and guide are typed by hand: update them when `experiments/README.md` changes. When scope changes, keep the plan scripts and `LegalRAG_Requirement.md` in step.
+After a change, export to PDF (Word COM; no LibreOffice on the machine) and look at the pages. Numbers in the report and guide are typed by hand: update them when `experiments/README.md` changes. When scope changes, keep the plan scripts and `LegalRAG_Requirement.md` in step.
 
 ## Ingestion architecture
 

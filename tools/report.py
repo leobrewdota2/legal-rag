@@ -1,6 +1,9 @@
-"""Điền báo cáo cuối khóa vào mẫu của giảng viên: python tools/report.py <mẫu.docx> <kết quả.docx>"""
+"""Điền báo cáo cuối khóa vào mẫu của giảng viên: python tools/report.py "Báo cáo dự án.docx" <kết quả.docx>
+
+Mẫu chỉ có bìa và mục lục; phần thân được dựng ở đây và chèn vào sau mục lục."""
 import copy
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -14,6 +17,7 @@ IMG = Path(__file__).parent / "report_img"
 BLUE, BLACK, GREY = RGBColor(0x19, 0x3D, 0xB0), RGBColor(0, 0, 0), RGBColor(0x55, 0x55, 0x55)
 d = docx.Document(sys.argv[1])
 body = list(d.element.body)           # chỉ số lấy theo mẫu gốc
+OUT = []                              # các khối của phần thân, theo thứ tự
 
 
 def run(p, text, size=11, bold=False, color=None, hl=False):
@@ -147,11 +151,41 @@ def gap():
     return [p._p]
 
 
+HEADS = {82: [(1, "1. Giới thiệu"), (2, "1.1. Thông tin cơ bản")], 84: [(2, "1.2. Động lực và Mục tiêu")],
+         86: [(2, "1.3. Thành viên và Phân công vai trò")], 88: [(2, "1.4. Lịch trình và Các mốc quan trọng")],
+         91: [(1, "2. Triển khai dự án"), (2, "2.1. Thu thập dữ liệu")], 93: [(2, "2.2. Phương pháp huấn luyện")],
+         95: [(2, "2.3. Quy trình xử lý hệ thống")], 97: [(2, "2.4. Sơ đồ hệ thống")],
+         100: [(1, "3. Kết quả"), (2, "3.1. Tiền xử lý dữ liệu")], 102: [(2, "3.2. Phân tích dữ liệu khám phá (EDA)")],
+         104: [(2, "3.3. Xây dựng mô hình")], 106: [(2, "3.4. Giao diện người dùng")], 108: [(2, "3.5. Kiểm thử và cải tiến")],
+         112: [(1, "4. Tác động dự kiến"), (2, "4.1. Kết quả đạt được và lợi ích")], 114: [(2, "4.2. Hướng cải tiến")],
+         116: [(1, "5. Kết luận")]}
+
+
+def head(level, text, page_break=False):
+    p = d.add_paragraph()
+    if level == 1:
+        run(p, text, 14, True, RGBColor(255, 255, 255))
+        fmt(p, left=0, after=6, keep=True)
+        p.paragraph_format.space_before = Pt(14)
+        s = OxmlElement("w:shd")
+        s.set(qn("w:val"), "clear")
+        s.set(qn("w:fill"), "193DB0")
+        p._p.get_or_add_pPr().append(s)
+        ind = p.paragraph_format
+        ind.left_indent = Twips(0)
+    else:
+        run(p, text, 12, True, BLUE)
+        fmt(p, left=0, after=4, keep=True)
+        p.paragraph_format.space_before = Pt(8)
+    p.paragraph_format.page_break_before = page_break
+    return [p._p]
+
+
 def fill(i, *blocks):
-    """Thay ô trống thứ i của mẫu bằng các khối nội dung."""
-    for el in (e for b in blocks for e in b):
-        body[i].addprevious(el)
-    body[i].getparent().remove(body[i])
+    """Thêm tiêu đề của mục rồi các khối nội dung (i: số thứ tự ô trống ở mẫu cũ, chỉ dùng để tra tiêu đề)."""
+    for level, text in HEADS.get(i, []):
+        OUT.extend(head(level, text))
+    OUT.extend(e for b in blocks for e in b)
 
 
 def set_text(el, text, size=None, bold=None, color=None, hl=False):
@@ -175,29 +209,6 @@ def set_text(el, text, size=None, bold=None, color=None, hl=False):
         r.font.highlight_color = WD_COLOR_INDEX.YELLOW
 
 
-def heading(i, text):
-    set_text(body[i], text, 12, True, BLUE)
-    for p in body[i].iter(qn("w:p")):
-        pr = p.get_or_add_pPr()
-        if "".join(t.text or "" for t in p.iter(qn("w:t"))):
-            f = docx.text.paragraph.Paragraph(p, None).paragraph_format
-            f.keep_with_next, f.space_before, f.space_after = True, Pt(8), Pt(4)
-        else:
-            p.getparent().remove(p)
-
-
-def banner(i, text, page_break=False):
-    set_text(body[i], text)
-    for p in body[i].iter(qn("w:p")):
-        if any(t.text for t in p.iter(qn("w:t"))):
-            f = docx.text.paragraph.Paragraph(p, None).paragraph_format
-            # thanh màu neo theo mép trên của đoạn, nên khoảng cách phía trên phải là một đoạn trống riêng
-            f.keep_with_next, f.space_before, f.space_after = True, Pt(0), Pt(6)
-            f.page_break_before = page_break
-    if not page_break:
-        body[109 if i == 110 else i].addprevious(gap()[0])   # thanh của mục 4 nằm ở đoạn 109
-
-
 # Dấu đầu dòng
 numbering = d.part.numbering_part.element
 BULLET = max([int(n.get(qn("w:numId"))) for n in numbering.findall(qn("w:num"))] + [0]) + 1
@@ -211,32 +222,26 @@ first.addprevious(el) if first is not None else numbering.append(el)
 numbering.append(docx.oxml.parse_xml(f'<w:num xmlns:w="{docx.oxml.ns.nsmap["w"]}" w:numId="{BULLET}"><w:abstractNumId w:val="{abs_id}"/></w:num>'))
 
 # ---- Bìa
-set_text(body[15], "Trợ lý Pháp lý Tra cứu và Phân tích Tình huống về An ninh mạng trong Ngân hàng", 18, True, BLACK)
-for p in body[15].iter(qn("w:p")):
+set_text(body[16], "Trợ lý Pháp lý Tra cứu và Phân tích Tình huống về An ninh mạng trong Ngân hàng", 18, True, BLACK)
+for p in body[16].iter(qn("w:p")):
     word_wrap(p)
-set_text(body[24], "(Điền ngày nộp)", 18, True, BLACK, True)
-set_text(body[31], "(Điền tên nhóm)", 18, True, BLACK, True)
+set_text(body[26], "17/01/2027", 18, False, BLACK)
+set_text(body[33], "(Điền tên nhóm)", 24, False, BLACK, True)
 MEMBERS = ("Nguyễn Văn Hiếu – K25DTCN287", "Trần Ngô Vũ Minh – K25DTCN298", "Nguyễn Thị Thoa – K25DTCN315",
            "Nguyễn Hiền Lương – K25DTCN295", "Đỗ Hữu Tự – K25DTCN311")
-for i, n in zip((33, 34, 35, 36, 37), ("Trưởng nhóm: " + MEMBERS[0],) + MEMBERS[1:]):
+for i, n in zip((35, 36, 37, 38, 39), ("Trưởng nhóm: " + MEMBERS[0],) + MEMBERS[1:]):
     set_text(body[i], n, 12, True, BLACK)
 
-# ---- Mục lục và đề mục
-for i, t in ((67, "4. Tác động dự kiến"), (68, "4.1. Kết quả đạt được và lợi ích"), (69, "4.2. Hướng cải tiến"),
-             (71, "5. Kết luận và nhận xét của thành viên")):
+# ---- Mục lục: đề mục tiếng Việt, bỏ tô vàng của mẫu
+for i, t in ((61, "2.4. Sơ đồ hệ thống"), (69, "4. Tác động dự kiến"), (70, "4.1. Kết quả đạt được và lợi ích"),
+             (71, "4.2. Hướng cải tiến"), (73, "5. Kết luận")):
     set_text(body[i], t)
-banner(80, "1. Giới thiệu")
-banner(89, "2. Triển khai dự án")
-banner(98, "3. Kết quả")
-banner(110, "4. Tác động dự kiến")
-banner(115, "5. Kết luận và nhận xét của thành viên")
-banner(121, "6. Nhận xét của giáo viên", True)
-for i, t in ((81, "1.1. Thông tin cơ bản"), (83, "1.2. Động lực và Mục tiêu"), (85, "1.3. Thành viên và Phân công vai trò"),
-             (87, "1.4. Lịch trình và Các mốc quan trọng"), (90, "2.1. Thu thập dữ liệu"), (92, "2.2. Phương pháp huấn luyện"),
-             (94, "2.3. Quy trình xử lý hệ thống"), (96, "2.4. Sơ đồ hệ thống"), (99, "3.1. Tiền xử lý dữ liệu"),
-             (101, "3.2. Phân tích dữ liệu khám phá (EDA)"), (103, "3.3. Xây dựng mô hình"), (105, "3.4. Giao diện người dùng"),
-             (107, "3.5. Kiểm thử và cải tiến"), (111, "4.1. Kết quả đạt được và lợi ích"), (113, "4.2. Hướng cải tiến")):
-    heading(i, t)
+for h in body[61].iter(qn("w:highlight")):
+    h.getparent().remove(h)
+
+# Số commit có Claude là đồng tác giả, đếm lúc dựng báo cáo
+_log = subprocess.run(["git", "log", "--format=%B%x00"], capture_output=True, text=True, encoding="utf-8").stdout.split("\0")[:-1]
+COMMITS = f"{sum('Co-Authored-By: Claude' in m for m in _log)}/{len(_log)}"
 
 # ---- 1. Giới thiệu
 fill(82,
@@ -258,13 +263,15 @@ fill(86, table([2100, 6400], [
     [MEMBERS[3], "API và giao diện web (hỏi đáp, so sánh, tóm tắt, phân tích tình huống); kiểm thử tích hợp"],
     [MEMBERS[4], "Bộ câu hỏi và tình huống đánh giá; chấm điểm trên 100 câu test; thử phá bộ lọc đầu vào; slide và kịch bản demo"]]))
 fill(88,
-     para("Kế hoạch gồm 20 ngày làm việc, từ 14/12/2026 đến 11/01/2027. Nhóm bắt đầu sớm nên một số việc đã xong trước hạn."),
+     para("Kế hoạch chạy từ 14/12/2026 đến hạn nộp 17/01/2027, nghỉ 01/01/2027; kế hoạch được nộp ngày 31/12/2026. Nhóm bắt đầu sớm nên phần lớn việc kỹ thuật đã xong trước hạn."),
      table([2350, 3650, 2500], [
-         ["Mốc", "Công việc", "Tình trạng 17/12/2026"],
+         ["Mốc", "Công việc", "Tình trạng"],
          ["Tuần 1: 14/12–18/12", "Phạm vi, thiết kế, thu thập văn bản, RAG cơ sở và API", "Xong, kể cả Docker và CI"],
-         ["Tuần 2: 21/12–25/12", "Chuẩn hóa dữ liệu, đồ thị, TN1 và TN2, màn hỏi đáp, bộ câu hỏi", "Đã có bộ 100 câu test; còn PhoBERT và luồng agent"],
-         ["Tuần 3: 28/12–04/01", "TN3 và TN4, guardrails, các màn còn lại", "Xong TN3, TN4, bộ lọc đầu vào, các màn so sánh văn bản, tóm tắt và phân tích tình huống"],
-         ["Tuần 4: 05/01–11/01", "Đánh giá trên 100 câu test, triển khai, báo cáo", "Đã chạy và chấm xong 100 câu test và 20 tình huống; còn hoàn thiện báo cáo"]]))
+         ["Tuần 2: 21/12–25/12", "Chuẩn hóa dữ liệu, đồ thị, TN1 và TN2, màn hỏi đáp, bộ câu hỏi", "Xong; bộ kiểm tra 100 câu đã chạy và chấm"],
+         ["Tuần 3: 28/12–04/01", "TN3 và TN4, bộ lọc đầu vào, các màn còn lại; nộp kế hoạch 31/12", "Xong TN3, TN4, bộ lọc đầu vào và đủ năm màn"],
+         ["Tuần 4: 05/01–11/01", "Thử phá bộ lọc đầu vào, chạy trên máy dự phòng, video demo, hoàn thiện báo cáo", "==(cập nhật khi xong)=="],
+         ["Tuần 5: 12/01–17/01", "Tổng duyệt, nộp báo cáo và demo 17/01", "==(cập nhật khi xong)=="]]),
+     para("So với kế hoạch ban đầu, nhóm không làm luồng agent phân loại câu hỏi (mỗi chức năng là một màn riêng) và không so sánh được PhoBERT (mô hình yêu cầu đăng ký truy cập)."))
 
 # ---- 2. Triển khai
 fill(91,
@@ -315,7 +322,7 @@ fill(100,
              "**Ghép văn bản sửa đổi:** nội dung Thông tư 77/2025 được ghép vào Thông tư 50/2024. Bản cũ và bản mới cùng tồn tại, mỗi bản có thời gian hiệu lực riêng.",
              "**Lọc theo ngày:** chỉ điều khoản còn hiệu lực tại ngày được hỏi mới được tìm kiếm; biểu mẫu trống bị loại.",
              "**Cắt đoạn:** kho hiện hành gồm 942 đoạn theo cấu trúc luật; đoạn dài hơn giới hạn 256 token của mô hình embedding được cắt nhỏ."),
-     para("Chỗ nghi sai trong file nguồn (ví dụ đánh nhầm \"c)\" thay vì \"e)\") được liệt kê để người duyệt, không tự sửa. Thông tư 77/2025 là bản quét nên cần đối chiếu kỹ nhất; việc này chưa làm."))
+     para("Chỗ nghi sai trong file nguồn (ví dụ đánh nhầm \"c)\" thay vì \"e)\") được liệt kê để người duyệt, không tự sửa. Thông tư 77/2025 là bản quét nên được đối chiếu kỹ nhất: nhóm duyệt sửa 4 lỗi chính tả rồi so toàn văn với bản chính thức (13/12/2026), không còn lỗi."))
 fill(102,
      caption("Bảng 1. Thành phần của kho dữ liệu"),
      table([3700, 1000, 1200, 1200, 1400], [
@@ -442,7 +449,7 @@ fill(116,
      para("**Khai báo sử dụng công cụ AI.** Nhóm phát triển dự án cùng Claude Code, công cụ lập trình bằng AI của Anthropic. Công cụ này khác với Qwen3.5-2B, mô hình chạy bên trong sản phẩm. Phân chia công việc như sau:", after=4, keep=True),
      table([1800, 3400, 3300], [
          ["Hạng mục", "Claude Code làm", "Nhóm làm"],
-         ["Mã nguồn và kiểm thử", "Viết phần lớn mã, 176 kiểm thử tự động, Docker và CI. 43/44 commit trong lịch sử Git ghi Claude là đồng tác giả",
+         ["Mã nguồn và kiểm thử", "Viết phần lớn mã, 176 kiểm thử tự động, Docker và CI. " + COMMITS + " commit trong lịch sử Git ghi Claude là đồng tác giả",
           "Đặt yêu cầu, phạm vi và ràng buộc (ghi trong CLAUDE.md), chọn giữa các phương án, chạy thử và nghiệm thu. ==Phần nhóm tự sửa tay: (nhóm điền)=="],
          ["Dữ liệu luật", "Viết bộ tách luật, ghép văn bản sửa đổi; liệt kê chỗ nghi sai trong file nguồn",
           "Chọn văn bản đưa vào kho; chốt ngày áp dụng điểm c khoản 5 Điều 11 Thông tư 50/2024; duyệt sửa 4 lỗi chính tả của Thông tư 77/2025 và đối chiếu toàn văn với bản chính thức"],
@@ -451,23 +458,16 @@ fill(116,
          ["Thí nghiệm", "Viết và chạy script TN1 đến TN4, tính khoảng tin cậy",
           "Chọn cấu hình theo kết quả; quyết định giữ Qwen3.5-2B vì giới hạn phần cứng"],
          ["Tài liệu", "Soạn bản nháp báo cáo, hướng dẫn bảo vệ và slide bằng script",
-          "Đọc duyệt và sửa nội dung. ==(nhóm điền phần đã sửa)== Nhận xét ở cuối mục này do từng thành viên tự viết"]]),
+          "Đọc duyệt và sửa nội dung. ==(nhóm điền phần đã sửa)=="]]),
      para("**Cách kiểm tra kết quả của AI.** Mã chỉ được nhận khi qua kiểm thử tự động; mỗi lần sửa lời nhắc, phần kiểm tra hoặc tìm kiếm phải chạy kiểm thử hồi quy trên bộ phát triển với Qwen thật. Trích dẫn hiển thị luôn do mã lệnh dựng từ kho dữ liệu. Số liệu trong báo cáo lấy từ các file kết quả trong kho mã. Bộ kiểm tra không do AI chấm và chỉ chạy một lần."),
      para("Vì AI viết phần lớn mã, mỗi thành viên chịu trách nhiệm giải thích được phần ghi tên mình ở mục 1.3. Toàn bộ lịch sử thay đổi xem được tại github.com/leobrewdota2/legal‑rag."),
      gap())
-rows = [r for r in body[119].iter(qn("w:tr"))]
-for tr, n in zip(rows[1:6], MEMBERS):
-    for tc, text in zip(tr.findall(qn("w:tc")), (n.split(" – ")[0], "(Thành viên tự viết)")):
-        p = docx.text.paragraph.Paragraph(tc.find(qn("w:p")), d._body)
-        run(p, text, 10, hl=text.startswith("(Thành"))
-        p.alignment = 0 if text.startswith("(Thành") else 1
-for tr in [r for i in (117, 118, 122) for r in body[i].iter(qn("w:tr"))]:   # khung ảnh nhóm và ô nhận xét không tách trang
-    tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
-last = set(rows[-1].iter(qn("w:p")))
-for i in (117, 118, 119):   # khung ảnh và bảng nhận xét nằm cùng một trang
-    for pe in body[i].iter(qn("w:p")):
-        if pe not in last:
-            docx.text.paragraph.Paragraph(pe, None).paragraph_format.keep_with_next = True
+OUT.extend(head(1, "6. Nhận xét của giáo viên", True))
+for _ in range(3):
+    OUT.extend(gap())
+for el in OUT:
+    body[83].addprevious(el)
+body[83].getparent().remove(body[83])
 
 d.core_properties.title = "Báo cáo dự án cuối khóa: Trợ lý pháp lý về an ninh mạng trong ngân hàng"
 d.save(sys.argv[2])

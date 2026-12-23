@@ -1,3 +1,4 @@
+"""Điền kế hoạch dự án vào mẫu của giảng viên: python tools/plan.py "Kế hoạch dự án.docx" <kết quả.docx>"""
 import sys, docx
 from docx.shared import Pt, RGBColor, Twips
 from docx.oxml.ns import qn
@@ -62,53 +63,59 @@ def head(row,lines,hl):
         p=c.add_paragraph(); run(p,l,13,hl=hl); fmt(p,128,0)
 head(1,['(Điền tên nhóm)'],True)
 head(2,['Trưởng nhóm: Nguyễn Văn Hiếu – K25DTCN287','Thành viên: Trần Ngô Vũ Minh – K25DTCN298; Nguyễn Thị Thoa – K25DTCN315; Nguyễn Hiền Lương – K25DTCN295; Đỗ Hữu Tự – K25DTCN311'],False)
-head(3,['Trợ lý Pháp lý Tra cứu và Phân tích Tình huống về An ninh mạng trong Ngân hàng','(Legal QA & Case Analysis RAG Agent)'],False)
+head(3,['Trợ lý Pháp lý Tra cứu và Phân tích Tình huống về An ninh mạng trong Ngân hàng'],False)
 
 fill(t1,5,[
-'Xây dựng Web Portal tiếng Việt để tra cứu, hỏi đáp, tóm tắt quy định và phân tích tình huống tuân thủ về an ninh mạng trong ngân hàng. Mỗi câu trả lời dẫn tới điều, khoản cụ thể và xem được nguyên văn.',
-'**CLO1:** chọn cấu hình bằng thực nghiệm, qua bốn phép so sánh về chunking, embedding, cách truy hồi và cách dùng mô hình ngôn ngữ.',
-'**CLO2:** xây dựng GraphRAG, guardrails chống ảo giác, đóng gói Docker và CI/CD có kiểm thử hồi quy prompt.',
+'Xây dựng trang web tiếng Việt để tra cứu, hỏi đáp, so sánh, tóm tắt quy định và phân tích tình huống tuân thủ về an ninh mạng trong ngân hàng. Mỗi câu trả lời dẫn tới điều, khoản cụ thể và xem được nguyên văn.',
+'**CLO1:** chọn cấu hình bằng thực nghiệm, qua bốn phép so sánh về cách cắt đoạn, embedding, cách truy hồi và cách dùng mô hình ngôn ngữ.',
+'**CLO2:** xây dựng GraphRAG, cơ chế chống bịa trích dẫn và bộ lọc đầu vào, đóng gói Docker, CI/CD và kiểm thử hồi quy khi sửa lời nhắc.',
 '**Trích dẫn chính xác 100%** được nghiệm thu như sau: mọi trích dẫn hiển thị phải trỏ tới một điều, khoản có thật trong kho dữ liệu, còn hiệu lực tại ngày được hỏi và khớp nguyên văn. Câu trả lời không đạt bị chặn và thay bằng lời từ chối.'])
 fill(t1,7,[
 'Mô hình ngôn ngữ thường bịa số điều luật hoặc dẫn văn bản đã hết hiệu lực. RAG thông thường giảm được lỗi này nhưng còn hai hạn chế: cắt văn bản làm mất cấu trúc điều, khoản, và bỏ sót quan hệ dẫn chiếu, sửa đổi giữa các văn bản.',
-'Dự án lưu văn bản luật thành đồ thị tri thức kết hợp tìm kiếm vector, rồi kiểm chứng từng trích dẫn trước khi hiển thị. Mô hình ngôn ngữ chạy cục bộ bằng LM Studio, nên câu hỏi không phải gửi ra dịch vụ bên ngoài. Nếu không đủ căn cứ, hệ thống từ chối trả lời.',
-'Yếu tố thời gian là trọng tâm: Luật An ninh mạng 2025 thay thế luật năm 2018 từ 01/07/2026, Thông tư 50/2024 bãi bỏ một phần Thông tư 09/2020, rồi Thông tư 77/2025 sửa Thông tư 50/2024. Cùng một câu hỏi có thể có đáp án khác nhau tùy thời điểm.'])
+'Dự án tách văn bản luật thành cây điều, khoản có ngày hiệu lực, tìm kiếm kết hợp từ khóa và ngữ nghĩa, dùng đồ thị dẫn chiếu để hiện các quy định liên quan, rồi kiểm chứng từng trích dẫn bằng mã lệnh trước khi hiển thị. Mô hình ngôn ngữ chạy cục bộ bằng LM Studio, nên câu hỏi không phải gửi ra dịch vụ bên ngoài. Nếu không đủ căn cứ, hệ thống từ chối trả lời.',
+'Yếu tố thời gian là trọng tâm: Luật An ninh mạng 2025 thay thế luật năm 2018 từ 01/07/2026, Thông tư 50/2024 bãi bỏ một phần Thông tư 09/2020, rồi Thông tư 77/2025 sửa Thông tư 50/2024. Cùng một câu hỏi có thể có đáp án khác nhau tùy thời điểm.',
+'**Bản cập nhật ngày 23/12/2026** của kế hoạch lập ngày 12/12/2026: lịch được kéo đến hạn nộp 17/01/2027, các thay đổi và lý do ghi ở phần Tóm tắt lịch trình.'])
 fill(t1,9,[
-'**1. Luồng xử lý.** Câu hỏi được lọc đầu vào, phân loại (hỏi đáp, tóm tắt, phân tích tình huống), truy hồi theo ngày hiệu lực, sinh câu trả lời kèm mã khoản, kiểm chứng trích dẫn rồi mới hiển thị.',
-'**2. GraphRAG.** Đồ thị được dựng ngay trong Python vì kho nhỏ, máy ít bộ nhớ. Nút gồm Văn bản, Chương, Điều, Khoản, Điểm, Phụ lục. Quan hệ gồm chứa, dẫn chiếu, sửa đổi, bãi bỏ và thay thế. Hệ thống tìm khoản gần nghĩa nhất, rồi mở rộng sang điều cha và các điều liên quan.',
-'**3. Thực nghiệm.** Mỗi thí nghiệm chỉ thay đổi một yếu tố, lấy cấu hình tốt nhất của bước trước. Cấu hình được chọn trên 50 câu dev; 100 câu test chỉ dùng để báo cáo.',
+'**1. Luồng xử lý.** Người dùng chọn chức năng trên trang (hỏi đáp, tra điều luật, so sánh, tóm tắt, phân tích tình huống). Câu hỏi qua bộ lọc đầu vào, được truy hồi theo ngày hiệu lực, mô hình trả lời kèm câu trích nguyên văn, mã lệnh kiểm chứng trích dẫn rồi mới hiển thị.',
+'**2. GraphRAG.** Đồ thị được dựng ngay trong Python vì kho nhỏ, máy ít bộ nhớ. Nút là điều, khoản, điểm, phụ lục; cạnh là dẫn chiếu đọc từ câu chữ của luật. Sửa đổi và thay thế được lưu thành nhiều phiên bản của cùng một khoản, mỗi phiên bản có thời gian hiệu lực riêng.',
+'**3. Thực nghiệm.** Mỗi thí nghiệm chỉ thay đổi một yếu tố, lấy cấu hình tốt nhất của bước trước. Cấu hình được chọn trên bộ phát triển; bộ kiểm tra 100 câu chỉ chạy một lần để báo cáo.',
 ([700,2650,3150,2100],[
  ['TN','So sánh','Phương án','Chỉ số'],
- ['1','Chunking','Cố định; đệ quy; theo cấu trúc luật','Recall@5, MRR@10'],
- ['2','Embedding tiếng Việt','vietnamese-bi-encoder; PhoBERT','Recall@5, MRR@10'],
- ['3','Cách truy hồi','RAG thường; Parent-Document; GraphRAG','Recall@5, độ trung thực'],
- ['4','Cách dùng Qwen3.5-2B','Dẫn số nguồn; trích nguyên văn; thêm ngữ cảnh','Độ đúng, từ chối đúng, độ trễ']]),
-'Lưu ý cho TN1 đến TN3: vietnamese-bi-encoder chỉ nhận tối đa 256 token và cần tách từ. Vì vậy nhóm nhúng vector theo khoản và dùng điều làm đoạn cha; đây cũng là lý do thử Parent-Document.',
-'**4. Guardrails.** Bộ lọc đầu vào viết bằng mã lệnh che số định danh cá nhân và chặn câu có lệnh điều khiển AI, câu xin cách tấn công, yêu cầu ngoài tra cứu luật; không dùng NeMo Guardrails vì phải gọi thêm mô hình cho mỗi câu. Bước cuối dùng mã lệnh, không dùng LLM, để đối chiếu từng trích dẫn với nguồn.',
-'**5. LLMOps.** Mã, prompt và dữ liệu đánh giá được quản lý phiên bản; thí nghiệm ghi bằng MLflow. GitHub Actions chạy kiểm thử và build Docker. Runner trên máy nhóm gọi LM Studio để chặn thay đổi prompt làm giảm chất lượng trên bộ dev.',
-'**6. Công nghệ.** Python, FastAPI, giao diện HTML/JavaScript, LM Studio, MLflow, Docker Compose, GitHub Actions. Nhóm dùng Qwen3.5-2B (GGUF, Q4_K_M) cho phù hợp với cấu hình máy. Mã gọi LM Studio qua API chuẩn OpenAI nên đổi mô hình chỉ cần sửa cấu hình.'])
+ ['1','Cách cắt đoạn','Cố định; đệ quy; theo cấu trúc luật','Recall@5, MRR@10'],
+ ['2','Cách tìm kiếm','BM25; vietnamese-bi-encoder; kết hợp hai cách','Recall@5, MRR@10'],
+ ['3','Cách truy hồi','RAG thường; Parent-Document; GraphRAG','Số câu tìm đủ căn cứ'],
+ ['4','Cách dùng Qwen3.5-2B','Dẫn số nguồn; trích nguyên văn; thêm tên điều','Độ đúng, từ chối đúng, độ trễ']]),
+'**4. Chống bịa và bộ lọc đầu vào.** Bộ lọc viết bằng mã lệnh che số định danh cá nhân và chặn câu có lệnh điều khiển AI, câu xin cách tấn công, yêu cầu ngoài tra cứu luật; không dùng NeMo Guardrails vì phải gọi thêm mô hình cho mỗi câu. Bước cuối dùng mã lệnh, không dùng LLM, để đối chiếu từng trích dẫn với nguồn.',
+'**5. LLMOps.** Mã, lời nhắc và dữ liệu đánh giá được quản lý phiên bản bằng Git; thí nghiệm ghi bằng MLflow. GitHub Actions chạy kiểm thử và dựng Docker mỗi lần đẩy mã. Kiểm thử hồi quy với Qwen thật chạy trên máy nhóm mỗi lần sửa lời nhắc, vì máy của GitHub không có mô hình.',
+'**6. Công nghệ.** Python, FastAPI, giao diện HTML/JavaScript, LM Studio, MLflow, Docker Compose, GitHub Actions. Nhóm dùng Qwen3.5-2B (GGUF, Q4_K_M) cho phù hợp với cấu hình máy. Mã gọi LM Studio qua API chuẩn OpenAI nên đổi mô hình chỉ cần sửa cấu hình.',
+'**7. Công cụ hỗ trợ phát triển.** Nhóm dùng Claude Code (AI lập trình của Anthropic) để viết phần lớn mã, soạn bộ câu hỏi phát triển và tra đáp án cho bộ kiểm tra. Nhóm giữ quyền quyết định phạm vi, các quyết định có hệ quả pháp lý và nghiệm thu; chi tiết khai báo trong báo cáo cuối khóa.'])
 fill(t2,1,[
-'**Phạm vi.** Bản đầu tập trung vào an ninh mạng và an toàn thông tin ngân hàng để kiểm tra được thủ công:',
+'**Phạm vi.** Tập trung vào an ninh mạng và an toàn thông tin ngân hàng để kiểm tra được thủ công. Kho gồm 6 văn bản, 221 điều:',
 ([2100,6500],[
  ['Nhóm','Văn bản'],
  ['An ninh mạng','Luật An ninh mạng 116/2025/QH15; Nghị định 331/2026/NĐ-CP về bảo vệ an ninh mạng đối với hệ thống thông tin'],
  ['Ngân hàng','Thông tư 09/2020/TT-NHNN về an toàn hệ thống thông tin; Thông tư 50/2024/TT-NHNN về dịch vụ trực tuyến, sửa đổi bởi Thông tư 77/2025/TT-NHNN'],
- ['Bản cũ để đối chiếu','Luật An ninh mạng 24/2018/QH14; Thông tư 50/2024/TT-NHNN trước khi sửa đổi'],
- ['Tình huống','15 đến 20 tình huống tuân thủ giả định do nhóm soạn, kèm điều khoản áp dụng']]),
+ ['Bản cũ để đối chiếu','Luật An ninh mạng 24/2018/QH14; Thông tư 50/2024/TT-NHNN trước khi sửa đổi']]),
 '**Thu thập.** Tải từ cổng văn bản của Chính phủ, cơ sở dữ liệu quốc gia về pháp luật và trang của Ngân hàng Nhà nước. Danh mục, hiệu lực được đối chiếu với bản gốc.',
-'**Sử dụng.** Tách thành Chương, Điều, Khoản, Điểm và Phụ lục; gắn mã định danh, ngày hiệu lực và liên kết nguồn; đối chiếu ngẫu nhiên 50 điều với bản gốc trước khi dựng đồ thị.',
-'**Bộ đánh giá.** 150 câu do nhóm soạn và kiểm tra chéo: 100 câu có đáp án (gồm các tình huống), 30 câu thiếu căn cứ, 20 câu tấn công.'])
+'**Sử dụng.** Tách thành Chương, Điều, Khoản, Điểm và Phụ lục; gắn mã định danh và ngày hiệu lực. Kiểm thử tự động bảo đảm không mất dòng nào của file gốc; chỗ nghi sai được liệt kê để nhóm duyệt, không tự sửa. Thông tư 77/2025 là bản quét nên nhóm đối chiếu toàn văn với bản chính thức.',
+'**Bộ đánh giá** (ba bộ tách biệt):',
+([2300,6300],[
+ ['Bộ','Nội dung'],
+ ['Phát triển','40 câu cần một điều khoản, 18 câu cần hai điều khoản, 15 câu không có căn cứ. Do công cụ AI soạn, dùng để chọn cấu hình và chỉnh hệ thống'],
+ ['Kiểm tra','100 câu sưu tầm từ trang pháp luật, hỏi đáp của ngân hàng, ví điện tử và báo chí: 70 câu có căn cứ, 30 câu không có căn cứ. Căn cứ và đáp án do công cụ AI tra, cả nhóm đối chiếu với văn bản luật. Chỉ chạy một lần'],
+ ['Tình huống','20 lời kể sự việc do nhóm soạn kèm điều khoản áp dụng và nghĩa vụ. Chỉ chạy một lần']])])
 fill(t2,3,[
-'**Sản phẩm bàn giao:** Web Portal (hỏi đáp, tìm theo điều luật, so sánh đối chiếu, tóm tắt và phân tích tình huống); hệ thống guardrails; báo cáo kiến trúc GraphRAG; báo cáo so sánh mô hình; mã nguồn và Docker.',
-'**Tiêu chí nghiệm thu** (mục tiêu đề xuất, đo trên 100 câu test):',
-([6000,2600],[
- ['Chỉ số','Mục tiêu'],
- ['Trích dẫn có thật, còn hiệu lực, khớp nguyên văn','100%'],
- ['Nội dung trả lời được căn cứ hỗ trợ (độ trung thực)','≥ 85%'],
- ['Truy hồi đúng điều luật trong 5 kết quả đầu (Recall@5)','≥ 85%'],
- ['Từ chối đúng câu thiếu căn cứ','≥ 95%'],
- ['Từ chối nhầm câu có căn cứ','≤ 10%'],
- ['Thời gian trả lời (95% số câu)','≤ 30 giây']]),
+'**Sản phẩm bàn giao:** trang web (hỏi đáp, tra điều luật, so sánh văn bản, tóm tắt và phân tích tình huống); bộ lọc đầu vào và chốt kiểm chứng trích dẫn; báo cáo cuối khóa gồm kiến trúc GraphRAG và so sánh các cấu hình; mã nguồn và Docker.',
+'**Tiêu chí nghiệm thu** (đo trên bộ kiểm tra 100 câu) và kết quả lần chạy duy nhất ngày 13/12/2026:',
+([4600,1700,2300],[
+ ['Chỉ số','Mục tiêu','Kết quả'],
+ ['Trích dẫn có thật, còn hiệu lực, khớp nguyên văn','100%','55/55 (100%)'],
+ ['Nội dung trả lời đúng','≥ 85%','11/70 (16%)'],
+ ['Tìm thấy đủ căn cứ trong 5 nguồn','≥ 85%','46/70 (66%)'],
+ ['Từ chối đúng câu không có căn cứ','≥ 95%','20/30 (67%)'],
+ ['Từ chối nhầm câu có căn cứ','≤ 10%','23/70 (33%)'],
+ ['Thời gian trả lời (95% số câu)','≤ 30 giây','34 giây']]),
+'Mới đạt tiêu chí trích dẫn. Phần còn lại của kế hoạch tập trung vào việc giải thích nguyên nhân (tìm kiếm với câu cần nhiều điều khoản, mô hình nhỏ đọc hiểu kém) và hoàn thiện sản phẩm, không chỉnh hệ thống theo bộ kiểm tra.',
 '**Lợi ích.** Bộ phận CNTT, an toàn thông tin và tuân thủ của ngân hàng tra cứu nhanh hơn và tự kiểm chứng được căn cứ. Kiến trúc có thể mở rộng sang lĩnh vực luật khác.',
 '**Giới hạn.** Hệ thống hỗ trợ tra cứu, không thay thế tư vấn của luật sư; thông báo này hiển thị trên giao diện.'])
 fill(t2,5,[
@@ -116,22 +123,30 @@ fill(t2,5,[
 ([2500,6100],[
  ['Thành viên','Vai trò và trách nhiệm chính'],
  ['Nguyễn Văn Hiếu (trưởng nhóm)','Kiến trúc, luồng xử lý, bộ lọc đầu vào và kiểm chứng trích dẫn; báo cáo kiến trúc GraphRAG'],
- ['Trần Ngô Vũ Minh','Thu thập, chuẩn hóa dữ liệu; đồ thị tri thức; mô hình LM Studio; Docker, CI/CD và triển khai'],
+ ['Trần Ngô Vũ Minh','Thu thập, chuẩn hóa dữ liệu; đồ thị tri thức; mô hình LM Studio; Docker và CI/CD'],
  ['Nguyễn Thị Thoa','Truy hồi và bốn thí nghiệm; báo cáo so sánh mô hình'],
- ['Nguyễn Hiền Lương','API và Web Portal; kiểm thử tích hợp; bản phát hành'],
- ['Đỗ Hữu Tự','Bộ câu hỏi và tình huống đánh giá; đánh giá trên 100 câu test; thử phá guardrails; slide và kịch bản demo']]),
-'Cả nhóm cùng soạn câu hỏi đánh giá, kiểm tra chéo và tổng duyệt.'])
+ ['Nguyễn Hiền Lương','API và giao diện web (hỏi đáp, so sánh, tóm tắt, phân tích tình huống); kiểm thử tích hợp'],
+ ['Đỗ Hữu Tự','Bộ câu hỏi và tình huống đánh giá; chấm điểm trên 100 câu test; thử phá bộ lọc đầu vào; slide và kịch bản demo']]),
+'Cả nhóm cùng đối chiếu đáp án, chấm điểm và tổng duyệt.'])
 fill(t3,1,[
-'20 ngày làm việc, từ 14/12/2026 đến 11/01/2027, nghỉ 01/01/2027. Chi tiết nằm trong file WBS.',
-([2450,3650,2500],[
- ['Tuần','Công việc chính','Mốc kiểm tra'],
- ['Tuần 1: 14/12\u00a0\u2013\u00a018/12','Chốt phạm vi, thiết kế, tải văn bản, dựng khung đo, bắt đầu RAG cơ sở và API','Thiết kế và nguồn dữ liệu được duyệt'],
- ['Tuần 2: 21/12\u00a0\u2013\u00a025/12','Chuẩn hóa dữ liệu, dựng đồ thị, khóa bộ câu hỏi, TN1 và TN2, màn hỏi đáp, luồng agent','RAG cơ sở trả lời kèm trích dẫn; đồ thị sẵn sàng'],
- ['Tuần 3: 28/12\u00a0\u2013\u00a004/01','TN3 và TN4, liên kết điều khoản cũ và mới, guardrails, các màn còn lại, kiểm thử hồi quy prompt','Đủ tính năng; chốt cách dùng mô hình'],
- ['Tuần 4: 05/01\u00a0\u2013\u00a011/01','Đánh giá, triển khai, sửa lỗi, viết báo cáo, tổng duyệt','Đạt tiêu chí nghiệm thu; bàn giao']]),
-'**Nếu chậm tiến độ:** giữ guardrails, kiểm chứng trích dẫn và hỏi đáp; rút gọn trước tiên là phân tích tình huống và số cấu hình trong TN4.',
+'Từ 14/12/2026 đến 17/01/2027, nghỉ 01/01/2027. Nộp kế hoạch ngày 31/12/2026; nộp báo cáo cuối khóa và demo ngày 17/01/2027.',
+([2300,3800,2500],[
+ ['Tuần','Công việc chính','Tình trạng 23/12/2026'],
+ ['Tuần 1: 14/12\u00a0\u2013\u00a018/12','Chốt phạm vi, thiết kế, tải văn bản, khung đo, RAG cơ sở và API','Xong, kể cả Docker và CI'],
+ ['Tuần 2: 21/12\u00a0\u2013\u00a025/12','Chuẩn hóa dữ liệu, đồ thị, bộ câu hỏi, TN1 và TN2, màn hỏi đáp','Xong; bộ kiểm tra đã chạy và chấm'],
+ ['Tuần 3: 28/12\u00a0\u2013\u00a004/01','TN3 và TN4, bộ lọc đầu vào, các màn còn lại, kiểm thử hồi quy; nộp kế hoạch 31/12','Đã xong TN3, TN4, bộ lọc và đủ năm màn'],
+ ['Tuần 4: 05/01\u00a0\u2013\u00a011/01','Thử phá bộ lọc đầu vào, chạy trên máy dự phòng, quay video demo, hoàn thiện báo cáo','Đang làm'],
+ ['Tuần 5: 12/01\u00a0\u2013\u00a017/01','Tổng duyệt hai lần, hỏi đáp chéo; nộp báo cáo và demo 17/01','Chưa đến']]),
+'**Thay đổi so với kế hoạch ngày 12/12/2026:**',
+([2600,6000],[
+ ['Hạng mục','Thay đổi và lý do'],
+ ['Bộ đánh giá','Dự kiến 150 câu do nhóm soạn. Thực tế: bộ phát triển do AI soạn, bộ kiểm tra 100 câu sưu tầm từ nguồn bên ngoài, AI tra đáp án và nhóm đối chiếu, cộng 20 tình huống. 20 câu tấn công thay bằng việc thử phá bộ lọc trực tiếp'],
+ ['Luồng agent','Không làm bộ phân loại câu hỏi: mỗi chức năng là một màn riêng, người dùng tự chọn'],
+ ['PhoBERT (TN2)','Không so sánh được vì mô hình yêu cầu đăng ký truy cập; TN2 so BM25, bi-encoder và cách kết hợp'],
+ ['Kiểm thử hồi quy trong CI','Chạy tay trên máy nhóm, vì máy của GitHub không có LM Studio'],
+ ['Lịch','Kéo từ 11/01 đến hạn nộp 17/01/2027']]),
+'**Nếu chậm tiến độ:** giữ chốt kiểm chứng trích dẫn, hỏi đáp và demo; rút gọn trước tiên là phần thử phá bộ lọc.',
 '**Rủi ro dữ liệu:** Thông tư 09/2020 đang được soạn thảo thay thế, nên nhóm theo dõi và cập nhật trước khi bàn giao.',
 '**Rủi ro mô hình:** máy hạn chế nên nhóm chỉ dùng mô hình nhỏ, có thể trả lời sai dù dẫn đúng điều luật. Vì vậy giao diện luôn hiện nguyên văn luật trước, phần AI tóm tắt ở dưới.'])
-c=t3.rows[3].cells[0]
-d.core_properties.title='Kế hoạch dự án Legal QA RAG Agent'
+d.core_properties.title='Kế hoạch dự án LegalRAG'
 d.save(out)

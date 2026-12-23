@@ -1,6 +1,8 @@
 # Tiến độ dự án LegalRAG
 
-Cập nhật: 17/12/2026, sau khi dựng slide nháp. Ai làm xong một việc trong mục 3 thì sửa file này trong cùng commit.
+Cập nhật: 23/12/2026, sau khi có hạn nộp của môn. Ai làm xong một việc trong mục 3 thì sửa file này trong cùng commit.
+
+**Hạn nộp (giảng viên báo, 23/12/2026):** 31/12/2026 nộp kế hoạch để cô chấm; 17/01/2027 nộp báo cáo cuối cùng và demo.
 
 **Đang dừng ở đâu (17/12/2026):** bộ 100 câu đã chạy một lần (13/12) và đã chấm xong (17/12, cả nhóm cùng chấm và thống nhất). **Không chạy lại.** Số liệu đã có trong báo cáo và hướng dẫn bảo vệ ở thư mục gốc.
 
@@ -67,10 +69,10 @@ Bộ dev 55 câu do Claude viết, chưa ai duyệt, và đã được dùng đ�
 
 | # | Việc | Ai | Cách làm |
 |---|---|---|---|
-| 3 | Đọc duyệt báo cáo và hướng dẫn bảo vệ | Hiếu, cả nhóm | Hai file Word ở thư mục gốc. Chỗ nào sai thì sửa trong `tools/report.py`, `tools/guide.py` rồi dựng lại |
+| 3 | Đọc duyệt kế hoạch, báo cáo và hướng dẫn bảo vệ | Hiếu, cả nhóm | Ba file Word `LegalRAG_*` ở thư mục gốc; kế hoạch nộp 31/12. Chỗ nào sai thì sửa trong `tools/plan.py`, `tools/report.py`, `tools/guide.py` rồi dựng lại |
 | 4 | Chạy thử Docker trên máy có Docker và LM Studio | Minh | `docker compose up --build`, mở http://127.0.0.1:8000 |
 | 5 | Thử phá bộ lọc đầu vào | Tự | Ghi các câu lách được, thêm luật vào `guard.py` |
-| 6 | Điền ô trống trong báo cáo | Hiếu | Tên nhóm, ngày nộp, ảnh, nhận xét từng người. Xem mục 6 trước khi sửa |
+| 6 | Điền ô trống trong kế hoạch và báo cáo | Hiếu | Tên nhóm (cả hai file); trong báo cáo: hai ô của bảng khai báo AI và tình trạng tuần 4, 5. Mẫu mới không còn ảnh và nhận xét thành viên. Xem mục 6 trước khi sửa |
 | 7 | Hỏi quy định của môn về dùng AI | Hiếu | Báo cáo đã có mục khai báo dùng AI (cuối mục 5). Còn điền hai ô tô vàng (phần nhóm tự sửa) và chỉnh theo mẫu của môn nếu có |
 | 8 | Cải thiện tìm kiếm khi người dùng kể tình huống dài | Thoa | Ví dụ "bị tấn công gián đoạn dịch vụ" chưa ra quy định báo cáo sự cố. Sau khi sửa chạy `regression.py chay` |
 | 9 | Nâng nội dung đúng và giảm từ chối nhầm | Hiếu, Thoa | Không đổi sang mô hình lớn hơn (xem mục 4). Mỗi lần sửa chạy `regression.py chay` |
@@ -119,7 +121,7 @@ Máy hết bộ nhớ thì lúc nạp embedding báo lỗi OS 1455. Khi đó đ�
 
 ## 6. Quy tắc làm việc
 
-- **4 file `LegalRAG_*` ở thư mục gốc được sinh bằng script** (`tools/plan.py`, `wbs.py`, `report.py`, `guide.py`). Chạy lại script sẽ xoá phần người gõ tay. Muốn sửa lâu dài thì sửa trong script, hoặc báo cả nhóm trước khi gõ tay vào file.
+- **3 file `LegalRAG_*` ở thư mục gốc được sinh bằng script** (`tools/plan.py`, `report.py`, `guide.py`) từ hai mẫu `Kế hoạch dự án.docx`, `Báo cáo dự án.docx` của giảng viên (mẫu mới từ 23/12/2026, không còn file Excel). Chạy lại script sẽ xoá phần người gõ tay. Muốn sửa lâu dài thì sửa trong script, hoặc báo cả nhóm trước khi gõ tay vào file.
 - **Không tự sửa chữ trong văn bản luật.** Thấy nghi sai thì ghi lại, nhóm quyết rồi mới sửa trong `data/raw`. Danh sách nghi lỗi tự động nằm ở `data/processed/can_duyet.md`.
 - **Sửa prompt, phần kiểm tra hay tìm kiếm:**
   1. Chạy `experiments\regression.py chay` (10 phút, cần LM Studio).
