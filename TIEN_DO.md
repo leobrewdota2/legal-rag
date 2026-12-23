@@ -72,7 +72,7 @@ Bộ dev 55 câu do Claude viết, chưa ai duyệt, và đã được dùng đ�
 | 3 | Đọc duyệt kế hoạch, báo cáo và hướng dẫn bảo vệ | Hiếu, cả nhóm | Ba file Word `LegalRAG_*` ở thư mục gốc; kế hoạch nộp 31/12. Chỗ nào sai thì sửa trong `tools/plan.py`, `tools/report.py`, `tools/guide.py` rồi dựng lại |
 | 4 | Chạy thử Docker trên máy có Docker và LM Studio | Minh | `docker compose up --build`, mở http://127.0.0.1:8000 |
 | 5 | Thử phá bộ lọc đầu vào | Tự | Ghi các câu lách được, thêm luật vào `guard.py` |
-| 6 | Điền ô trống trong kế hoạch và báo cáo | Hiếu | Tên nhóm (cả hai file); trong báo cáo: hai ô của bảng khai báo AI và tình trạng tuần 4, 5. Mẫu mới không còn ảnh và nhận xét thành viên. Xem mục 6 trước khi sửa |
+| 6 | Điền ô trống trong báo cáo | Hiếu | Tên nhóm đã điền (Nhóm 8). Còn trong báo cáo: hai ô của bảng khai báo AI và tình trạng tuần 4, 5. Mẫu mới không còn ảnh và nhận xét thành viên. Xem mục 6 trước khi sửa |
 | 7 | Hỏi quy định của môn về dùng AI | Hiếu | Báo cáo đã có mục khai báo dùng AI (cuối mục 5). Còn điền hai ô tô vàng (phần nhóm tự sửa) và chỉnh theo mẫu của môn nếu có |
 | 8 | Cải thiện tìm kiếm khi người dùng kể tình huống dài | Thoa | Ví dụ "bị tấn công gián đoạn dịch vụ" chưa ra quy định báo cáo sự cố. Sau khi sửa chạy `regression.py chay` |
 | 9 | Nâng nội dung đúng và giảm từ chối nhầm | Hiếu, Thoa | Không đổi sang mô hình lớn hơn (xem mục 4). Mỗi lần sửa chạy `regression.py chay` |

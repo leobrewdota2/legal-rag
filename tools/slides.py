@@ -191,7 +191,7 @@ place(sub, 0.9, 3.65, 10.6, 0.8)
 sub.text_frame.margin_left = 0
 write(sub.text_frame, "LegalRAG: mã lệnh giữ phần chính xác, AI chỉ diễn đạt", 24, YELLOW, align=PP_ALIGN.LEFT)
 text(s, 0.9, 5.3, 11.5, 0.5, "Nguyễn Văn Hiếu  ·  Trần Ngô Vũ Minh  ·  Nguyễn Thị Thoa  ·  Nguyễn Hiền Lương  ·  Đỗ Hữu Tự", 18, PAPER, "Thành viên")
-text(s, 0.9, 5.9, 11.5, 0.5, "==[Tên nhóm]==  ==[Ngày bảo vệ]==", 16, PAPER, "Tên nhóm và ngày")
+text(s, 0.9, 5.9, 11.5, 0.5, "Nhóm 8  ·  17/01/2027", 16, PAPER, "Tên nhóm và ngày")
 
 s = slide(1, "Cùng một câu hỏi, khác ngày thì luật trả lời khác", """
 Người nói: Hiếu. Khoảng 1 phút 40 giây.

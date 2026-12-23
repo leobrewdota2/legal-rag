@@ -226,7 +226,7 @@ set_text(body[16], "Trợ lý Pháp lý Tra cứu và Phân tích Tình huống 
 for p in body[16].iter(qn("w:p")):
     word_wrap(p)
 set_text(body[26], "17/01/2027", 18, False, BLACK)
-set_text(body[33], "(Điền tên nhóm)", 24, False, BLACK, True)
+set_text(body[33], "Nhóm 8", 24, False, BLACK)
 MEMBERS = ("Nguyễn Văn Hiếu – K25DTCN287", "Trần Ngô Vũ Minh – K25DTCN298", "Nguyễn Thị Thoa – K25DTCN315",
            "Nguyễn Hiền Lương – K25DTCN295", "Đỗ Hữu Tự – K25DTCN311")
 for i, n in zip((35, 36, 37, 38, 39), ("Trưởng nhóm: " + MEMBERS[0],) + MEMBERS[1:]):

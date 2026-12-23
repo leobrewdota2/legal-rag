@@ -61,7 +61,7 @@ def head(row,lines,hl):
     c=t1.rows[row].cells[1]; clear(c)
     for l in lines:
         p=c.add_paragraph(); run(p,l,13,hl=hl); fmt(p,128,0)
-head(1,['(Điền tên nhóm)'],True)
+head(1,['Nhóm 8'],False)
 head(2,['Trưởng nhóm: Nguyễn Văn Hiếu – K25DTCN287','Thành viên: Trần Ngô Vũ Minh – K25DTCN298; Nguyễn Thị Thoa – K25DTCN315; Nguyễn Hiền Lương – K25DTCN295; Đỗ Hữu Tự – K25DTCN311'],False)
 head(3,['Trợ lý Pháp lý Tra cứu và Phân tích Tình huống về An ninh mạng trong Ngân hàng'],False)
 
